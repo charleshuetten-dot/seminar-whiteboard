@@ -1,0 +1,15 @@
+# Statische Seite ohne Build. Interne Dokumente nicht ausliefern.
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/CLAUDE.md"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/README.md"
+  to = "/index.html"
+  status = 404
+  force = true

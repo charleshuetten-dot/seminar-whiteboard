@@ -13,9 +13,3 @@
   to = "/index.html"
   status = 404
   force = true
-
-[[redirects]]
-  from = "/supabase/*"
-  to = "/index.html"
-  status = 404
-  force = true

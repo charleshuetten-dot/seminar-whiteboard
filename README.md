@@ -20,13 +20,8 @@ Das Moderationsrecht hängt am Browser-Tab, der das Board gestartet hat; ein wei
 
 ## Einrichten
 
-1. Supabase-Projekt in einer kostenlosen Organisation anlegen, unter Project Settings → API die Project URL und den anon/publishable key in `config.js` eintragen. Keine Tabellen nötig.
-2. Im SQL Editor von Supabase einmal `supabase/ping.sql` ausführen.
-3. Repo mit Netlify verbinden (Publish directory `.`, kein Build-Befehl).
-
-## Wach halten
-
-Kostenlose Supabase-Projekte werden nach einer Woche ohne Datenbankaktivität pausiert. Die GitHub Action `.github/workflows/wachhalten.yml` ruft deshalb montags und donnerstags `ping()` auf; sie liest URL und Key aus `config.js`. Schlägt sie fehl, schickt GitHub eine Mail. GitHub schaltet geplante Abläufe in öffentlichen Repos nach 60 Tagen ohne Repo-Aktivität ab und warnt vorher per Mail: dann unter Actions → „Supabase wach halten“ → „Enable workflow“ wieder einschalten. Als zweites Netz warnt Supabase etwa eine Woche vor dem Pausieren per Mail; ein pausiertes Projekt startet im Dashboard mit „Resume project“.
+1. In `config.js` die Project URL und den anon/publishable key des Supabase-Projekts `seminar-portal` eintragen (Project Settings → API). Die Pinnwand legt dort nichts an, sie nutzt nur Echtzeitkanäle `wb-RAUMCODE`.
+2. Repo mit Netlify verbinden (Publish directory `.`, kein Build-Befehl).
 
 Ohne Angaben in `config.js` läuft ein Testmodus, der nur Fenster desselben Browsers verbindet.
 

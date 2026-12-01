@@ -7,6 +7,7 @@ Live-Pinnwand für Seminare: Moderation plus Teilnehmer am Handy, ohne Konto. Ei
 - Die Moderation ist die einzige Quelle des Stands. Teilnehmer schicken Wünsche, die Moderationsseite prüft und verteilt den ganzen Stand. Keine Tabellen in Phase 1.
 - Supabase nur mit dem anon/publishable key; der service_role key kommt nie ins Repo.
 - Phase 2 (dauerhaft speichern) über eine Datenbankfunktion mit `security definer`; anon bekommt keinen Tabellenzugriff. Jede Migration nur nach Freigabe durch Charles.
+- Kostenloses Supabase-Projekt; die GitHub Action `wachhalten.yml` ruft zweimal pro Woche `public.ping()` auf (Freigabe durch Charles am 01.12.2026). `ping()` liest und schreibt nichts.
 - Bekannte Grenze: Wer den Raumcode kennt, könnte einen falschen Stand senden. Für Seminare hingenommen; vor einem Einsatz außerhalb der eigenen Seminare neu bewerten.
 
 ## Regeln

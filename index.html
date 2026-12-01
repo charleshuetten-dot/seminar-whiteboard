@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14233C">
+<title>Seminar-Pinnwand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+/* cockpit-ui 2.0: Werte aus dem Dozenten-Cockpit. Farbe gehoert dem Status;
+   Zettelfarben sind Inhalt der Teilnehmer und tragen keinen Status. */
+:root{--bg:#F2F4F6;--paper:#FFFFFF;--ink:#14233C;--ink-hover:#0D1829;--grau:#5B6B7E;--line:#D9DFE7;
+--rot:#E2001A;--rot-dim:#FBE9EB;--rot-text:#B40015;--warn:#B8860B;--warn-dim:#FBF3DF;--warn-text:#8A6508;
+--blau:#1F4E79;--blau-dim:#EAF1FA;--ok:#1E7A46;--ok-dim:#E6F2EB;
+--a1:4px;--a2:8px;--a3:12px;--a4:16px;--a5:24px;--a6:32px;--a7:48px;
+--s-klein:12.5px;--s-text:15px;--s-karte:19px;--s-teil:22px;--s-seite:30px;
+--h-haupt:56px;--h-norm:48px;--h-klein:36px;--radius:10px;--r-feld:8px;
+--knopf:"Barlow Condensed",system-ui,sans-serif;--schatten:0 18px 48px -18px rgba(20,35,60,.45)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--s-text)/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1{font-size:var(--s-seite);line-height:1.1;margin:0 0 var(--a2)}
+h2{font-size:var(--s-karte);margin:0}
+.seite{max-width:760px;margin:0 auto;padding:var(--a6) max(4vw,16px)}
+.karte{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:var(--a4);margin-bottom:var(--a4)}
+.karte-kopf{display:flex;justify-content:space-between;align-items:center;gap:var(--a2);margin-bottom:var(--a3)}
+.hinweis{font-size:var(--s-klein);color:var(--grau);margin:var(--a2) 0 0}
+.lbl-klein{font-size:var(--s-klein);color:var(--grau);display:block;margin-bottom:var(--a1)}
+.reihe{display:flex;flex-wrap:wrap;gap:var(--a2);align-items:center}
+input:not([type=checkbox]),select{flex:1 1 200px;width:100%;min-height:var(--h-norm);padding:0 var(--a3);font:16px system-ui,sans-serif;border:1.5px solid var(--line);border-radius:var(--r-feld);background:var(--paper);color:var(--ink)}
+textarea{width:100%;min-height:128px;padding:var(--a3);font:18px/1.4 system-ui,sans-serif;border:1.5px solid var(--line);border-radius:var(--r-feld);resize:vertical;color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--ink)}
+button{display:inline-flex;align-items:center;justify-content:center;gap:var(--a2);min-height:var(--h-norm);padding:0 var(--a4);border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:600 var(--s-karte)/1 var(--knopf);cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s}
+button:hover{background:var(--bg)}
+button:active{transform:scale(.97)}
+button.haupt{min-height:var(--h-haupt);min-width:260px;background:var(--ink);border-color:var(--ink);color:var(--paper);font-size:var(--s-teil)}
+button.haupt:hover{background:var(--ink-hover)}
+button.klein{min-height:var(--h-klein);padding:0 var(--a3);font-size:16px}
+button.rot{color:var(--rot-text);border-color:var(--rot);background:var(--rot-dim)}
+button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+:focus-visible{outline:3px solid var(--blau);outline-offset:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;border:1.5px solid;font:600 var(--s-klein)/1.2 var(--knopf);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.chip.offen{color:var(--rot-text);background:var(--rot-dim);border-color:var(--rot)}
+.chip.arbeit{color:var(--warn-text);background:var(--warn-dim);border-color:var(--warn)}
+.chip.geliefert{color:var(--blau);background:var(--blau-dim);border-color:var(--blau)}
+.chip.abgerechnet{color:var(--ok);background:var(--ok-dim);border-color:var(--ok)}
+.chip.neutral{color:var(--grau);background:var(--bg);border-color:var(--line)}
+.chip.neutral::before{display:none}
+.hilfe{position:relative;display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);font:600 15px/1 var(--knopf);color:var(--grau);cursor:help;background:var(--paper)}
+.hilfe:hover::after,.hilfe:focus::after{content:attr(data-tip);position:absolute;right:0;top:32px;width:250px;background:var(--ink);color:var(--paper);padding:10px 12px;border-radius:8px;font:400 13px/1.45 system-ui,sans-serif;z-index:95;text-align:left;box-shadow:var(--schatten)}
+.code{font:600 42px/1 var(--knopf);letter-spacing:.14em}
+.qr{width:128px;height:128px;flex:none;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-feld);padding:6px}
+.qr svg{width:100%;height:100%;display:block}
+.melde{position:fixed;left:50%;bottom:calc(32px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:var(--ink);color:var(--paper);padding:var(--a3) var(--a5);border-radius:999px;font-size:var(--s-text);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:120;max-width:calc(100vw - 32px);text-align:center}
+.melde.an{opacity:1;transform:translate(-50%,0)}
+[hidden]{display:none!important}
+
+/* Start */
+.marke{display:flex;align-items:center;gap:var(--a3);margin-bottom:var(--a2)}
+.marke i{width:44px;height:44px;border-radius:10px;background:var(--ink);display:grid;place-items:center;flex:none;transform:rotate(-4deg)}
+.marke i::before{content:"";width:22px;height:18px;background:#FFF1B8;border-radius:2px 2px 6px 2px;transform:rotate(6deg)}
+.zuletzt{display:flex;flex-direction:column;gap:var(--a2)}
+.zuletzt .reihe{justify-content:space-between;border-top:1px solid var(--line);padding-top:var(--a2)}
+.vorlagen{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--a2);margin:var(--a3) 0}
+.vorlagen button{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;min-height:92px;padding:var(--a3);border-radius:var(--radius);white-space:normal;text-align:left;font-size:17px;line-height:1.1}
+.vorlagen button small{font:400 12.5px/1.35 system-ui,sans-serif;opacity:.8}
+.mini{display:grid;gap:3px;width:100%;height:22px}
+.mini span{background:currentColor;opacity:.18;border-radius:3px}
+
+/* Board */
+#vBoard{display:flex;flex-direction:column;min-height:100dvh}
+.rolle-host #vBoard,.rolle-beamer #vBoard{height:100dvh}
+.bkopf{display:flex;gap:var(--a4);align-items:center;justify-content:space-between;padding:var(--a3) max(2vw,16px);background:var(--paper);border-bottom:1px solid var(--line)}
+.bkopf h1{font-size:var(--s-teil);margin:0}
+.frage{margin:2px 0 6px;font-size:var(--s-karte);font-weight:650;line-height:1.3}
+.frage:empty{display:none}
+.bkopf-r{display:flex;align-items:center;gap:var(--a3);flex:none}
+.uhr{font:600 32px/1 var(--knopf);padding:8px 18px;border-radius:999px;border:2px solid var(--ink);font-variant-numeric:tabular-nums;min-width:112px;text-align:center;background:var(--paper)}
+.uhr.pause{border-style:dashed;color:var(--grau)}
+.uhr.knapp{border-color:var(--rot);color:var(--rot-text);background:var(--rot-dim);animation:puls 1s infinite}
+.uhr.aus{background:var(--rot);color:var(--paper);border-color:var(--rot);animation:wackel .5s 3}
+@keyframes puls{50%{opacity:.5}}
+@keyframes wackel{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.beamerqr{display:none;align-items:center;gap:var(--a3);background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:6px 12px 6px 6px}
+.beamerqr .qr{width:104px;height:104px;border:0;padding:0}
+.beamerqr .code{font-size:34px}
+#btnBeamerAus{display:none}
+.tabs{display:flex;gap:4px;padding:4px;margin:var(--a3) max(2vw,16px) 0;background:var(--paper);border:1px solid var(--line);border-radius:999px;align-self:stretch}
+.tabs button{flex:1;border:0}
+.bmitte{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--a4);padding:var(--a3) max(2vw,16px) var(--a4);min-height:0}
+.rolle-host .bmitte{grid-template-columns:minmax(0,1fr) 352px}
+.rahmen{position:relative;display:flex;overflow:auto;background:#E4E9EF;border:1px solid var(--line);border-radius:var(--radius);min-height:280px;overscroll-behavior:contain}
+.rolle-tn .rahmen{height:64dvh}
+.huelle{margin:auto;position:relative;flex:none}
+.flaeche{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;border-radius:8px;background:var(--paper) radial-gradient(#DCE2EA 1.4px,transparent 1.4px) 0 0/28px 28px;box-shadow:0 1px 2px rgba(20,35,60,.08),0 10px 30px -14px rgba(20,35,60,.25)}
+.wandleer{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--grau);font-size:28px;pointer-events:none}
+.wandleer b{display:block;font:600 44px/1.1 var(--knopf);color:var(--ink);margin-bottom:8px}
+
+/* Bereiche und Cluster */
+.zone{position:absolute;border:2px solid #E1E6ED;border-radius:14px;background:rgba(242,244,246,.6)}
+.zone.cluster{border:2.5px dashed #93A1B2;background:rgba(234,241,250,.45)}
+.zone-kopf{display:flex;align-items:center;gap:8px;height:46px;padding:0 14px;font:600 24px/1 var(--knopf);text-transform:uppercase;letter-spacing:.05em;color:var(--grau)}
+.zone.cluster .zone-kopf{color:var(--ink)}
+.rolle-host .zone.cluster .zone-kopf{cursor:move;touch-action:none}
+.zone-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zone-n{font-size:16px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:3px 10px;letter-spacing:0}
+.zone-kopf button{margin-left:auto;min-height:32px;padding:0 10px;font-size:15px}
+.zone-kopf button+button{margin-left:0}
+.zone-griff{position:absolute;right:0;bottom:0;width:30px;height:30px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 52%,#93A1B2 52%);border-radius:0 0 12px 0}
+
+/* Zettel */
+.zettel{position:absolute;width:200px;min-height:128px;padding:14px 14px 12px;border-radius:3px 3px 12px 3px;box-shadow:0 1px 1px rgba(20,35,60,.08),0 8px 16px -8px rgba(20,35,60,.32);font-size:18px;line-height:1.3;color:var(--ink);transform:rotate(var(--dreh,0deg));transition:box-shadow .15s,transform .15s;display:flex;flex-direction:column;overflow-wrap:anywhere;user-select:none;-webkit-user-select:none}
+.zettel::before{content:"";position:absolute;left:50%;top:-7px;width:56px;height:16px;transform:translateX(-50%) rotate(-2deg);background:rgba(255,255,255,.55);border:1px solid rgba(20,35,60,.06)}
+.zettel.ziehbar{cursor:grab;touch-action:none}
+.zettel.zieht{cursor:grabbing;transform:rotate(0) scale(1.06);box-shadow:0 24px 36px -14px rgba(20,35,60,.5);z-index:60;transition:none}
+.zettel:focus-visible{outline-offset:4px}
+.ztext{flex:1;font-weight:500;white-space:pre-line}
+.ztext.lang{font-size:15px}
+.zettel .von{margin-top:8px;font-size:13px;color:rgba(20,35,60,.62)}
+.zettel.rueck{background:var(--ink)!important;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px)!important;align-items:center;justify-content:center}
+.zettel.rueck::after{content:"?";font:600 58px/1 var(--knopf);color:rgba(255,255,255,.85)}
+.zettel.rueck.meins::after{content:none}
+.zettel.pop{animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
+.zettel.flip{animation:flip .7s var(--verz,0ms) both cubic-bezier(.3,1.3,.5,1)}
+@keyframes pop{from{transform:rotate(var(--dreh)) scale(.5);opacity:0}}
+@keyframes flip{from{transform:rotate(var(--dreh)) perspective(600px) rotateY(100deg);filter:brightness(.4)}}
+.zk{position:absolute;top:-18px;right:-8px;display:none;gap:4px;z-index:2}
+.zettel:hover .zk,.zettel:focus-within .zk{display:flex}
+.zk button{min-height:34px;padding:0 12px;font-size:15px;box-shadow:0 4px 10px -4px rgba(20,35,60,.35)}
+.pkt{display:flex;align-items:center;gap:6px;margin-top:10px}
+.pkt button{min-height:40px;width:40px;padding:0;font-size:24px;flex:none}
+.punkte{display:flex;gap:4px;flex-wrap:wrap;flex:1;align-items:center;font:600 15px var(--knopf)}
+.punkt{width:15px;height:15px;border-radius:50%;background:var(--ink);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25);animation:pop .3s}
+.summe{margin-top:10px;font:600 20px/1 var(--knopf);display:flex;align-items:center;gap:6px}
+.rang{position:absolute;top:-18px;right:-18px;width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:600 26px/1 var(--knopf);box-shadow:0 6px 14px -6px rgba(20,35,60,.6);z-index:2;animation:pop .5s}
+.zettel.fokus{box-shadow:0 0 0 4px var(--ink),0 18px 30px -12px rgba(20,35,60,.5)}
+
+/* Liste (Handy) */
+.liste{display:flex;flex-direction:column;gap:var(--a4);padding-bottom:var(--a5)}
+.gruppe{display:flex;flex-direction:column;gap:var(--a2)}
+.gruppe>h2{font:600 var(--s-karte)/1 var(--knopf);text-transform:uppercase;letter-spacing:.05em;color:var(--grau);display:flex;gap:var(--a2);align-items:center;margin:var(--a2) 0 0}
+.li{position:relative;background:var(--paper);border:1px solid var(--line);border-left:12px solid;border-radius:var(--radius);padding:var(--a3) var(--a4);display:grid;gap:var(--a2);animation:rein .3s}
+@keyframes rein{from{opacity:0;transform:translateY(6px)}}
+.li-text{font-size:18px;line-height:1.35;white-space:pre-line;overflow-wrap:anywhere}
+.li-fuss{display:flex;align-items:center;gap:var(--a2);flex-wrap:wrap;color:var(--grau);font-size:var(--s-klein)}
+.li-fuss .punkte{flex:0 1 auto}
+.li-fuss .pkt{margin:0 0 0 auto}
+.li-fuss .pkt button{width:48px;min-height:48px}
+.li .rang{position:static;width:40px;height:40px;font-size:22px;animation:none}
+.li.top{grid-template-columns:auto 1fr;align-items:center}
+.balkenspur{height:10px;border-radius:999px;background:var(--bg);overflow:hidden}
+.balkenspur i{display:block;height:100%;background:var(--ink);border-radius:999px;transition:width .5s}
+.infokarte{background:var(--paper);border:1.5px dashed var(--line);border-radius:var(--radius);padding:var(--a4);color:var(--grau);text-align:center}
+.infokarte b{display:block;font:600 34px/1 var(--knopf);color:var(--ink);margin-bottom:4px}
+
+/* Leiste unten */
+.leiste{position:sticky;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:var(--a3) max(2vw,16px) calc(var(--a3) + env(safe-area-inset-bottom));display:flex;gap:var(--a3);align-items:center;flex-wrap:wrap;z-index:30}
+.leiste .haupt{flex:1 1 260px;min-width:0}
+.leiste-text{flex:1 1 220px;font-size:16px;font-weight:600}
+.reaks{display:flex;gap:6px}
+.reaks button{width:48px;min-height:48px;padding:0;font-size:22px}
+.meinepunkte{display:flex;align-items:center;gap:8px;flex:1 1 220px;font:600 20px/1 var(--knopf)}
+.meinepunkte .punkt{width:18px;height:18px}
+.meinepunkte .punkt.frei{background:transparent;border:2px solid var(--ink);box-shadow:none}
+
+/* Seitenleiste Moderation */
+.seitenleiste{overflow-y:auto;display:flex;flex-direction:column;gap:var(--a3);padding:0 2px var(--a4) 0}
+.seitenleiste .karte{margin:0}
+.beitritt{display:flex;gap:var(--a3);align-items:center}
+.schritte{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;list-style:none;padding:0;margin:0 0 var(--a3)}
+.schritte button{width:100%;min-height:var(--h-klein);padding:0 4px;font-size:15px;border-radius:8px}
+.schritte button.erledigt{color:var(--ok);border-color:var(--ok);background:var(--ok-dim)}
+.schritte button[aria-current="step"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.seitenleiste button.haupt{width:100%;min-width:0}
+.schalter{margin-top:var(--a3)}
+.schalter label{display:flex;justify-content:space-between;align-items:center;min-height:var(--h-norm);gap:var(--a2);border-top:1px solid var(--line);cursor:pointer;font-weight:600}
+.schalter label span{display:flex;align-items:center;gap:6px}
+.schalter input[type=checkbox]{appearance:none;-webkit-appearance:none;width:54px;height:32px;border-radius:999px;background:#C6CFDA;position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0}
+.schalter input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:var(--paper);transition:left .2s;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.schalter input:checked{background:var(--ink)}
+.schalter input:checked::after{left:25px}
+.schalter input:disabled{opacity:.4;cursor:not-allowed}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:var(--h-klein);min-height:var(--h-klein);padding:0;font-size:22px}
+.stepper output{min-width:24px;text-align:center;font:600 22px var(--knopf)}
+.uhrhost{font:600 48px/1 var(--knopf);text-align:center;font-variant-numeric:tabular-nums;margin:0 0 var(--a3)}
+.uhrhost.knapp{color:var(--rot-text)}
+.raster{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
+.raster button{padding:0;min-height:var(--h-klein);font-size:17px}
+.raster2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.raster2 button{min-height:var(--h-klein);padding:0 8px;font-size:16px}
+.feldgruppe{display:grid;gap:var(--a2);margin-bottom:var(--a3)}
+.leute{display:flex;flex-wrap:wrap;gap:6px}
+.person{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border:1px solid var(--line);border-radius:999px;font-size:14px}
+.person i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:600 13px/1 var(--knopf);font-style:normal;color:var(--paper);background:var(--grau)}
+.person.hat i{background:var(--ink)}
+
+/* Beamer */
+.beamer .seitenleiste,.beamer .tabs,.beamer .leiste{display:none!important}
+.beamer .bmitte{grid-template-columns:minmax(0,1fr)!important;padding:var(--a3)}
+.beamer .bkopf h1{font-size:var(--s-seite)}
+.beamer .frage{font-size:28px}
+.beamer .beamerqr{display:flex}
+.beamer.rolle-host #btnBeamerAus{display:inline-flex}
+.beamer .uhr{font-size:44px;min-width:150px}
+
+/* Reaktionen */
+.reakschicht{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:110}
+.reak{position:absolute;bottom:-60px;font-size:48px;animation:steig 2.8s ease-out forwards;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
+@keyframes steig{0%{transform:translate(0,0) scale(.5);opacity:0}12%{opacity:1;transform:translate(0,-70px) scale(1.15)}100%{transform:translate(var(--dx,0),-75vh) scale(1);opacity:0}}
+
+/* Overlays */
+.overlay{position:fixed;inset:0;z-index:90;background:rgba(20,35,60,.6);display:grid;place-items:center;padding:var(--a4);backdrop-filter:blur(4px);animation:einblend .25s}
+@keyframes einblend{from{opacity:0}}
+.ov-karte{position:relative;background:var(--paper);border-radius:18px;width:min(980px,100%);padding:clamp(20px,3vw,40px);box-shadow:var(--schatten);max-height:92dvh;overflow:auto;animation:hoch .3s cubic-bezier(.2,1.2,.4,1)}
+@keyframes hoch{from{transform:translateY(24px) scale(.97);opacity:0}}
+.ov-kopf{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--a3);margin-bottom:var(--a4)}
+.ov-kopf h2{font:600 clamp(26px,3.4vw,44px)/1.1 var(--knopf)}
+.ov-fuss{display:flex;gap:var(--a2);flex-wrap:wrap;justify-content:flex-end;margin-top:var(--a5)}
+.fokuszettel{font-size:clamp(26px,4.6vw,60px);line-height:1.2;padding:clamp(24px,4vw,56px);border-radius:6px 6px 22px 6px;min-height:38vh;display:flex;flex-direction:column;justify-content:center;white-space:pre-line;overflow-wrap:anywhere;box-shadow:0 20px 40px -20px rgba(20,35,60,.5);transform:rotate(-1deg)}
+.fokuszettel small{font-size:.42em;color:rgba(20,35,60,.65);margin-top:.6em}
+.saeulen{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(8px,2vw,24px);align-items:end;height:min(36vh,280px);margin-top:var(--a4)}
+.saeule{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%;font:600 22px/1 var(--knopf)}
+.saeule i{display:block;width:100%;background:var(--ink);border-radius:8px 8px 0 0;transition:height .5s cubic-bezier(.2,1.2,.4,1);min-height:4px}
+.saeule span{color:var(--grau);font-size:18px}
+.stimmen{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--a2);margin-top:var(--a4)}
+.stimmen button{flex-direction:column;min-height:88px;padding:6px;font-size:32px;border-radius:14px}
+.stimmen button small{font:400 12px/1.2 system-ui,sans-serif;white-space:normal}
+.kennzahl{font:600 20px/1.2 var(--knopf);color:var(--grau)}
+.kennzahl b{color:var(--ink);font-size:30px}
+.rangliste{display:flex;flex-direction:column;gap:var(--a2)}
+.rz{display:grid;grid-template-columns:52px 1fr 64px;gap:var(--a3);align-items:center;padding:var(--a2) 0;border-bottom:1px solid var(--line);animation:rein .4s both}
+.rz .rang{position:static;width:46px;height:46px;animation:none}
+.rz .rang.weiter{background:var(--bg);color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.rz-text{font-size:clamp(17px,1.7vw,24px);font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.rz-zahl{font:600 30px/1 var(--knopf);text-align:right}
+.rz .balkenspur{grid-column:2/4;margin-top:-4px}
+
+/* Dialoge */
+dialog{border:0;border-radius:18px;padding:var(--a5);width:min(580px,calc(100vw - 24px));box-shadow:var(--schatten);color:var(--ink)}
+dialog::backdrop{background:rgba(20,35,60,.55);backdrop-filter:blur(2px)}
+dialog[open]{animation:hoch .25s}
+dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
+.farben{display:flex;gap:var(--a2);flex-wrap:wrap}
+.farbe{width:44px;min-height:44px;height:44px;padding:0;border-radius:50%;border:2px solid rgba(20,35,60,.15)}
+.farbe[aria-pressed="true"]{background:inherit;border-color:var(--ink);box-shadow:inset 0 0 0 4px var(--paper)}
+.zonenwahl{display:flex;gap:6px;flex-wrap:wrap}
+.zonenwahl button{min-height:var(--h-klein);font-size:16px}
+.zaehler{font-size:var(--s-klein);color:var(--grau);text-align:right}
+.dlg-fuss{display:flex;gap:var(--a2);justify-content:flex-end;flex-wrap:wrap;margin-top:var(--a4)}
+
+@media(max-width:1100px){.rolle-host .bmitte{grid-template-columns:minmax(0,1fr)}.rolle-host #vBoard{height:auto}.rolle-host .rahmen{height:62vh}}
+@media(max-width:700px){
+  .bkopf{flex-wrap:wrap;gap:var(--a2)}.bkopf h1{font-size:var(--s-karte)}.frage{font-size:17px}
+  .uhr{font-size:24px;min-width:84px;padding:6px 12px}
+  button.haupt{width:100%;min-width:0}
+  dialog{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:18px 18px 0 0;padding-bottom:calc(var(--a5) + env(safe-area-inset-bottom))}
+  .stimmen button{min-height:72px;font-size:26px}
+  .melde{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
+  .ov-kopf{flex-wrap:wrap}.saeulen{height:28vh}
+  .reaks button{width:44px;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Start: Board anlegen, fortsetzen oder beitreten -->
+<section id="vStart" class="seite" hidden>
+  <div class="marke"><i aria-hidden="true"></i><h1 style="margin:0">Seminar-Pinnwand</h1></div>
+  <p class="hinweis" style="font-size:var(--s-text);margin:0 0 var(--a5)">Teilnehmer kommen per QR-Code ohne Konto dazu, erfassen ihre Ideen am Handy und punkten live mit.</p>
+  <div class="karte">
+    <div class="karte-kopf"><h2>Neues Board</h2><span class="hilfe" tabindex="0" data-tip="Die Vorlage legt Bereiche auf die Wand. Du kannst sie während des Seminars jederzeit wechseln.">?</span></div>
+    <label class="lbl-klein" for="sTitel">Thema</label>
+    <input id="sTitel" placeholder="z. B. Einwände im Beratungsgespräch" maxlength="60">
+    <div class="vorlagen" id="sVorlagen" role="group" aria-label="Vorlage"></div>
+    <button class="haupt" id="btnStart">Board starten</button>
+  </div>
+  <div class="karte" id="kZuletzt" hidden>
+    <h2 style="margin-bottom:var(--a2)">Zuletzt moderiert</h2>
+    <div class="zuletzt" id="zuletzt"></div>
+  </div>
+  <div class="karte">
+    <h2 style="margin-bottom:var(--a3)">Beitreten</h2>
+    <div class="reihe"><input id="sCode" placeholder="Raumcode, z. B. K7M2QX" maxlength="6" aria-label="Raumcode" autocapitalize="characters" style="text-transform:uppercase"><button id="btnBeitritt">Beitreten</button></div>
+  </div>
+</section>
+
+<!-- Name -->
+<section id="vName" class="seite" hidden>
+  <div class="marke"><i aria-hidden="true"></i><h1 style="margin:0" id="nTitel">Pinnwand</h1></div>
+  <div class="karte" style="margin-top:var(--a5)">
+    <h2 style="margin-bottom:var(--a3)">Wie sollen die anderen dich sehen?</h2>
+    <div class="reihe"><input id="nName" placeholder="Vorname oder Spitzname" maxlength="20" aria-label="Vorname" autocomplete="given-name" enterkeyhint="go"><button class="haupt" id="btnName">Mitmachen</button></div>
+    <p class="hinweis">Keine Nachnamen, keine Kunden- oder Personendaten eintragen.</p>
+  </div>
+</section>
+
+<!-- Board -->
+<div id="vBoard" hidden>
+  <header class="bkopf" id="bKopf">
+    <div style="flex:1 1 300px">
+      <h1 id="bTitel">Pinnwand</h1>
+      <p id="bFrage" class="frage"></p>
+      <div class="reihe">
+        <span id="bStatus" class="chip arbeit">verbinde …</span>
+        <span id="bPhase" class="chip neutral">Sammeln</span>
+        <span id="bAnzahl" class="chip neutral">0 dabei</span>
+        <span id="bSperre" class="chip offen" hidden>gesperrt</span>
+      </div>
+    </div>
+    <div class="bkopf-r">
+      <div id="uhr" class="uhr" role="timer" aria-live="off" hidden>0:00</div>
+      <div class="beamerqr"><div class="qr" id="qr2" aria-hidden="true"></div><div><span class="lbl-klein">Raumcode</span><div class="code" id="bCode2">——</div><span class="lbl-klein" id="bDomain"></span></div></div>
+      <button class="klein" id="btnBeamerAus">Beamer beenden</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Ansicht" hidden>
+    <button data-v="liste" aria-pressed="true">Liste</button>
+    <button data-v="wand" aria-pressed="false">Wand</button>
+  </nav>
+
+  <main class="bmitte">
+    <div class="rahmen" id="rahmen">
+      <div class="huelle" id="huelle">
+        <div class="flaeche" id="flaeche">
+          <div id="zonen"></div>
+          <div id="wandleer" class="wandleer"></div>
+        </div>
+      </div>
+    </div>
+    <div class="liste" id="liste" hidden></div>
+
+    <aside class="seitenleiste" id="seite" hidden>
+      <div class="karte">
+        <div class="karte-kopf"><h2>Beitreten</h2><span class="hilfe" tabindex="0" data-tip="Teilnehmer scannen den QR-Code oder geben den Raumcode auf der Startseite ein. Das Beamer-Fenster zeigt die Wand ohne Bedienelemente.">?</span></div>
+        <div class="beitritt">
+          <div class="qr" id="qr" aria-label="QR-Code zum Beitreten"></div>
+          <div style="display:grid;gap:6px">
+            <span class="lbl-klein" style="margin:0">Raumcode</span>
+            <div class="code" id="bCode">——</div>
+            <button class="klein" id="btnLink">Link kopieren</button>
+          </div>
+        </div>
+        <div class="raster2" style="margin:var(--a3) 0 0">
+          <button id="btnBeamer">Beamer-Modus</button>
+          <button id="btnBeamerFenster">Beamer-Fenster</button>
+        </div>
+        <p class="hinweis" id="testHinweis" hidden>Testmodus: verbindet nur Fenster dieses Browsers. Für echte Teilnehmer die Supabase-Angaben in config.js eintragen.</p>
+      </div>
+
+      <div class="karte">
+        <div class="karte-kopf"><h2>Ablauf</h2><span class="hilfe" tabindex="0" data-tip="Moderationsmethode: verdeckt sammeln, gemeinsam aufdecken, zu Clustern ordnen, mit Punkten gewichten. Der große Knopf führt zum nächsten Schritt.">?</span></div>
+        <ol class="schritte" id="schritte"></ol>
+        <button class="haupt" id="btnWeiter">Weiter</button>
+        <div class="schalter">
+          <label><span>Verdeckt sammeln <span class="hilfe" tabindex="0" data-tip="Jeder sieht nur seine eigenen Karten. Auf der Wand liegen Kartenrücken, bis du aufdeckst – so schreiben alle unbeeinflusst.">?</span></span><input type="checkbox" id="optVerdeckt"></label>
+          <label><span>Namen ausblenden <span class="hilfe" tabindex="0" data-tip="Auf Wand und Liste erscheinen keine Vornamen. Für heikle Themen und ehrliches Feedback.">?</span></span><input type="checkbox" id="optAnonym"></label>
+          <label><span>Punkte verdeckt <span class="hilfe" tabindex="0" data-tip="Während der Punktabfrage sieht jeder nur seine eigenen Punkte. Verhindert Mitläufer-Effekte; aufgelöst wird im Ergebnis.">?</span></span><input type="checkbox" id="optPunkteVerdeckt"></label>
+          <label><span>Punkte je Person</span><span class="stepper"><button type="button" data-pj="-1" aria-label="Weniger Punkte">−</button><output id="outPunkte">3</output><button type="button" data-pj="1" aria-label="Mehr Punkte">+</button></span></label>
+        </div>
+      </div>
+
+      <div class="karte">
+        <div class="karte-kopf"><h2>Timer</h2><span class="hilfe" tabindex="0" data-tip="Läuft auf allen Geräten mit. In der letzten Minute wird er rot, am Ende klingt ein Gong auf Moderation und Beamer, Handys vibrieren.">?</span></div>
+        <div class="uhrhost" id="uhrHost">–:–</div>
+        <div class="raster"><button data-min="1">1 Min</button><button data-min="3">3 Min</button><button data-min="5">5 Min</button><button data-min="10">10 Min</button></div>
+        <div class="raster"><button data-plus="-60">−1</button><button data-plus="60">+1</button><button id="btnUhrPause">Pause</button><button id="btnUhrStopp">Stopp</button></div>
+      </div>
+
+      <div class="karte">
+        <h2 style="margin-bottom:var(--a3)">Thema und Vorlage</h2>
+        <div class="feldgruppe">
+          <label><span class="lbl-klein">Thema</span><input id="inTitel" maxlength="60"></label>
+          <label><span class="lbl-klein">Leitfrage für alle sichtbar</span><input id="inFrage" maxlength="120" placeholder="z. B. Welche Einwände hören Sie am häufigsten?"></label>
+          <label><span class="lbl-klein">Vorlage</span><select id="selVorlage"></select></label>
+        </div>
+        <button id="btnCluster" style="width:100%">Cluster erfassen</button>
+      </div>
+
+      <div class="karte">
+        <h2 style="margin-bottom:var(--a3)">Werkzeuge</h2>
+        <div class="raster2">
+          <button id="btnHostZettel">Zettel erfassen</button>
+          <button id="btnBlitz">Blitzlicht</button>
+          <button id="btnSperren">Sperren</button>
+          <button id="btnUndo" disabled>Rückgängig</button>
+          <button id="btnRangliste">Rangliste</button>
+          <button id="btnPunkteNull">Punkte leeren</button>
+        </div>
+        <span class="lbl-klein" style="margin-top:var(--a3)">Ergebnis sichern</span>
+        <div class="raster2">
+          <button id="btnPng">Als Bild</button>
+          <button id="btnMd">Als Protokoll</button>
+          <button id="btnJson">Als JSON</button>
+          <button id="btnLeeren" class="rot">Alles löschen</button>
+        </div>
+      </div>
+
+      <div class="karte">
+        <div class="karte-kopf"><h2>Teilnehmende</h2><span id="leuteZahl" class="chip neutral">0</span></div>
+        <div class="leute" id="leute"></div>
+        <p class="hinweis" id="leuteHinweis"></p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="leiste" id="leiste" hidden></footer>
+</div>
+
+<!-- Fokus: eine Karte gross fuer alle -->
+<div id="ovFokus" class="overlay" hidden><div class="ov-karte">
+  <div class="ov-kopf"><span class="chip neutral">Im Fokus</span><button class="klein" id="btnFokusZu">Schließen</button></div>
+  <div id="fokusInhalt"></div>
+</div></div>
+
+<!-- Blitzlicht -->
+<div id="ovBlitz" class="overlay" hidden><div class="ov-karte">
+  <div class="ov-kopf"><div><span class="chip neutral">Blitzlicht</span><h2 id="blitzFrage" style="margin-top:var(--a2)"></h2></div><span class="kennzahl" id="blitzZahl"></span></div>
+  <div id="blitzStimmen" class="stimmen" hidden></div>
+  <div id="blitzSaeulen" class="saeulen"></div>
+  <div class="ov-fuss" id="blitzFuss"></div>
+</div></div>
+
+<!-- Rangliste -->
+<div id="ovRang" class="overlay" hidden><div class="ov-karte">
+  <div class="ov-kopf"><div><span class="chip abgerechnet">Ergebnis</span><h2 style="margin-top:var(--a2)" id="rangTitel">Ergebnis der Punktabfrage</h2></div><span class="kennzahl" id="rangZahl"></span></div>
+  <div class="rangliste" id="rangInhalt"></div>
+  <div class="ov-fuss" id="rangFuss"></div>
+</div></div>
+
+<!-- Zettel erfassen / aendern -->
+<dialog id="dZettel">
+  <form method="dialog" id="fZettel">
+    <h2 id="dzTitel">Zettel erfassen</h2>
+    <textarea id="zText" maxlength="140" placeholder="Deine Idee – kurz und knackig" aria-label="Text des Zettels" enterkeyhint="done"></textarea>
+    <div class="zaehler"><span id="zZaehler">0</span>/140</div>
+    <div id="zZonenBox" hidden><span class="lbl-klein">Bereich</span><div class="zonenwahl" id="zZonen" role="group" aria-label="Bereich"></div></div>
+    <span class="lbl-klein" style="margin-top:var(--a3)">Farbe</span>
+    <div class="farben" role="group" aria-label="Zettelfarbe" id="farben"></div>
+    <p class="hinweis">Keine Nachnamen, keine Kunden- oder Personendaten eintragen.</p>
+    <div class="dlg-fuss"><button type="button" class="klein" id="btnZAbbr">Abbrechen</button><button class="haupt" id="btnZOk" value="ok">Zettel erfassen</button></div>
+  </form>
+</dialog>
+
+<!-- Eingabe (Cluster, Blitzlicht) -->
+<dialog id="dEingabe">
+  <form method="dialog" id="fEingabe">
+    <h2 id="deTitel">Eingabe</h2>
+    <input id="deText" maxlength="80">
+    <div class="dlg-fuss"><button type="button" class="klein" id="btnEAbbr">Abbrechen</button><button class="haupt" id="btnEOk" value="ok">OK</button></div>
+  </form>
+</dialog>
+
+<div class="reakschicht" id="reaks" aria-hidden="true"></div>
+<div id="melde" class="melde" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.8/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script>
+{
+/* Ablauf: Die Moderation ist die einzige Quelle des Stands. Teilnehmer schicken
+   Wuensche (erfassen, verschieben, aendern, loeschen, punkten, abstimmen), die
+   Moderation prueft sie und verteilt den ganzen Stand. Nachzuegler fragen beim
+   Beitritt danach. Die Wand hat feste Koordinaten 1600 x 900 und wird auf jedem
+   Geraet skaliert, damit Beamer und Handy dieselbe Anordnung zeigen. */
+const $=id=>document.getElementById(id);
+const BW=1600,BH=900,ZW=200,ZH=128;
+const FARBEN=['#FFF1B8','#FFD9C2','#D7ECFF','#D8F2DF','#EBDDFF','#FFE0EC'];
+const REAKTIONEN=[['👍','Daumen hoch'],['👏','Applaus'],['💡','Idee'],['❓','Frage'],['❤️','Herz']];
+const PHASEN=[['sammeln','Sammeln'],['clustern','Clustern'],['punkten','Punkten'],['ergebnis','Ergebnis']];
+const S=(name,x,y,w,h)=>({name,x,y,w,h});
+const SP3=[16,549,1082],B3=502;
+const VORLAGEN={
+  frei:{name:'Freie Fläche',info:'Alles erlaubt',zonen:[]},
+  kartenabfrage:{name:'Kartenabfrage',info:'Verdeckt sammeln, dann aufdecken',zonen:[],frage:'Welche Fragen bringen Sie heute mit?',verdeckt:true,anonym:true},
+  erwartungen:{name:'Erwartungen',info:'Einstieg ins Seminar',zonen:[S('Erwartungen',SP3[0],16,B3,868),S('Befürchtungen',SP3[1],16,B3,868),S('Das bringe ich mit',SP3[2],16,B3,868)],frage:'Was erwarten Sie von diesem Seminar?'},
+  einwand:{name:'Einwandbehandlung',info:'Einwand, Motiv, Antwort',zonen:[S('Einwand',SP3[0],16,B3,868),S('Was steckt dahinter?',SP3[1],16,B3,868),S('Meine Antwort',SP3[2],16,B3,868)],frage:'Welche Einwände hören Sie am häufigsten?'},
+  procontra:{name:'Pro und Contra',info:'Abwägen und entscheiden',zonen:[S('Pro',16,16,776,868),S('Contra',808,16,776,868)]},
+  swot:{name:'SWOT',info:'Stärken bis Risiken',zonen:[S('Stärken',16,16,776,426),S('Schwächen',808,16,776,426),S('Chancen',16,458,776,426),S('Risiken',808,458,776,426)]},
+  feedback:{name:'Feedback',info:'Top, Tipp, Frage',zonen:[S('Top',SP3[0],16,B3,868),S('Tipp',SP3[1],16,B3,868),S('Frage',SP3[2],16,B3,868)],frage:'Wie war der Tag für Sie?',anonym:true},
+  parkplatz:{name:'Mit Themenspeicher',info:'Freie Fläche plus Parkplatz',zonen:[S('Themenspeicher',1184,16,400,868)]}
+};
+const CFG=window.WB_CONFIG||{};
+const P=new URLSearchParams(location.search);
+const code=(P.get('r')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+const istBeamer=P.get('b')==='1';
+const ls={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const ss={get(k,d){try{return sessionStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
+/* Moderationsrecht haengt am Browser-Tab, der das Board gestartet hat (sessionStorage),
+   nicht an einem Link-Parameter, der versehentlich weitergegeben werden koennte. */
+const istHost=!istBeamer&&!!code&&ss.get('wb-host-'+code,'')==='1';
+const ichId=ss.get('wb-id','')||(()=>{const i=Math.random().toString(36).slice(2,10);ss.set('wb-id',i);return i})();
+let ichName=ls.get('wb-name','');
+let farbe=(+ls.get('wb-farbe','0')||0)%FARBEN.length;
+let zoneWahl=null;
+let stand=leer('Pinnwand');
+let kanal=null,versatz=0,hostDa=istHost,leute={},verlauf=[],k=1,zugId=null,spaeter=false;
+let ansicht=ls.get('wb-ansicht',innerWidth>900?'wand':'liste');
+let fokusZu=null,blitzZu=false,rangZu=false,gongFuer=null,aufdeckenJetzt=false,ersteZeichnung=true;
+const knoten=new Map();
+
+function leer(t){return{v:2,titel:t||'Pinnwand',frage:'',vorlage:'frei',zonen:[],zettel:[],phase:'sammeln',verdeckt:false,anonym:false,gesperrt:false,punkteJe:3,punkteVerdeckt:true,punkte:{},timer:null,fokus:null,blitz:null,rangliste:false}}
+const klon=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
+function melde(t){const m=$('melde');m.textContent=t;m.classList.add('an');clearTimeout(melde.t);melde.t=setTimeout(()=>m.classList.remove('an'),2400)}
+function zeige(v){for(const id of ['vStart','vName','vBoard'])$(id).hidden=id!==v}
+function esc(t){return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function neuerCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(const b of crypto.getRandomValues(new Uint8Array(6)))s+=a[b%a.length];return s}
+function chip(el,klasse,t){el.className='chip '+klasse;el.textContent=t}
+const txt=t=>String(t||'').replace(/\s+\n/g,'\n').trim().slice(0,140);
+const clampX=v=>Math.max(0,Math.min(BW-ZW,Math.round(+v||0)));
+const clampY=v=>Math.max(0,Math.min(BH-ZH,Math.round(+v||0)));
+const rnd=n=>(Math.random()*2-1)*n;
+function dreh(id){let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;return((h%300)/100).toFixed(2)}
+const finde=id=>stand.zettel.find(z=>z.id===id);
+const meins=z=>z.von===ichId;
+const sichtbar=z=>!stand.verdeckt||meins(z);
+const zeigeName=z=>!stand.anonym&&!!z.name;
+function link(){return location.origin+location.pathname+'?r='+code}
+function initial(n){return(String(n||'?').trim()[0]||'?').toUpperCase()}
+
+/* ---------- Verbindung ---------- */
+function verbinden(){
+  const hatSupa=CFG.url&&CFG.anonKey&&window.supabase;
+  const meinStatus={name:istBeamer?'Beamer':(istHost?'Moderation':ichName),host:istHost,beamer:istBeamer};
+  if(hatSupa){
+    const sb=window.supabase.createClient(CFG.url,CFG.anonKey,{realtime:{params:{eventsPerSecond:20}}});
+    const ch=sb.channel('wb-'+code,{config:{broadcast:{self:false},presence:{key:ichId}}});
+    ch.on('broadcast',{event:'msg'},({payload})=>empfang(payload));
+    ch.on('presence',{event:'sync'},()=>{const s=ch.presenceState();leute={};for(const [key,l] of Object.entries(s))if(l[0])leute[key]=l[0];praesenz()});
+    ch.subscribe(async st=>{
+      if(st==='SUBSCRIBED'){await ch.track(meinStatus);verbunden(true);if(istHost)verteilen();else senden({t:'hallo'})}
+      else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')verbunden(false);
+    });
+    kanal={send:p=>ch.send({type:'broadcast',event:'msg',payload:p})};
+  }else{
+    /* Testmodus ohne Server: BroadcastChannel verbindet Fenster desselben Browsers,
+       Anwesenheit wird per Lebenszeichen nachgebildet. */
+    const bc=new BroadcastChannel('wb-'+code);
+    const da=neu=>bc.postMessage({t:'da',von:ichId,st:meinStatus,neu});
+    bc.onmessage=e=>{const p=e.data;if(p.t==='da'){leute[p.von]={...p.st,zeit:Date.now()};praesenz();if(p.neu)da(false);return}if(p.t==='weg'){delete leute[p.von];praesenz();return}empfang(p)};
+    addEventListener('pagehide',()=>bc.postMessage({t:'weg',von:ichId}));
+    leute[ichId]={...meinStatus,zeit:Date.now()};
+    kanal={send:p=>bc.postMessage(p),test:true};
+    da(true);
+    setInterval(()=>{da(false);const j=Date.now();leute[ichId].zeit=j;for(const id in leute)if(id!==ichId&&j-leute[id].zeit>7000)delete leute[id];praesenz()},2500);
+    verbunden(true);if(istHost)verteilen();else senden({t:'hallo'});
+  }
+}
+function senden(p){p.von=ichId;p.name=ichName;try{kanal&&kanal.send(p)}catch(e){}}
+function verbunden(ok){chip($('bStatus'),ok?'abgerechnet':'offen',ok?'verbunden':'keine Verbindung');$('testHinweis').hidden=!(kanal&&kanal.test)}
+function praesenz(){
+  const vorher=hostDa;
+  hostDa=istHost||Object.values(leute).some(p=>p.host);
+  const tn=Object.entries(leute).filter(([,p])=>!p.beamer&&!p.host);
+  chip($('bAnzahl'),'neutral',tn.length+(tn.length===1?' Teilnehmer':' Teilnehmende'));
+  if(istHost)leuteZeichnen(tn);
+  if(vorher!==hostDa)anzeigen();
+}
+function empfang(p){
+  if(!p||!p.t)return;
+  if(p.t==='hallo'&&istHost){verteilen(true);return}
+  if(p.t==='stand'&&!istHost&&p.s&&Array.isArray(p.s.zettel)){versatz=(p.jetzt||Date.now())-Date.now();const alt=stand;stand=p.s;nachStand(alt);return}
+  if(p.t==='wunsch'&&istHost&&p.w){const alt=klon(stand);if(ausfuehren(p.w,p.von,p.name)){nachStand(alt);verteilen()}return}
+  if(p.t==='reak')reaktion(p.e);
+}
+let vt;
+function verteilen(sofort){
+  clearTimeout(vt);
+  const los=()=>{senden({t:'stand',s:stand,jetzt:Date.now()});ls.set('wb-stand-'+code,JSON.stringify(stand))};
+  if(sofort)los();else vt=setTimeout(los,50);
+}
+
+/* ---------- Regeln: was ein Wunsch darf ---------- */
+function ausfuehren(w,von,name){
+  const s=stand,hostIch=istHost&&von===ichId;
+  if(w.a==='neu'){
+    if(!hostIch&&(s.gesperrt||s.phase!=='sammeln'))return false;
+    if(!hostIch&&s.zettel.filter(z=>z.von===von).length>=40)return false;
+    const t=txt(w.text);if(!t||s.zettel.some(z=>z.id===w.id))return false;
+    const zone=s.zonen.find(z=>z.id===w.zone)||null,pos=platz(zone);
+    s.zettel.push({id:String(w.id).slice(0,40),text:t,farbe:(w.farbe|0)%FARBEN.length,x:pos.x,y:pos.y,von,name:String(name||'').slice(0,20),zone:zone?zone.id:zoneBei(pos.x+ZW/2,pos.y+ZH/2)});
+    return true;
+  }
+  if(w.a==='punkt'){
+    if(s.phase!=='punkten')return false;
+    const z=finde(w.id);if(!z)return false;
+    const m=s.punkte[z.id]||(s.punkte[z.id]={});
+    if(w.d>0){if(punkteVon(von)>=s.punkteJe)return false;m[von]=(m[von]||0)+1}
+    else{if(!m[von])return false;m[von]--;if(!m[von])delete m[von]}
+    return true;
+  }
+  if(w.a==='stimme'){if(!s.blitz||!s.blitz.offen)return false;const n=w.n|0;if(n<1||n>5)return false;s.blitz.stimmen[von]=n;return true}
+  const z=finde(w.id);if(!z)return false;
+  if(!hostIch&&(z.von!==von||s.gesperrt))return false;
+  if(w.a==='zieh'){if(!hostIch&&s.phase!=='sammeln')return false;z.x=clampX(w.x);z.y=clampY(w.y);z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2);return true}
+  if(w.a==='text'){if(!hostIch&&s.phase!=='sammeln')return false;const t=txt(w.text);if(!t)return false;z.text=t;if(w.farbe!=null)z.farbe=(w.farbe|0)%FARBEN.length;return true}
+  if(w.a==='weg'){if(!hostIch&&s.phase!=='sammeln')return false;s.zettel=s.zettel.filter(x=>x!==z);delete s.punkte[z.id];if(s.fokus===z.id)s.fokus=null;return true}
+  return false;
+}
+function punkteVon(id){let n=0;for(const m of Object.values(stand.punkte))n+=m[id]||0;return n}
+function summeVon(zid){return Object.values(stand.punkte[zid]||{}).reduce((a,b)=>a+b,0)}
+function zoneBei(x,y){for(let i=stand.zonen.length-1;i>=0;i--){const z=stand.zonen[i];if(x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)return z.id}return null}
+function platz(zone){
+  const r=zone?{x:zone.x+14,y:zone.y+54,w:zone.w-28,h:zone.h-66}:{x:24,y:24,w:BW-48,h:BH-48};
+  const sx=ZW+16,sy=ZH+18,maxX=r.x+r.w-ZW,maxY=r.y+r.h-ZH;
+  const belegt=(x,y)=>stand.zettel.some(z=>Math.abs(z.x-x)<ZW-24&&Math.abs(z.y-y)<ZH-24);
+  for(let y=r.y;y<=maxY;y+=sy)for(let x=r.x;x<=maxX;x+=sx)if(!belegt(x,y))return{x:clampX(x+rnd(5)),y:clampY(y+rnd(5))};
+  return{x:clampX(r.x+Math.random()*Math.max(0,r.w-ZW)),y:clampY(r.y+Math.random()*Math.max(0,r.h-ZH))};
+}
+
+/* ---------- Eigene Aktionen ---------- */
+function wuensche(w){
+  if(!istHost){senden({t:'wunsch',w});return}
+  let rueck=null;
+  if(w.a==='neu')rueck=()=>{stand.zettel=stand.zettel.filter(z=>z.id!==w.id)};
+  else if(['zieh','text','weg'].includes(w.a)){
+    const i=stand.zettel.findIndex(z=>z.id===w.id);
+    if(i>=0){const kopie={...stand.zettel[i]},pk=klon(stand.punkte[w.id]);rueck=()=>{const j=stand.zettel.findIndex(z=>z.id===w.id);if(j>=0)stand.zettel[j]=kopie;else stand.zettel.splice(Math.min(i,stand.zettel.length),0,kopie);if(pk)stand.punkte[w.id]=pk}}
+  }
+  const alt=klon(stand);
+  if(ausfuehren(w,ichId,'Moderation')){if(rueck)merke(rueck);nachStand(alt);verteilen()}
+}
+function rueckFelder(keys){const kopie={};for(const key of keys)kopie[key]=klon(stand[key]);return()=>{for(const key of keys)stand[key]=klon(kopie[key])}}
+function hostTun(fn,keys){if(!istHost)return;const alt=klon(stand),r=keys?rueckFelder(keys):null;fn();if(r)merke(r);nachStand(alt);verteilen()}
+function merke(f){verlauf.push(f);if(verlauf.length>40)verlauf.shift();$('btnUndo').disabled=false}
+function rueckgaengig(){const f=verlauf.pop();$('btnUndo').disabled=!verlauf.length;if(!f)return;const alt=klon(stand);f();nachStand(alt);verteilen();melde('Rückgängig gemacht')}
+
+/* ---------- Reaktion auf neuen Stand ---------- */
+function nachStand(alt){
+  if(alt.verdeckt&&!stand.verdeckt){aufdeckenJetzt=true;ton('auf');summ(60)}
+  if(alt.phase!==stand.phase){
+    const n=(PHASEN.find(p=>p[0]===stand.phase)||[])[1];
+    if(!istHost&&!istBeamer)melde(stand.phase==='punkten'?'Punktabfrage läuft – verteile deine Punkte':stand.phase==='ergebnis'?'Das Ergebnis steht':'Neuer Schritt: '+n);
+    if(stand.phase==='ergebnis'){ton('auf');rangZu=false}
+    summ(80);
+  }
+  if(stand.blitz&&(!alt.blitz||alt.blitz.frage!==stand.blitz.frage))blitzZu=false;
+  if(stand.fokus!==alt.fokus)fokusZu=null;
+  if(stand.rangliste&&!alt.rangliste)rangZu=false;
+  const t=stand.timer;if(t&&!t.pause&&t.ende!==(alt.timer&&alt.timer.ende)){const r=uhrRest();if(r!=null&&r<-4000)gongFuer=t.ende}
+  anzeigen();
+}
+
+/* ---------- Zeichnen ---------- */
+function anzeigen(){
+  document.title=(stand.titel||'Pinnwand')+' · Seminar-Pinnwand';
+  $('bTitel').textContent=stand.titel||'Pinnwand';
+  $('bFrage').textContent=stand.frage||'';
+  const ph=(PHASEN.find(p=>p[0]===stand.phase)||PHASEN[0])[1];
+  chip($('bPhase'),'neutral',ph+(stand.phase==='sammeln'&&stand.verdeckt?' · verdeckt':''));
+  $('bSperre').hidden=!stand.gesperrt;
+  const zeigeWand=istHost||istBeamer||ansicht==='wand';
+  $('rahmen').hidden=!zeigeWand;$('liste').hidden=zeigeWand;
+  $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ansicht));
+  if(zeigeWand){if(!zugId)wandZeichnen();else spaeter=true;einpassen()}
+  else listeZeichnen();
+  if(!istHost&&!istBeamer)leisteZeichnen();
+  if(istHost)seiteZeichnen();
+  overlays();tick();
+  aufdeckenJetzt=false;ersteZeichnung=false;
+}
+
+function ranking(){
+  const l=stand.zettel.map(z=>({z,n:summeVon(z.id)})).filter(e=>e.n>0).sort((a,b)=>b.n-a.n);
+  let r=0,vor=null;l.forEach((e,i)=>{if(e.n!==vor){r=i+1;vor=e.n}e.r=r});return l;
+}
+function punkteAnzeige(z,gross){
+  const m=stand.punkte[z.id]||{},meine=m[ichId]||0,ges=summeVon(z.id);
+  const n=stand.punkteVerdeckt&&stand.phase==='punkten'?meine:ges;
+  let dots='';for(let i=0;i<Math.min(n,12);i++)dots+='<span class="punkt"></span>';if(n>12)dots+=' +'+(n-12);
+  if(istBeamer||stand.phase!=='punkten')return`<div class="${gross?'':'pkt'}"><span class="punkte">${dots}</span></div>`;
+  const voll=punkteVon(ichId)>=stand.punkteJe;
+  return`<div class="pkt"><button data-a="minus" aria-label="Punkt zurücknehmen"${meine?'':' disabled'}>−</button><span class="punkte" aria-label="${n} Punkte">${dots}</span><button data-a="plus" aria-label="Punkt geben"${voll?' disabled':''}>+</button></div>`;
+}
+function darfZiehen(z){return!istBeamer&&(istHost||(meins(z)&&stand.phase==='sammeln'&&!stand.gesperrt&&hostDa))}
+function zettelHtml(z,rang){
+  const sicht=sichtbar(z);
+  if(!sicht)return'';
+  let h=`<div class="ztext${z.text.length>80?' lang':''}">${esc(z.text)}</div>`;
+  if(zeigeName(z))h+=`<span class="von">${esc(z.name)}</span>`;
+  if(stand.phase==='punkten')h+=punkteAnzeige(z);
+  if(stand.phase==='ergebnis'){const n=summeVon(z.id);if(n)h+=`<div class="summe"><span class="punkt"></span>${n} ${n===1?'Punkt':'Punkte'}</div>`;if(rang&&rang<=3)h+=`<span class="rang" aria-label="Platz ${rang}">${rang}</span>`}
+  const akt=[];
+  if(istHost)akt.push(['fokus',stand.fokus===z.id?'Fokus aus':'Fokus'],['aendern','Ändern'],['weg','Löschen']);
+  else if(!istBeamer&&meins(z)&&stand.phase==='sammeln'&&!stand.gesperrt&&hostDa)akt.push(['aendern','Ändern'],['weg','Löschen']);
+  if(akt.length)h+=`<div class="zk">${akt.map(([a,t])=>`<button class="klein" data-a="${a}">${t}</button>`).join('')}</div>`;
+  return h;
+}
+function wandZeichnen(){
+  const f=$('flaeche');
+  $('zonen').innerHTML=stand.zonen.map(z=>{
+    const n=stand.zettel.filter(x=>x.zone===z.id).length;
+    const kn=istHost&&z.art==='cluster'?`<button class="klein" data-za="umben">Umbenennen</button><button class="klein" data-za="weg">Auflösen</button>`:'';
+    return`<div class="zone ${z.art}" data-zid="${z.id}" style="left:${z.x}px;top:${z.y}px;width:${z.w}px;height:${z.h}px"><div class="zone-kopf"><span class="zone-name">${esc(z.name)}</span><span class="zone-n">${n}</span>${kn}</div>${istHost&&z.art==='cluster'?'<div class="zone-griff" aria-hidden="true"></div>':''}</div>`;
+  }).join('');
+  const raenge=new Map();if(stand.phase==='ergebnis')for(const e of ranking())raenge.set(e.z.id,e.r);
+  const da=new Set();let i=0;
+  for(const z of stand.zettel){
+    const sicht=sichtbar(z),rang=raenge.get(z.id);
+    const sig=JSON.stringify([z.text,z.farbe,z.name,sicht,zeigeName(z),stand.phase,stand.phase==='punkten'?[stand.punkte[z.id],punkteVon(ichId)>=stand.punkteJe,stand.punkteVerdeckt]:0,stand.phase==='ergebnis'?[summeVon(z.id),rang]:0,stand.fokus===z.id,darfZiehen(z),stand.gesperrt,hostDa]);
+    let el=knoten.get(z.id),neu=false;
+    if(!el){el=document.createElement('div');el.dataset.id=z.id;el.tabIndex=0;f.appendChild(el);knoten.set(z.id,el);neu=!ersteZeichnung}
+    if(el._sig!==sig){
+      el._sig=sig;
+      el.className='zettel'+(sicht?'':' rueck')+(meins(z)?' meins':'')+(darfZiehen(z)?' ziehbar':'')+(stand.fokus===z.id?' fokus':'');
+      el.style.background=FARBEN[z.farbe]||FARBEN[0];
+      el.style.setProperty('--dreh',dreh(z.id)+'deg');
+      el.setAttribute('aria-label',sicht?'Zettel: '+z.text:'Verdeckter Zettel');
+      el.innerHTML=zettelHtml(z,rang);
+      if(aufdeckenJetzt&&sicht&&!meins(z)){el.style.setProperty('--verz',Math.min(i*45,1600)+'ms');el.classList.add('flip');el.addEventListener('animationend',()=>el.classList.remove('flip'),{once:true});i++}
+    }
+    if(neu){el.classList.add('pop');el.addEventListener('animationend',()=>el.classList.remove('pop'),{once:true})}
+    if(zugId!==z.id){el.style.left=z.x+'px';el.style.top=z.y+'px'}
+    da.add(z.id);
+  }
+  for(const [id,el] of knoten)if(!da.has(id)){el.remove();knoten.delete(id)}
+  const leer=$('wandleer');
+  if(stand.zettel.length){leer.hidden=true}
+  else{leer.hidden=false;leer.innerHTML=stand.zonen.length?'':(istHost||istBeamer)?`<div><b>Scannen und mitmachen</b>Raumcode ${esc(code)}</div>`:'<div><b>Noch kein Zettel</b>Erfasse die erste Idee.</div>'}
+}
+function einpassen(){
+  const r=$('rahmen');if(r.hidden)return;
+  const W=r.clientWidth-16,H=r.clientHeight-16;
+  let fit=Math.min(W/BW,H/BH);
+  if(!istHost&&!istBeamer&&innerWidth<700)fit=Math.max(fit,.42);
+  k=Math.max(.1,fit);
+  $('flaeche').style.transform=`scale(${k})`;
+  $('huelle').style.width=BW*k+'px';$('huelle').style.height=BH*k+'px';
+}
+new ResizeObserver(()=>einpassen()).observe($('rahmen'));
+
+function listeZeichnen(){
+  const L=$('liste'),s=stand;let h='';
+  if(!hostDa)h+='<div class="infokarte"><b>Gleich geht es los</b>Die Moderation ist noch nicht da.</div>';
+  if(s.phase==='ergebnis'){
+    const r=ranking(),max=r.length?r[0].n:1;
+    if(r.length)h+=`<div class="gruppe"><h2>Ergebnis</h2>${r.slice(0,10).map(e=>`<div class="li top" style="border-left-color:${FARBEN[e.z.farbe]}"><span class="rang">${e.r}</span><div style="display:grid;gap:6px"><div class="li-text">${esc(e.z.text)}</div><div class="balkenspur"><i style="width:${Math.round(e.n/max*100)}%"></i></div><div class="li-fuss">${e.n} ${e.n===1?'Punkt':'Punkte'}${zeigeName(e.z)?' · '+esc(e.z.name):''}</div></div></div>`).join('')}</div>`;
+  }
+  const verdeckt=s.verdeckt;
+  const gruppen=[...s.zonen.map(z=>({id:z.id,name:z.name})),{id:null,name:s.zonen.length?'Ohne Bereich':'Alle Zettel'}];
+  if(verdeckt){const fremd=s.zettel.filter(z=>!meins(z)).length;h+=`<div class="infokarte"><b>${fremd}</b>${fremd===1?'Karte liegt':'Karten liegen'} verdeckt an der Wand. Alle schreiben unbeeinflusst, aufgedeckt wird gemeinsam.</div>`}
+  let gesamt=0;
+  for(const g of gruppen){
+    const zs=s.zettel.filter(z=>z.zone===g.id&&sichtbar(z));
+    if(!zs.length)continue;gesamt+=zs.length;
+    h+=`<div class="gruppe"><h2>${esc(g.name)} <span class="chip neutral">${zs.length}</span></h2>`;
+    for(const z of zs){
+      const eig=meins(z)&&s.phase==='sammeln'&&!s.gesperrt&&hostDa;
+      h+=`<article class="li" data-id="${esc(z.id)}" style="border-left-color:${FARBEN[z.farbe]}"><div class="li-text">${esc(z.text)}</div><div class="li-fuss">${zeigeName(z)?esc(z.name):''}${meins(z)?' <span class="chip neutral">von dir</span>':''}${s.phase==='ergebnis'&&summeVon(z.id)?' · '+summeVon(z.id)+' Punkte':''}${s.phase==='punkten'?punkteAnzeige(z):''}${eig?'<span style="margin-left:auto" class="reihe"><button class="klein" data-a="aendern">Ändern</button><button class="klein" data-a="weg">Löschen</button></span>':''}</div></article>`;
+    }
+    h+='</div>';
+  }
+  if(!gesamt&&!verdeckt&&hostDa)h+='<div class="infokarte"><b>Noch kein Zettel</b>'+(s.phase==='sammeln'?'Erfasse die erste Idee – unten auf den großen Knopf.':'Hier erscheinen die Karten.')+'</div>';
+  L.innerHTML=h;
+}
+
+function leisteZeichnen(){
+  const s=stand,l=$('leiste');l.hidden=false;
+  const reaks=`<div class="reaks" role="group" aria-label="Reaktionen">${REAKTIONEN.map(([e,n])=>`<button data-reak="${e}" aria-label="${n}">${e}</button>`).join('')}</div>`;
+  let links;
+  if(!hostDa)links='<span class="leiste-text">Warte auf die Moderation …</span>';
+  else if(s.blitz&&s.blitz.offen&&blitzZu)links='<button class="haupt" data-l="blitz">Blitzlicht: jetzt abstimmen</button>';
+  else if(s.gesperrt)links='<span class="leiste-text">Die Pinnwand ist gerade gesperrt.</span>';
+  else if(s.phase==='sammeln')links='<button class="haupt" data-l="erfassen">Zettel erfassen</button>';
+  else if(s.phase==='punkten'){const v=punkteVon(ichId),rest=s.punkteJe-v;let d='';for(let i=0;i<s.punkteJe;i++)d+=`<span class="punkt${i<v?'':' frei'}"></span>`;links=`<div class="meinepunkte" aria-label="Noch ${rest} Punkte">${d}<span>${rest?'noch '+rest:'alle verteilt'}</span></div>`}
+  else if(s.phase==='clustern')links='<span class="leiste-text">Die Moderation ordnet die Karten zu Clustern.</span>';
+  else links='<span class="leiste-text">Das Ergebnis steht – schau in die Liste.</span>';
+  const sig=links+s.phase;
+  if(l._sig!==sig){l._sig=sig;l.innerHTML=links+reaks}
+}
+
+function seiteZeichnen(){
+  const s=stand;
+  $('schritte').innerHTML=PHASEN.map(([p,n],i)=>{const idx=PHASEN.findIndex(x=>x[0]===s.phase);return`<li><button data-phase="${p}" class="${i<idx?'erledigt':''}"${p===s.phase?' aria-current="step"':''}>${n}</button></li>`}).join('');
+  $('btnWeiter').textContent=weiterInfo()[0];
+  $('optVerdeckt').checked=s.verdeckt;$('optVerdeckt').disabled=s.phase!=='sammeln';
+  $('optAnonym').checked=s.anonym;$('optPunkteVerdeckt').checked=s.punkteVerdeckt;
+  $('outPunkte').textContent=s.punkteJe;
+  $('btnSperren').textContent=s.gesperrt?'Entsperren':'Sperren';$('btnSperren').setAttribute('aria-pressed',s.gesperrt);
+  $('btnRangliste').disabled=s.phase!=='ergebnis';$('btnRangliste').setAttribute('aria-pressed',!!s.rangliste);
+  $('btnPunkteNull').disabled=!Object.keys(s.punkte).length;
+  $('btnBlitz').textContent=s.blitz?'Blitzlicht beenden':'Blitzlicht';$('btnBlitz').setAttribute('aria-pressed',!!s.blitz);
+  $('btnUhrPause').textContent=s.timer&&s.timer.pause?'Weiter':'Pause';$('btnUhrPause').disabled=!s.timer;$('btnUhrStopp').disabled=!s.timer;
+  if(document.activeElement!==$('inTitel'))$('inTitel').value=s.titel||'';
+  if(document.activeElement!==$('inFrage'))$('inFrage').value=s.frage||'';
+  $('selVorlage').value=s.vorlage||'frei';
+  leuteZeichnen(Object.entries(leute).filter(([,p])=>!p.beamer&&!p.host));
+}
+function leuteZeichnen(tn){
+  const hat=new Set(stand.zettel.map(z=>z.von));
+  $('leuteZahl').textContent=tn.length;
+  $('leute').innerHTML=tn.length?tn.map(([id,p])=>`<span class="person${hat.has(id)?' hat':''}"><i>${esc(initial(p.name))}</i>${esc(p.name||'Gast')}</span>`).join(''):'<span class="hinweis" style="margin:0">Noch niemand da. Zeig den QR-Code.</span>';
+  const n=tn.filter(([id])=>hat.has(id)).length;
+  $('leuteHinweis').textContent=tn.length?(stand.phase==='punkten'?`${tn.filter(([id])=>punkteVon(id)>=stand.punkteJe).length} von ${tn.length} haben alle Punkte verteilt.`:`${n} von ${tn.length} haben schon etwas erfasst.`):'';
+}
+function weiterInfo(){
+  const s=stand;
+  if(s.phase==='sammeln'&&s.verdeckt)return['Karten aufdecken',()=>{s.verdeckt=false}];
+  if(s.phase==='sammeln')return['Weiter: Clustern',()=>phase('clustern')];
+  if(s.phase==='clustern')return['Weiter: Punkten',()=>phase('punkten')];
+  if(s.phase==='punkten')return['Ergebnis zeigen',()=>phase('ergebnis')];
+  return['Neue Runde starten',()=>{s.phase='sammeln';s.punkte={};s.rangliste=false;s.fokus=null}];
+}
+function phase(p){stand.phase=p;if(p!=='sammeln')stand.verdeckt=false;stand.rangliste=p==='ergebnis'&&ranking().length>0;stand.fokus=null}
+
+/* ---------- Overlays ---------- */
+function overlays(){
+  const s=stand;
+  // Fokus
+  const fz=s.fokus&&finde(s.fokus);
+  const fokusAn=!!fz&&fokusZu!==s.fokus&&sichtbar(fz);
+  $('ovFokus').hidden=!fokusAn;
+  if(fokusAn){$('fokusInhalt').innerHTML=`<div class="fokuszettel" style="background:${FARBEN[fz.farbe]}">${esc(fz.text)}${zeigeName(fz)?`<small>${esc(fz.name)}</small>`:''}</div>`;$('btnFokusZu').textContent=istHost?'Fokus beenden':'Schließen';$('btnFokusZu').hidden=istBeamer}
+  // Blitzlicht
+  const b=s.blitz,blitzAn=!!b&&!(blitzZu&&!istHost&&!istBeamer);
+  $('ovBlitz').hidden=!blitzAn;
+  if(blitzAn){
+    $('blitzFrage').textContent=b.frage;
+    const st=Object.values(b.stimmen),n=st.length,ich=b.stimmen[ichId];
+    const z=[1,2,3,4,5].map(v=>st.filter(x=>x===v).length),max=Math.max(1,...z);
+    const schnitt=n?(st.reduce((a,c)=>a+c,0)/n).toFixed(1).replace('.',','):'–';
+    $('blitzZahl').innerHTML=`<b>${n}</b> ${n===1?'Stimme':'Stimmen'} · Ø <b>${schnitt}</b>`;
+    const tn=!istHost&&!istBeamer;
+    $('blitzStimmen').hidden=!tn||!b.offen;
+    if(tn)$('blitzStimmen').innerHTML=[1,2,3,4,5].map(v=>`<button data-stimme="${v}" aria-pressed="${ich===v}">${v}<small>${v===1?'gar nicht':v===5?'voll und ganz':'&nbsp;'}</small></button>`).join('');
+    const zeigeSaeulen=!tn||!!ich||!b.offen;
+    $('blitzSaeulen').hidden=!zeigeSaeulen;
+    if(zeigeSaeulen)$('blitzSaeulen').innerHTML=z.map((c,i)=>`<div class="saeule">${c}<i style="height:${Math.round(c/max*100)}%"></i><span>${i+1}</span></div>`).join('');
+    $('blitzFuss').innerHTML=istHost?`<button class="klein" data-bl="${b.offen?'stopp':'auf'}">${b.offen?'Abstimmung schließen':'Abstimmung öffnen'}</button><button class="haupt" data-bl="ende">Blitzlicht beenden</button>`:tn?'<button class="klein" data-bl="zu">Später</button>':'';
+  }
+  // Rangliste
+  const rangAn=s.phase==='ergebnis'&&s.rangliste&&(istHost||istBeamer)&&!rangZu&&!fokusAn&&!blitzAn;
+  $('ovRang').hidden=!rangAn;
+  if(rangAn){
+    const r=ranking(),max=r.length?r[0].n:1,stimmen=new Set();for(const m of Object.values(s.punkte))for(const id in m)stimmen.add(id);
+    $('rangZahl').innerHTML=`<b>${stimmen.size}</b> haben gepunktet`;
+    $('rangInhalt').innerHTML=r.length?r.slice(0,10).map((e,i)=>`<div class="rz" style="animation-delay:${i*90}ms"><span class="rang${e.r>3?' weiter':''}">${e.r}</span><span class="rz-text">${esc(e.z.text)}</span><span class="rz-zahl">${e.n}</span><div class="balkenspur"><i style="width:${Math.round(e.n/max*100)}%"></i></div></div>`).join(''):'<p class="hinweis">Noch keine Punkte vergeben.</p>';
+    $('rangFuss').innerHTML=istHost?'<button class="klein" data-rg="wand">Wand zeigen</button>':'';
+  }
+}
+
+/* ---------- Timer ---------- */
+function uhrRest(){const t=stand.timer;if(!t)return null;if(t.pause)return t.rest;return t.ende-(Date.now()+(istHost?0:versatz))}
+function tick(){
+  const r=uhrRest(),u=$('uhr'),uh=$('uhrHost');
+  if(r==null){u.hidden=true;uh.textContent='–:–';uh.className='uhrhost';return}
+  const s=Math.max(0,Math.ceil(r/1000)),t=r<=0?'Zeit!':Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  u.hidden=false;if(u.textContent!==t)u.textContent=t;uh.textContent=t;
+  const pause=!!stand.timer.pause;
+  u.className='uhr'+(pause?' pause':r<=0?' aus':r<=60000?' knapp':'');
+  uh.className='uhrhost'+(r<=60000?' knapp':'');
+  u.setAttribute('aria-label','Timer '+(r<=0?'abgelaufen':t));
+  if(r<=0&&!pause&&gongFuer!==stand.timer.ende){gongFuer=stand.timer.ende;ton('ende');summ([220,90,220]);melde('Die Zeit ist um')}
+}
+setInterval(tick,250);
+
+/* ---------- Ton, Vibration, Reaktionen ---------- */
+let audio=null;
+function ton(art){
+  if(!(istHost||istBeamer))return;
+  try{
+    audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+    const t0=audio.currentTime,toene=art==='ende'?[659,880,1047]:[523,784];
+    toene.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=t0+i*.17;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+1.2)});
+  }catch(e){}
+}
+document.addEventListener('pointerdown',()=>{try{if(!audio&&(istHost||istBeamer))audio=new (window.AudioContext||window.webkitAudioContext)();if(audio&&audio.state==='suspended')audio.resume()}catch(e){}},{passive:true});
+function summ(m){try{if(!istHost&&!istBeamer&&navigator.vibrate)navigator.vibrate(m||100)}catch(e){}}
+function reaktion(e){
+  if(!REAKTIONEN.some(r=>r[0]===e))return;
+  const schicht=$('reaks');if(schicht.childElementCount>40)return;
+  const el=document.createElement('span');el.className='reak';el.textContent=e;
+  el.style.left=(8+Math.random()*84)+'%';el.style.setProperty('--dx',Math.round(rnd(80))+'px');
+  if(!istHost&&!istBeamer)el.style.fontSize='34px';
+  schicht.appendChild(el);el.addEventListener('animationend',()=>el.remove());
+}
+let letzteReak=0;
+function reagieren(e){const j=Date.now();if(j-letzteReak<700)return;letzteReak=j;senden({t:'reak',e});reaktion(e);summ(20)}
+
+/* ---------- Ziehen auf der Wand ---------- */
+function lokal(e){const r=$('huelle').getBoundingClientRect();return{x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k}}
+function ziehen(e,el,{bewege,fertig}){
+  e.preventDefault();
+  const a=lokal(e);let d={x:0,y:0},bewegt=false;
+  try{el.setPointerCapture(e.pointerId)}catch(x){}
+  const mv=m=>{const p=lokal(m);d={x:p.x-a.x,y:p.y-a.y};if(!bewegt&&Math.hypot(d.x,d.y)>4){bewegt=true}if(bewegt)bewege(d)};
+  const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);fertig(bewegt,d)};
+  el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+}
+$('flaeche').addEventListener('pointerdown',e=>{
+  if(e.button!==0||istBeamer||e.target.closest('button'))return;
+  const zel=e.target.closest('.zettel');
+  if(zel){
+    const z=finde(zel.dataset.id);if(!z||!darfZiehen(z))return;
+    const x0=z.x,y0=z.y;
+    ziehen(e,zel,{
+      bewege(d){zugId=z.id;zel.classList.add('zieht');zel.style.left=clampX(x0+d.x)+'px';zel.style.top=clampY(y0+d.y)+'px'},
+      fertig(bewegt,d){zel.classList.remove('zieht');zugId=null;if(bewegt)wuensche({a:'zieh',id:z.id,x:x0+d.x,y:y0+d.y});if(spaeter){spaeter=false;anzeigen()}}
+    });
+    return;
+  }
+  if(!istHost)return;
+  const griff=e.target.closest('.zone-griff'),kopf=e.target.closest('.zone-kopf');
+  if(!griff&&!kopf)return;
+  const zel2=(griff||kopf).closest('.zone'),zo=stand.zonen.find(q=>q.id===zel2.dataset.zid);
+  if(!zo||zo.art!=='cluster')return;
+  if(griff){
+    const w0=zo.w,h0=zo.h;
+    ziehen(e,griff,{bewege(d){zel2.style.width=Math.max(260,Math.min(BW-zo.x,w0+d.x))+'px';zel2.style.height=Math.max(200,Math.min(BH-zo.y,h0+d.y))+'px'},
+      fertig(bewegt,d){if(!bewegt)return;hostTun(()=>{zo.w=Math.round(Math.max(260,Math.min(BW-zo.x,w0+d.x)));zo.h=Math.round(Math.max(200,Math.min(BH-zo.y,h0+d.y)));for(const z of stand.zettel)z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2)},['zonen','zettel'])}});
+  }else{
+    const x0=zo.x,y0=zo.y,drin=stand.zettel.filter(z=>z.zone===zo.id).map(z=>({z,x:z.x,y:z.y,el:knoten.get(z.id)}));
+    const dd=d=>({x:Math.max(-x0,Math.min(BW-zo.w-x0,d.x)),y:Math.max(-y0,Math.min(BH-zo.h-y0,d.y))});
+    ziehen(e,kopf,{bewege(d){d=dd(d);zugId='zone';zel2.style.left=x0+d.x+'px';zel2.style.top=y0+d.y+'px';for(const q of drin)if(q.el){q.el.style.left=clampX(q.x+d.x)+'px';q.el.style.top=clampY(q.y+d.y)+'px'}},
+      fertig(bewegt,d){zugId=null;if(bewegt){d=dd(d);hostTun(()=>{zo.x=Math.round(x0+d.x);zo.y=Math.round(y0+d.y);for(const q of drin){const z=finde(q.z.id);if(z){z.x=clampX(q.x+d.x);z.y=clampY(q.y+d.y)}}},['zonen','zettel'])}if(spaeter){spaeter=false;anzeigen()}}});
+  }
+});
+
+/* ---------- Klicks ---------- */
+function zettelAktion(a,id){
+  const z=finde(id);if(!z)return;
+  if(a==='plus'||a==='minus'){wuensche({a:'punkt',id,d:a==='plus'?1:-1});summ(15);return}
+  if(a==='aendern'){zettelDialog(z);return}
+  if(a==='weg'){wuensche({a:'weg',id});melde(istHost?'Zettel gelöscht – Rückgängig ist möglich':'Zettel gelöscht');return}
+  if(a==='fokus'){hostTun(()=>{stand.fokus=stand.fokus===id?null:id})}
+}
+$('flaeche').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.a){zettelAktion(b.dataset.a,b.closest('.zettel').dataset.id);return}
+  if(b.dataset.za){
+    const zo=stand.zonen.find(q=>q.id===b.closest('.zone').dataset.zid);if(!zo)return;
+    if(b.dataset.za==='umben')eingabe('Cluster umbenennen',zo.name,'Speichern').then(n=>{if(n)hostTun(()=>{zo.name=n},['zonen'])});
+    else hostTun(()=>{stand.zonen=stand.zonen.filter(q=>q!==zo);for(const z of stand.zettel)z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2)},['zonen','zettel']);
+  }
+});
+$('flaeche').addEventListener('keydown',e=>{
+  const el=e.target.closest('.zettel');if(!el||e.target!==el)return;
+  const z=finde(el.dataset.id);if(!z)return;
+  const schritte={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key];
+  if(schritte&&darfZiehen(z)){e.preventDefault();wuensche({a:'zieh',id:z.id,x:z.x+schritte[0],y:z.y+schritte[1]});setTimeout(()=>knoten.get(z.id)?.focus(),80)}
+  if((e.key==='Delete'||e.key==='Backspace')&&(istHost||(meins(z)&&stand.phase==='sammeln'))){e.preventDefault();zettelAktion('weg',z.id)}
+  if(e.key==='Enter'&&sichtbar(z)&&(istHost||meins(z)))zettelDialog(z);
+});
+$('liste').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;zettelAktion(b.dataset.a,b.closest('.li').dataset.id)});
+$('leiste').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.reak)reagieren(b.dataset.reak);
+  if(b.dataset.l==='erfassen')zettelDialog(null);
+  if(b.dataset.l==='blitz'){blitzZu=false;anzeigen()}
+});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;ansicht=b.dataset.v;ls.set('wb-ansicht',ansicht);ersteZeichnung=true;anzeigen()});
+$('btnFokusZu').addEventListener('click',()=>{if(istHost)hostTun(()=>{stand.fokus=null});else{fokusZu=stand.fokus;anzeigen()}});
+$('ovBlitz').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.stimme){wuensche({a:'stimme',n:+b.dataset.stimme});summ(20);melde('Danke für deine Stimme')}
+  if(b.dataset.bl==='zu'){blitzZu=true;anzeigen()}
+  if(b.dataset.bl==='stopp')hostTun(()=>{stand.blitz.offen=false});
+  if(b.dataset.bl==='auf')hostTun(()=>{stand.blitz.offen=true});
+  if(b.dataset.bl==='ende')hostTun(()=>{stand.blitz=null});
+});
+$('ovRang').addEventListener('click',e=>{const b=e.target.closest('button[data-rg]');if(b)hostTun(()=>{stand.rangliste=false})});
+$('btnBeamerAus').addEventListener('click',()=>beamerModus(false));
+
+/* ---------- Dialoge ---------- */
+let bearbeite=null;
+function farbenZeichnen(){$('farben').innerHTML=FARBEN.map((c,i)=>`<button type="button" class="farbe" data-i="${i}" style="background:${c}" aria-label="Farbe ${i+1}" aria-pressed="${i===farbe}"></button>`).join('')}
+function zonenZeichnen(){
+  const zs=stand.zonen;$('zZonenBox').hidden=!zs.length||!!bearbeite;
+  if(zoneWahl&&!zs.some(z=>z.id===zoneWahl))zoneWahl=null;
+  $('zZonen').innerHTML=zs.map(z=>`<button type="button" data-zone="${z.id}" aria-pressed="${z.id===zoneWahl}">${esc(z.name)}</button>`).join('');
+}
+function zettelDialog(z){
+  bearbeite=z;
+  if(!z&&(!hostDa||(!istHost&&(stand.gesperrt||stand.phase!=='sammeln'))))return;
+  if(z)farbe=z.farbe;
+  $('dzTitel').textContent=z?'Zettel ändern':'Zettel erfassen';$('btnZOk').textContent=z?'Speichern':'Zettel erfassen';
+  $('zText').value=z?z.text:'';$('zZaehler').textContent=$('zText').value.length;
+  farbenZeichnen();zonenZeichnen();
+  $('dZettel').showModal();setTimeout(()=>$('zText').focus(),30);
+}
+$('zText').addEventListener('input',()=>{$('zZaehler').textContent=$('zText').value.length});
+$('zText').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('fZettel').requestSubmit($('btnZOk'))}});
+$('farben').addEventListener('click',e=>{const b=e.target.closest('.farbe');if(!b)return;farbe=+b.dataset.i;ls.set('wb-farbe',farbe);farbenZeichnen()});
+$('zZonen').addEventListener('click',e=>{const b=e.target.closest('button[data-zone]');if(!b)return;zoneWahl=zoneWahl===b.dataset.zone?null:b.dataset.zone;zonenZeichnen()});
+$('btnZAbbr').addEventListener('click',()=>$('dZettel').close());
+$('fZettel').addEventListener('submit',e=>{
+  const t=txt($('zText').value);
+  if(!t){e.preventDefault();$('zText').focus();return}
+  if(bearbeite){wuensche({a:'text',id:bearbeite.id,text:t,farbe});melde('Zettel gespeichert')}
+  else{wuensche({a:'neu',id:ichId+'-'+Date.now().toString(36),text:t,farbe,zone:zoneWahl});melde(stand.verdeckt?'Zettel verdeckt erfasst':'Zettel erfasst');summ(25)}
+  bearbeite=null;
+});
+let eingabeLoesen=null;
+function eingabe(titel,wert,ok){
+  $('deTitel').textContent=titel;$('deText').value=wert||'';$('btnEOk').textContent=ok||'OK';
+  $('dEingabe').showModal();setTimeout(()=>{$('deText').focus();$('deText').select()},30);
+  return new Promise(r=>{eingabeLoesen=r});
+}
+$('fEingabe').addEventListener('submit',()=>{const v=$('deText').value.trim();eingabeLoesen&&eingabeLoesen(v||null);eingabeLoesen=null});
+$('btnEAbbr').addEventListener('click',()=>{$('dEingabe').close();eingabeLoesen&&eingabeLoesen(null);eingabeLoesen=null});
+$('dEingabe').addEventListener('cancel',()=>{eingabeLoesen&&eingabeLoesen(null);eingabeLoesen=null});
+
+/* ---------- Moderation ---------- */
+function vorlageAnwenden(id){
+  const v=VORLAGEN[id];if(!v)return;
+  hostTun(()=>{
+    const cluster=stand.zonen.filter(z=>z.art==='cluster');
+    stand.vorlage=id;
+    stand.zonen=[...v.zonen.map((z,i)=>({...z,id:'v'+i+id,art:'vorlage'})),...cluster];
+    if(v.frage&&!stand.frage)stand.frage=v.frage;
+    if(!stand.zettel.length&&stand.phase==='sammeln'){stand.verdeckt=!!v.verdeckt;stand.anonym=!!v.anonym}
+    for(const z of stand.zettel)z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2);
+  },['vorlage','zonen','zettel','frage','verdeckt','anonym']);
+  melde('Vorlage: '+v.name);
+}
+function clusterPlatz(){
+  const W=420,H=320;
+  const frei=(x,y,mitZetteln)=>!stand.zonen.some(z=>x<z.x+z.w+12&&x+W+12>z.x&&y<z.y+z.h+12&&y+H+12>z.y)&&(!mitZetteln||!stand.zettel.some(z=>x<z.x+ZW&&x+W>z.x&&y<z.y+ZH&&y+H>z.y));
+  for(const mit of [true,false])for(let y=BH-H-24;y>=24;y-=40)for(let x=24;x+W<=BW;x+=40)if(frei(x,y,mit))return{x,y,w:W,h:H};
+  return{x:BW/2-W/2,y:BH/2-H/2,w:W,h:H};
+}
+$('btnWeiter').addEventListener('click',()=>{const [,fn]=weiterInfo();hostTun(fn,['phase','verdeckt','punkte','rangliste','fokus'])});
+$('schritte').addEventListener('click',e=>{const b=e.target.closest('button[data-phase]');if(b&&b.dataset.phase!==stand.phase)hostTun(()=>phase(b.dataset.phase),['phase','verdeckt','rangliste','fokus'])});
+$('optVerdeckt').addEventListener('change',e=>hostTun(()=>{stand.verdeckt=e.target.checked},['verdeckt']));
+$('optAnonym').addEventListener('change',e=>hostTun(()=>{stand.anonym=e.target.checked},['anonym']));
+$('optPunkteVerdeckt').addEventListener('change',e=>hostTun(()=>{stand.punkteVerdeckt=e.target.checked},['punkteVerdeckt']));
+document.querySelector('.stepper').addEventListener('click',e=>{const b=e.target.closest('button[data-pj]');if(!b)return;e.preventDefault();const n=Math.max(1,Math.min(10,stand.punkteJe+ +b.dataset.pj));if(n!==stand.punkteJe)hostTun(()=>{stand.punkteJe=n},['punkteJe'])});
+document.querySelectorAll('[data-min]').forEach(b=>b.addEventListener('click',()=>{const ms=+b.dataset.min*60000;hostTun(()=>{stand.timer={ende:Date.now()+ms,dauer:ms}});gongFuer=null;melde('Timer läuft: '+b.dataset.min+' Min')}));
+document.querySelectorAll('[data-plus]').forEach(b=>b.addEventListener('click',()=>{
+  const d=+b.dataset.plus,t=stand.timer;
+  if(!t){if(d>0){hostTun(()=>{stand.timer={ende:Date.now()+d*1000,dauer:d*1000}});gongFuer=null}return}
+  hostTun(()=>{if(t.pause)t.rest=Math.max(5000,t.rest+d*1000);else t.ende=Math.max(Date.now()+5000,t.ende+d*1000)});gongFuer=null;
+}));
+$('btnUhrPause').addEventListener('click',()=>{const t=stand.timer;if(!t)return;hostTun(()=>{stand.timer=t.pause?{ende:Date.now()+t.rest,dauer:t.dauer}:{rest:Math.max(0,t.ende-Date.now()),dauer:t.dauer,pause:true}})});
+$('btnUhrStopp').addEventListener('click',()=>hostTun(()=>{stand.timer=null}));
+$('inTitel').addEventListener('change',e=>{const v=e.target.value.trim().slice(0,60)||'Pinnwand';hostTun(()=>{stand.titel=v},['titel']);boardMerken()});
+$('inFrage').addEventListener('change',e=>hostTun(()=>{stand.frage=e.target.value.trim().slice(0,120)},['frage']));
+$('selVorlage').addEventListener('change',e=>vorlageAnwenden(e.target.value));
+$('btnCluster').addEventListener('click',()=>eingabe('Cluster erfassen','','Cluster erfassen').then(n=>{if(!n)return;hostTun(()=>{stand.zonen.push({id:'c'+Date.now().toString(36),name:n.slice(0,40),art:'cluster',...clusterPlatz()});for(const z of stand.zettel)z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2)},['zonen','zettel']);melde('Cluster erfasst – Karten hineinziehen')}));
+$('btnHostZettel').addEventListener('click',()=>zettelDialog(null));
+$('btnBlitz').addEventListener('click',()=>{if(stand.blitz){hostTun(()=>{stand.blitz=null});return}eingabe('Blitzlicht starten','Wie sicher fühlen Sie sich mit dem Thema?','Blitzlicht starten').then(f=>{if(f)hostTun(()=>{stand.blitz={frage:f.slice(0,80),stimmen:{},offen:true}})})});
+$('btnSperren').addEventListener('click',()=>{hostTun(()=>{stand.gesperrt=!stand.gesperrt},['gesperrt']);melde(stand.gesperrt?'Pinnwand gesperrt':'Pinnwand entsperrt')});
+$('btnUndo').addEventListener('click',rueckgaengig);
+$('btnRangliste').addEventListener('click',()=>hostTun(()=>{stand.rangliste=!stand.rangliste}));
+$('btnPunkteNull').addEventListener('click',()=>{hostTun(()=>{stand.punkte={}},['punkte']);melde('Punkte geleert – Rückgängig ist möglich')});
+$('btnLeeren').addEventListener('click',()=>{
+  const b=$('btnLeeren');
+  if(b.dataset.sicher!=='1'){b.dataset.sicher='1';b.textContent='Wirklich löschen?';setTimeout(()=>{b.dataset.sicher='';b.textContent='Alles löschen'},4000);return}
+  b.dataset.sicher='';b.textContent='Alles löschen';
+  hostTun(()=>{stand.zettel=[];stand.punkte={};stand.fokus=null;stand.zonen=stand.zonen.filter(z=>z.art!=='cluster')},['zettel','punkte','fokus','zonen']);
+  melde('Alles gelöscht – Rückgängig ist möglich');
+});
+$('btnLink').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(link());melde('Link kopiert')}catch(e){melde(link())}});
+$('btnBeamerFenster').addEventListener('click',()=>{window.open(link()+'&b=1','_blank','noopener');melde('Beamer-Fenster auf den Beamer ziehen und mit F11 vollflächig zeigen')});
+$('btnBeamer').addEventListener('click',()=>beamerModus(true));
+function beamerModus(an){
+  document.body.classList.toggle('beamer',an);
+  try{if(an&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});if(!an&&document.fullscreenElement)document.exitFullscreen()}catch(e){}
+  setTimeout(einpassen,60);if(an)melde('Beamer-Modus · Esc oder B beendet');
+}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&istHost&&document.body.classList.contains('beamer'))beamerModus(false)});
+document.addEventListener('keydown',e=>{
+  if(!istHost||e.target.closest('input,textarea,select,dialog'))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();rueckgaengig();return}
+  if(e.key==='b'||e.key==='B')beamerModus(!document.body.classList.contains('beamer'));
+  if(e.key==='Escape'){if(stand.fokus)hostTun(()=>{stand.fokus=null});else if(document.body.classList.contains('beamer'))beamerModus(false)}
+  if(e.key==='n'||e.key==='N'){e.preventDefault();zettelDialog(null)}
+});
+
+/* ---------- Sichern ---------- */
+function datei(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+const dateiname=()=>new Date().toISOString().slice(0,10)+'_Pinnwand_'+(stand.titel||'Board').replace(/[^\wäöüÄÖÜß -]/g,'').trim().replace(/\s+/g,'-');
+function protokoll(){
+  const s=stand,d=new Date().toLocaleDateString('de-DE');
+  let m=`# ${s.titel||'Pinnwand'}\n\n${d}`+(s.frage?` · Leitfrage: ${s.frage}`:'')+'\n';
+  const r=ranking();
+  if(r.length){m+='\n## Ergebnis der Punktabfrage\n\n';r.forEach(e=>{m+=`${e.r}. ${e.z.text.replace(/\n/g,' ')} – ${e.n} ${e.n===1?'Punkt':'Punkte'}\n`})}
+  const gruppen=[...s.zonen.map(z=>({id:z.id,name:z.name})),{id:null,name:s.zonen.length?'Ohne Bereich':'Alle Zettel'}];
+  for(const g of gruppen){const zs=s.zettel.filter(z=>z.zone===g.id);if(!zs.length)continue;m+=`\n## ${g.name}\n\n`;for(const z of zs){const n=summeVon(z.id);m+=`- ${z.text.replace(/\n/g,' ')}${!s.anonym&&z.name?' ('+z.name+')':''}${n?' – '+n+' P.':''}\n`}}
+  if(s.blitz){const st=Object.values(s.blitz.stimmen);if(st.length)m+=`\n## Blitzlicht\n\n${s.blitz.frage}: Ø ${(st.reduce((a,c)=>a+c,0)/st.length).toFixed(1).replace('.',',')} bei ${st.length} Stimmen\n`}
+  return m;
+}
+$('btnMd').addEventListener('click',async()=>{const m=protokoll();datei(dateiname()+'.md',new Blob([m],{type:'text/markdown'}));try{await navigator.clipboard.writeText(m);melde('Protokoll gesichert und kopiert')}catch(e){melde('Protokoll gesichert')}});
+$('btnJson').addEventListener('click',()=>{datei(dateiname()+'.json',new Blob([JSON.stringify(stand,null,1)],{type:'application/json'}));melde('JSON gesichert')});
+$('btnPng').addEventListener('click',()=>{
+  const kopf=110,c=document.createElement('canvas'),f=2;c.width=BW*f;c.height=(BH+kopf)*f;
+  const g=c.getContext('2d');g.scale(f,f);g.fillStyle='#fff';g.fillRect(0,0,BW,BH+kopf);
+  g.fillStyle='#14233C';g.font='600 40px "Barlow Condensed",system-ui';g.fillText(stand.titel||'Pinnwand',24,52);
+  g.font='22px system-ui';g.fillStyle='#5B6B7E';g.fillText((stand.frage?stand.frage+'  ·  ':'')+new Date().toLocaleDateString('de-DE'),24,88);
+  g.translate(0,kopf);
+  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+  for(const z of stand.zonen){rr(z.x,z.y,z.w,z.h,14);g.fillStyle=z.art==='cluster'?'#F3F7FC':'#F7F8FA';g.fill();g.setLineDash(z.art==='cluster'?[10,7]:[]);g.strokeStyle='#C6CFDA';g.lineWidth=2;g.stroke();g.setLineDash([]);g.fillStyle='#5B6B7E';g.font='600 24px "Barlow Condensed",system-ui';g.fillText(z.name.toUpperCase(),z.x+14,z.y+32)}
+  const raenge=new Map(ranking().map(e=>[e.z.id,e.r]));
+  for(const z of stand.zettel){
+    g.save();g.shadowColor='rgba(20,35,60,.22)';g.shadowBlur=10;g.shadowOffsetY=4;rr(z.x,z.y,ZW,ZH,6);g.fillStyle=FARBEN[z.farbe]||FARBEN[0];g.fill();g.restore();
+    g.fillStyle='#14233C';g.font=(z.text.length>80?'15px':'17px')+' system-ui';const lh=z.text.length>80?19:22;let y=z.y+30,zeile='';
+    for(const wort of z.text.split(/\s+/)){const t=zeile?zeile+' '+wort:wort;if(g.measureText(t).width>ZW-28&&zeile){g.fillText(zeile,z.x+14,y);y+=lh;zeile=wort}else zeile=t;if(y>z.y+ZH-28)break}
+    g.fillText(zeile,z.x+14,y);
+    const n=summeVon(z.id),unten=[!stand.anonym&&z.name?z.name:'',n?n+' P.':''].filter(Boolean).join(' · ');
+    if(unten){g.fillStyle='#5B6B7E';g.font='13px system-ui';g.fillText(unten,z.x+14,z.y+ZH-12)}
+    const r=raenge.get(z.id);if(r&&r<=3){g.beginPath();g.arc(z.x+ZW-4,z.y+4,20,0,7);g.fillStyle='#14233C';g.fill();g.fillStyle='#fff';g.font='600 22px "Barlow Condensed",system-ui';g.textAlign='center';g.fillText(r,z.x+ZW-4,z.y+12);g.textAlign='left'}
+  }
+  c.toBlob(b=>{datei(dateiname()+'.png',b);melde('Bild gesichert')});
+});
+
+/* ---------- Start ---------- */
+let startVorlage='frei';
+function startVorlagen(){
+  const miniz={frei:'1fr',kartenabfrage:'1fr',erwartungen:'1fr 1fr 1fr',einwand:'1fr 1fr 1fr',procontra:'1fr 1fr',swot:'1fr 1fr',feedback:'1fr 1fr 1fr',parkplatz:'3fr 1fr'};
+  $('sVorlagen').innerHTML=Object.entries(VORLAGEN).map(([id,v])=>{const sp=miniz[id].split(' ').length*(id==='swot'?2:1);return`<button type="button" data-v="${id}" aria-pressed="${id===startVorlage}"><span class="mini" style="grid-template-columns:${miniz[id]}">${'<span></span>'.repeat(sp)}</span>${esc(v.name)}<small>${esc(v.info)}</small></button>`}).join('');
+}
+$('sVorlagen').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;startVorlage=b.dataset.v;startVorlagen()});
+function boards(){try{return JSON.parse(ls.get('wb-boards','[]'))||[]}catch(e){return[]}}
+function boardMerken(){if(!istHost)return;const l=boards().filter(b=>b.c!==code);l.unshift({c:code,t:stand.titel,d:Date.now()});ls.set('wb-boards',JSON.stringify(l.slice(0,8)))}
+function zuletztZeichnen(){
+  const l=boards();$('kZuletzt').hidden=!l.length;
+  $('zuletzt').innerHTML=l.map(b=>`<div class="reihe"><span><b>${esc(b.t||'Pinnwand')}</b><br><span class="hinweis" style="margin:0">${esc(b.c)} · ${new Date(b.d).toLocaleDateString('de-DE')}</span></span><button class="klein" data-fort="${esc(b.c)}">Fortsetzen</button></div>`).join('');
+}
+$('zuletzt').addEventListener('click',e=>{const b=e.target.closest('button[data-fort]');if(!b)return;ss.set('wb-host-'+b.dataset.fort,'1');location.search='?r='+b.dataset.fort});
+$('btnStart').addEventListener('click',()=>{
+  const c=neuerCode(),t=$('sTitel').value.trim()||'Pinnwand',v=VORLAGEN[startVorlage],s=leer(t);
+  s.vorlage=startVorlage;s.zonen=v.zonen.map((z,i)=>({...z,id:'v'+i+startVorlage,art:'vorlage'}));s.frage=v.frage||'';s.verdeckt=!!v.verdeckt;s.anonym=!!v.anonym;
+  ls.set('wb-stand-'+c,JSON.stringify(s));ss.set('wb-host-'+c,'1');
+  location.search='?r='+c;
+});
+$('sTitel').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnStart').click()});
+$('btnBeitritt').addEventListener('click',()=>{const c=$('sCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6){melde('Der Raumcode hat sechs Zeichen');$('sCode').focus();return}location.search='?r='+c});
+$('sCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnBeitritt').click()});
+$('btnName').addEventListener('click',()=>{const n=$('nName').value.trim().replace(/\s+/g,' ');if(!n){$('nName').focus();melde('Bitte einen Vornamen eingeben');return}ichName=n.slice(0,20);ls.set('wb-name',ichName);ss.set('wb-drin-'+code,'1');board()});
+$('nName').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnName').click()});
+
+function qr(el){if(!window.qrcode||!el)return;const q=qrcode(0,'M');q.addData(link());q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}
+function board(){
+  document.body.classList.add(istHost?'rolle-host':istBeamer?'rolle-beamer':'rolle-tn');
+  if(istBeamer)document.body.classList.add('beamer');
+  if(istHost){try{const s=JSON.parse(ls.get('wb-stand-'+code,'null'));if(s&&Array.isArray(s.zettel))stand={...leer(s.titel),...s}}catch(e){}boardMerken()}
+  zeige('vBoard');
+  $('seite').hidden=!istHost;$('tabs').hidden=istHost||istBeamer;
+  $('bCode').textContent=code;$('bCode2').textContent=code;$('bDomain').textContent=location.host;
+  qr($('qr'));qr($('qr2'));
+  $('selVorlage').innerHTML=Object.entries(VORLAGEN).map(([id,v])=>`<option value="${id}">${esc(v.name)}</option>`).join('');
+  verbinden();anzeigen();
+}
+
+if(!code){zeige('vStart');startVorlagen();zuletztZeichnen()}
+else if(istHost||istBeamer)board();
+else if(ichName&&ss.get('wb-drin-'+code,'')==='1')board();
+else{$('nTitel').textContent='Pinnwand '+code;$('nName').value=ichName;zeige('vName');setTimeout(()=>$('nName').focus(),50)}
+}
+</script>
+</body>
+</html>

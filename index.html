@@ -252,6 +252,34 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
 .zaehler{font-size:var(--s-klein);color:var(--grau);text-align:right}
 .dlg-fuss{display:flex;gap:var(--a2);justify-content:flex-end;flex-wrap:wrap;margin-top:var(--a4)}
 
+.ava{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:15px;line-height:1;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.zfuss{display:flex;align-items:center;gap:6px;margin-top:8px;min-height:28px}
+.zfuss .von{margin:0;flex:1;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.daumen{min-height:30px;padding:0 10px;font:600 15px/1 var(--knopf);border-radius:999px;background:rgba(255,255,255,.75);border:1.5px solid rgba(20,35,60,.15);gap:4px;margin-left:auto;flex:none}
+.daumen[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.daumen.nur{display:inline-flex;align-items:center}
+.li-fuss .daumen{min-height:44px;padding:0 14px;font-size:17px}
+.li-fuss .von{display:inline-flex;align-items:center;gap:6px}
+.tiere{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--a2);margin:var(--a2) 0 var(--a4)}
+.tiere button{min-height:52px;padding:0;font-size:27px;border-radius:14px;border:2px solid transparent}
+.tiere button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--paper)}
+.fortschritt{display:flex;align-items:center;gap:var(--a2);margin-top:8px;font:600 var(--s-text)/1 var(--knopf);color:var(--grau);max-width:460px}
+.fortschritt .balkenspur{flex:1;height:10px}
+.fortschritt .balkenspur i{background:linear-gradient(90deg,#F2A33A,#E86A4A,#D6478F,#8A5CD1,#2F86D6,#3AA76D)}
+.beamer .fortschritt{font-size:var(--s-karte);max-width:640px}
+.ticker{position:fixed;left:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:100;pointer-events:none}
+.tick{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 16px 6px 6px;font-size:var(--s-text);box-shadow:var(--schatten);animation:reinlinks .4s cubic-bezier(.2,1.3,.4,1),raus .4s 3.2s forwards}
+.beamer .tick{font-size:var(--s-karte)}
+@keyframes reinlinks{from{transform:translateX(-40px);opacity:0}}
+@keyframes raus{to{opacity:0;transform:translateY(8px)}}
+.rolle-tn .ticker{display:none}
+.zufall-buehne{display:grid;place-items:center;min-height:34vh;border-radius:16px;background:var(--bg);padding:var(--a5);overflow:hidden}
+.zufall-name{font:600 clamp(34px,6vw,84px)/1.1 var(--knopf);text-align:center;display:flex;align-items:center;justify-content:center;gap:.3em;overflow-wrap:anywhere}
+.zufall-name .ava{width:1.3em;height:1.3em;font-size:.72em}
+.zufall-name.karte{font:600 clamp(22px,3vw,40px)/1.25 system-ui,sans-serif;padding:var(--a5);border-radius:6px 6px 18px 6px;max-width:100%;box-shadow:0 14px 28px -14px rgba(20,35,60,.45)}
+.zufall-name.dreht{opacity:.8}
+.zufall-name.fertig{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.konfetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:115}
 @media(max-width:1100px){.rolle-host .bmitte{grid-template-columns:minmax(0,1fr)}.rolle-host #vBoard{height:auto}.rolle-host .rahmen{height:62vh}}
 @media(max-width:700px){
   .bkopf{flex-wrap:wrap;gap:var(--a2)}.bkopf h1{font-size:var(--s-karte)}.frage{font-size:17px}
@@ -294,7 +322,10 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
   <div class="marke"><i aria-hidden="true"></i><h1 style="margin:0" id="nTitel">Pinnwand</h1></div>
   <div class="karte" style="margin-top:var(--a5)">
     <h2 style="margin-bottom:var(--a3)">Wie sollen die anderen dich sehen?</h2>
-    <div class="reihe"><input id="nName" placeholder="Vorname oder Spitzname" maxlength="20" aria-label="Vorname" autocomplete="given-name" enterkeyhint="go"><button class="haupt" id="btnName">Mitmachen</button></div>
+    <input id="nName" placeholder="Vorname oder Spitzname" maxlength="20" aria-label="Vorname" autocomplete="given-name" enterkeyhint="go">
+    <span class="lbl-klein" style="margin-top:var(--a4)">Such dir ein Tier aus</span>
+    <div class="tiere" id="nTiere" role="group" aria-label="Avatar wählen"></div>
+    <button class="haupt" id="btnName">Mitmachen</button>
     <p class="hinweis">Keine Nachnamen, keine Kunden- oder Personendaten eintragen.</p>
   </div>
 </section>
@@ -311,6 +342,7 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
         <span id="bAnzahl" class="chip neutral">0 dabei</span>
         <span id="bSperre" class="chip offen" hidden>gesperrt</span>
       </div>
+      <div class="fortschritt" id="fortschritt" hidden><span id="fsText"></span><div class="balkenspur"><i id="fsBalken"></i></div></div>
     </div>
     <div class="bkopf-r">
       <div id="uhr" class="uhr" role="timer" aria-live="off" hidden>0:00</div>
@@ -391,6 +423,8 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
           <button id="btnUndo" disabled>Rückgängig</button>
           <button id="btnRangliste">Rangliste</button>
           <button id="btnPunkteNull">Punkte leeren</button>
+          <button id="btnZufallPerson">Wer ist dran?</button>
+          <button id="btnZufallKarte">Zufallskarte</button>
         </div>
         <span class="lbl-klein" style="margin-top:var(--a3)">Ergebnis sichern</span>
         <div class="raster2">
@@ -456,7 +490,15 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
   </form>
 </dialog>
 
+<!-- Zufallsrad -->
+<div id="ovZufall" class="overlay" hidden><div class="ov-karte">
+  <div class="ov-kopf"><div><span class="chip neutral">Zufallsrad</span><h2 style="margin-top:var(--a2)" id="zufallTitel">Wer ist dran?</h2></div></div>
+  <div class="zufall-buehne"><div id="zufallName" class="zufall-name"></div></div>
+  <div class="ov-fuss" id="zufallFuss"></div>
+</div></div>
+
 <div class="reakschicht" id="reaks" aria-hidden="true"></div>
+<div class="ticker" id="ticker" aria-live="polite"></div>
 <div id="melde" class="melde" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.8/dist/umd/supabase.js"></script>
@@ -471,7 +513,10 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
    Geraet skaliert, damit Beamer und Handy dieselbe Anordnung zeigen. */
 const $=id=>document.getElementById(id);
 const BW=1600,BH=900,ZW=200,ZH=128;
-const FARBEN=['#FFF1B8','#FFD9C2','#D7ECFF','#D8F2DF','#EBDDFF','#FFE0EC'];
+const FARBEN=['#FFEB8A','#FFC9AE','#BFE0FF','#C2EDCB','#DFCCFF','#FFCDE2','#C4EFEC','#F9DDB4'];
+const TIERE=[['🦊','#F28C38'],['🐼','#5B6B7E'],['🐯','#F2A33A'],['🦁','#C98A2B'],['🐸','#3AA76D'],['🐙','#D6478F'],['🦉','#8A6A4F'],['🐧','#2F86D6'],['🐢','#5E9E3F'],['🦄','#8A5CD1'],['🐝','#E0B000'],['🐬','#17A2B8']];
+const KONFETTI=['#F2A33A','#E86A4A','#D6478F','#8A5CD1','#2F86D6','#17A2B8','#3AA76D','#FFD23F'];
+const HOST_TIER='🎓';
 const REAKTIONEN=[['👍','Daumen hoch'],['👏','Applaus'],['💡','Idee'],['❓','Frage'],['❤️','Herz']];
 const PHASEN=[['sammeln','Sammeln'],['clustern','Ordnen'],['punkten','Punkten'],['ergebnis','Ergebnis']];
 const S=(name,x,y,w,h)=>({name,x,y,w,h});
@@ -497,15 +542,17 @@ const ss={get(k,d){try{return sessionStorage.getItem(k)??d}catch(e){return d}},s
 const istHost=!istBeamer&&!!code&&ss.get('wb-host-'+code,'')==='1';
 const ichId=ss.get('wb-id','')||(()=>{const i=Math.random().toString(36).slice(2,10);ss.set('wb-id',i);return i})();
 let ichName=ls.get('wb-name','');
+let ichTier=ls.get('wb-tier','');if(!TIERE.some(t=>t[0]===ichTier))ichTier=TIERE[Math.floor(Math.random()*TIERE.length)][0];
 let farbe=(+ls.get('wb-farbe','0')||0)%FARBEN.length;
 let zoneWahl=null;
 let stand=leer('Pinnwand');
+let standDa=false,zufallLauf=null,zufallZu=null;
 let kanal=null,versatz=0,hostDa=istHost,leute={},verlauf=[],k=1,zugId=null,spaeter=false;
 let ansicht=ls.get('wb-ansicht',innerWidth>900?'wand':'liste');
 let fokusZu=null,blitzZu=false,rangZu=false,gongFuer=null,aufdeckenJetzt=false,ersteZeichnung=true;
 const knoten=new Map();
 
-function leer(t){return{v:2,titel:t||'Pinnwand',frage:'',vorlage:'frei',zonen:[],zettel:[],phase:'sammeln',verdeckt:false,anonym:false,gesperrt:false,punkteJe:3,punkteVerdeckt:true,punkte:{},timer:null,fokus:null,blitz:null,rangliste:false}}
+function leer(t){return{v:2,titel:t||'Pinnwand',frage:'',vorlage:'frei',zonen:[],zettel:[],phase:'sammeln',verdeckt:false,anonym:false,gesperrt:false,punkteJe:3,punkteVerdeckt:true,punkte:{},timer:null,fokus:null,blitz:null,rangliste:false,daumen:{},zufall:null}}
 const klon=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
 function melde(t){const m=$('melde');m.textContent=t;m.classList.add('an');clearTimeout(melde.t);melde.t=setTimeout(()=>m.classList.remove('an'),2400)}
 function zeige(v){for(const id of ['vStart','vName','vBoard'])$(id).hidden=id!==v}
@@ -523,11 +570,13 @@ const sichtbar=z=>!stand.verdeckt||meins(z);
 const zeigeName=z=>!stand.anonym&&!!z.name;
 function link(){return location.origin+location.pathname+'?r='+code}
 function initial(n){return(String(n||'?').trim()[0]||'?').toUpperCase()}
+function tierFarbe(t){return t===HOST_TIER?'#14233C':(TIERE.find(x=>x[0]===t)||['','#5B6B7E'])[1]}
+function avaHtml(t){return t?`<span class="ava" style="background:${tierFarbe(t)}" aria-hidden="true">${t}</span>`:''}
 
 /* ---------- Verbindung ---------- */
 function verbinden(){
   const hatSupa=CFG.url&&CFG.anonKey&&window.supabase;
-  const meinStatus={name:istBeamer?'Beamer':(istHost?'Moderation':ichName),host:istHost,beamer:istBeamer};
+  const meinStatus={name:istBeamer?'Beamer':(istHost?'Moderation':ichName),host:istHost,beamer:istBeamer,tier:istHost?HOST_TIER:istBeamer?'':ichTier};
   if(hatSupa){
     const sb=window.supabase.createClient(CFG.url,CFG.anonKey,{realtime:{params:{eventsPerSecond:20}}});
     const ch=sb.channel('wb-'+code,{config:{broadcast:{self:false},presence:{key:ichId}}});
@@ -560,12 +609,13 @@ function praesenz(){
   const tn=Object.entries(leute).filter(([,p])=>!p.beamer&&!p.host);
   chip($('bAnzahl'),'neutral',tn.length+(tn.length===1?' Teilnehmer':' Teilnehmende'));
   if(istHost)leuteZeichnen(tn);
+  fortschrittZeichnen();
   if(vorher!==hostDa)anzeigen();
 }
 function empfang(p){
   if(!p||!p.t)return;
   if(p.t==='hallo'&&istHost){verteilen(true);return}
-  if(p.t==='stand'&&!istHost&&p.s&&Array.isArray(p.s.zettel)){versatz=(p.jetzt||Date.now())-Date.now();const alt=stand;stand=p.s;nachStand(alt);return}
+  if(p.t==='stand'&&!istHost&&p.s&&Array.isArray(p.s.zettel)){versatz=(p.jetzt||Date.now())-Date.now();const alt=stand,erst=!standDa;standDa=true;stand=p.s;nachStand(alt,erst);return}
   if(p.t==='wunsch'&&istHost&&p.w){const alt=klon(stand);if(ausfuehren(p.w,p.von,p.name)){nachStand(alt);verteilen()}return}
   if(p.t==='reak')reaktion(p.e);
 }
@@ -584,7 +634,7 @@ function ausfuehren(w,von,name){
     if(!hostIch&&s.zettel.filter(z=>z.von===von).length>=40)return false;
     const t=txt(w.text);if(!t||s.zettel.some(z=>z.id===w.id))return false;
     const zone=s.zonen.find(z=>z.id===w.zone)||null,pos=platz(zone);
-    s.zettel.push({id:String(w.id).slice(0,40),text:t,farbe:(w.farbe|0)%FARBEN.length,x:pos.x,y:pos.y,von,name:String(name||'').slice(0,20),zone:zone?zone.id:zoneBei(pos.x+ZW/2,pos.y+ZH/2)});
+    s.zettel.push({id:String(w.id).slice(0,40),text:t,farbe:(w.farbe|0)%FARBEN.length,x:pos.x,y:pos.y,von,name:String(name||'').slice(0,20),tier:(TIERE.some(t=>t[0]===w.tier)||w.tier===HOST_TIER)?w.tier:'',zone:zone?zone.id:zoneBei(pos.x+ZW/2,pos.y+ZH/2)});
     return true;
   }
   if(w.a==='punkt'){
@@ -595,12 +645,19 @@ function ausfuehren(w,von,name){
     else{if(!m[von])return false;m[von]--;if(!m[von])delete m[von]}
     return true;
   }
+  if(w.a==='daumen'){
+    const z=finde(w.id);if(!z||z.von===von||(s.verdeckt&&z.von!==von)||s.phase==='punkten')return false;
+    const d=s.daumen||(s.daumen={}),m=d[z.id]||(d[z.id]={});
+    if(m[von])delete m[von];else m[von]=1;
+    if(!Object.keys(m).length)delete d[z.id];
+    return true;
+  }
   if(w.a==='stimme'){if(!s.blitz||!s.blitz.offen)return false;const n=w.n|0;if(n<1||n>5)return false;s.blitz.stimmen[von]=n;return true}
   const z=finde(w.id);if(!z)return false;
   if(!hostIch&&(z.von!==von||s.gesperrt))return false;
   if(w.a==='zieh'){if(!hostIch&&s.phase!=='sammeln')return false;z.x=clampX(w.x);z.y=clampY(w.y);z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2);return true}
   if(w.a==='text'){if(!hostIch&&s.phase!=='sammeln')return false;const t=txt(w.text);if(!t)return false;z.text=t;if(w.farbe!=null)z.farbe=(w.farbe|0)%FARBEN.length;return true}
-  if(w.a==='weg'){if(!hostIch&&s.phase!=='sammeln')return false;s.zettel=s.zettel.filter(x=>x!==z);delete s.punkte[z.id];if(s.fokus===z.id)s.fokus=null;return true}
+  if(w.a==='weg'){if(!hostIch&&s.phase!=='sammeln')return false;s.zettel=s.zettel.filter(x=>x!==z);delete s.punkte[z.id];if(s.daumen)delete s.daumen[z.id];if(s.fokus===z.id)s.fokus=null;return true}
   return false;
 }
 function punkteVon(id){let n=0;for(const m of Object.values(stand.punkte))n+=m[id]||0;return n}
@@ -632,14 +689,19 @@ function merke(f){verlauf.push(f);if(verlauf.length>40)verlauf.shift();$('btnUnd
 function rueckgaengig(){const f=verlauf.pop();$('btnUndo').disabled=!verlauf.length;if(!f)return;const alt=klon(stand);f();nachStand(alt);verteilen();melde('Rückgängig gemacht')}
 
 /* ---------- Reaktion auf neuen Stand ---------- */
-function nachStand(alt){
-  if(alt.verdeckt&&!stand.verdeckt){aufdeckenJetzt=true;ton('auf');summ(60)}
-  if(alt.phase!==stand.phase){
+function nachStand(alt,ruhig){
+  if(alt.verdeckt&&!stand.verdeckt){aufdeckenJetzt=true;if(!ruhig){ton('auf');summ(60);konfetti(istHost||istBeamer?140:60)}}
+  if(alt.phase!==stand.phase&&!ruhig){
     const n=(PHASEN.find(p=>p[0]===stand.phase)||[])[1];
     if(!istHost&&!istBeamer)melde(stand.phase==='punkten'?'Punktabfrage läuft – verteile deine Punkte':stand.phase==='ergebnis'?'Das Ergebnis steht':'Neuer Schritt: '+n);
-    if(stand.phase==='ergebnis'){ton('auf');rangZu=false}
+    if(stand.phase==='ergebnis'){
+      ton('auf');rangZu=false;
+      if(istHost||istBeamer)konfetti(220);
+      else{const mein=ranking().filter(e=>meins(e.z)&&e.r<=3).sort((a,b)=>a.r-b.r)[0];if(mein){konfetti(140);melde('Deine Karte ist auf Platz '+mein.r+'!')}}
+    }
     summ(80);
   }
+  if(!ruhig&&(istHost||istBeamer)){const alteIds=new Set(alt.zettel.map(z=>z.id));for(const z of stand.zettel)if(!alteIds.has(z.id)&&z.von!==ichId)tickern(z)}
   if(stand.blitz&&(!alt.blitz||alt.blitz.frage!==stand.blitz.frage))blitzZu=false;
   if(stand.fokus!==alt.fokus)fokusZu=null;
   if(stand.rangliste&&!alt.rangliste)rangZu=false;
@@ -662,7 +724,7 @@ function anzeigen(){
   else listeZeichnen();
   if(!istHost&&!istBeamer)leisteZeichnen();
   if(istHost)seiteZeichnen();
-  overlays();tick();
+  fortschrittZeichnen();overlays();tick();
   aufdeckenJetzt=false;ersteZeichnung=false;
 }
 
@@ -678,12 +740,19 @@ function punkteAnzeige(z,gross){
   const voll=punkteVon(ichId)>=stand.punkteJe;
   return`<div class="pkt"><button data-a="minus" aria-label="Punkt zurücknehmen"${meine?'':' disabled'}>−</button><span class="punkte" aria-label="${n} Punkte">${dots}</span><button data-a="plus" aria-label="Punkt geben"${voll?' disabled':''}>+</button></div>`;
 }
+function daumenHtml(z){
+  const m=(stand.daumen||{})[z.id]||{},n=Object.keys(m).length,ich=!!m[ichId];
+  const kann=!istBeamer&&!istHost&&!meins(z)&&stand.phase!=='punkten'&&hostDa;
+  if(!kann)return n?`<span class="daumen nur" aria-label="${n} Daumen hoch">👍 ${n}</span>`:'';
+  return`<button class="daumen" data-a="daumen" aria-pressed="${ich}" aria-label="Daumen hoch${n?', bisher '+n:''}">👍${n?' '+n:''}</button>`;
+}
 function darfZiehen(z){return!istBeamer&&(istHost||(meins(z)&&stand.phase==='sammeln'&&!stand.gesperrt&&hostDa))}
 function zettelHtml(z,rang){
   const sicht=sichtbar(z);
   if(!sicht)return'';
   let h=`<div class="ztext${z.text.length>80?' lang':''}">${esc(z.text)}</div>`;
-  if(zeigeName(z))h+=`<span class="von">${esc(z.name)}</span>`;
+  const dh=daumenHtml(z);
+  if(zeigeName(z)||dh)h+=`<div class="zfuss"><span class="von">${zeigeName(z)?avaHtml(z.tier)+esc(z.name):''}</span>${dh}</div>`;
   if(stand.phase==='punkten')h+=punkteAnzeige(z);
   if(stand.phase==='ergebnis'){const n=summeVon(z.id);if(n)h+=`<div class="summe"><span class="punkt"></span>${n} ${n===1?'Punkt':'Punkte'}</div>`;if(rang&&rang<=3)h+=`<span class="rang" aria-label="Platz ${rang}">${rang}</span>`}
   const akt=[];
@@ -703,7 +772,7 @@ function wandZeichnen(){
   const da=new Set();let i=0;
   for(const z of stand.zettel){
     const sicht=sichtbar(z),rang=raenge.get(z.id);
-    const sig=JSON.stringify([z.text,z.farbe,z.name,sicht,zeigeName(z),stand.phase,stand.phase==='punkten'?[stand.punkte[z.id],punkteVon(ichId)>=stand.punkteJe,stand.punkteVerdeckt]:0,stand.phase==='ergebnis'?[summeVon(z.id),rang]:0,stand.fokus===z.id,darfZiehen(z),stand.gesperrt,hostDa]);
+    const sig=JSON.stringify([z.text,z.farbe,z.name,z.tier,(stand.daumen||{})[z.id],sicht,zeigeName(z),stand.phase,stand.phase==='punkten'?[stand.punkte[z.id],punkteVon(ichId)>=stand.punkteJe,stand.punkteVerdeckt]:0,stand.phase==='ergebnis'?[summeVon(z.id),rang]:0,stand.fokus===z.id,darfZiehen(z),stand.gesperrt,hostDa]);
     let el=knoten.get(z.id),neu=false;
     if(!el){el=document.createElement('div');el.dataset.id=z.id;el.tabIndex=0;f.appendChild(el);knoten.set(z.id,el);neu=!ersteZeichnung}
     if(el._sig!==sig){
@@ -752,7 +821,7 @@ function listeZeichnen(){
     h+=`<div class="gruppe"><h2>${esc(g.name)} <span class="chip neutral">${zs.length}</span></h2>`;
     for(const z of zs){
       const eig=meins(z)&&s.phase==='sammeln'&&!s.gesperrt&&hostDa;
-      h+=`<article class="li" data-id="${esc(z.id)}" style="border-left-color:${FARBEN[z.farbe]}"><div class="li-text">${esc(z.text)}</div><div class="li-fuss">${zeigeName(z)?esc(z.name):''}${meins(z)?' <span class="chip neutral">von dir</span>':''}${s.phase==='ergebnis'&&summeVon(z.id)?' · '+summeVon(z.id)+' Punkte':''}${s.phase==='punkten'?punkteAnzeige(z):''}${eig?'<span style="margin-left:auto" class="reihe"><button class="klein" data-a="aendern">Ändern</button><button class="klein" data-a="weg">Löschen</button></span>':''}</div></article>`;
+      h+=`<article class="li" data-id="${esc(z.id)}" style="border-left-color:${FARBEN[z.farbe]}"><div class="li-text">${esc(z.text)}</div><div class="li-fuss">${zeigeName(z)?'<span class="von">'+avaHtml(z.tier)+esc(z.name)+'</span>':''}${meins(z)?' <span class="chip neutral">von dir</span>':''}${s.phase==='ergebnis'&&summeVon(z.id)?' · '+summeVon(z.id)+' Punkte':''}${s.phase==='punkten'?punkteAnzeige(z):daumenHtml(z)}${eig?'<span style="margin-left:auto" class="reihe"><button class="klein" data-a="aendern">Ändern</button><button class="klein" data-a="weg">Löschen</button></span>':''}</div></article>`;
     }
     h+='</div>';
   }
@@ -795,9 +864,18 @@ function seiteZeichnen(){
 function leuteZeichnen(tn){
   const hat=new Set(stand.zettel.map(z=>z.von));
   $('leuteZahl').textContent=tn.length;
-  $('leute').innerHTML=tn.length?tn.map(([id,p])=>`<span class="person${hat.has(id)?' hat':''}"><i>${esc(initial(p.name))}</i>${esc(p.name||'Gast')}</span>`).join(''):'<span class="hinweis" style="margin:0">Noch niemand da. Zeig den QR-Code.</span>';
+  $('leute').innerHTML=tn.length?tn.map(([id,p])=>`<span class="person${hat.has(id)?' hat':''}">${p.tier?avaHtml(p.tier):'<i>'+esc(initial(p.name))+'</i>'}${esc(p.name||'Gast')}</span>`).join(''):'<span class="hinweis" style="margin:0">Noch niemand da. Zeig den QR-Code.</span>';
   const n=tn.filter(([id])=>hat.has(id)).length;
   $('leuteHinweis').textContent=tn.length?(stand.phase==='punkten'?`${tn.filter(([id])=>punkteVon(id)>=stand.punkteJe).length} von ${tn.length} haben alle Punkte verteilt.`:`${n} von ${tn.length} haben schon etwas erfasst.`):'';
+}
+function fortschrittZeichnen(){
+  const tn=Object.entries(leute).filter(([,p])=>!p.beamer&&!p.host);
+  const an=(stand.phase==='sammeln'||stand.phase==='punkten')&&tn.length>0;
+  $('fortschritt').hidden=!an;if(!an)return;
+  let n,t;
+  if(stand.phase==='punkten'){n=tn.filter(([id])=>punkteVon(id)>=stand.punkteJe).length;t=`${n} von ${tn.length} haben alle Punkte verteilt`}
+  else{const hat=new Set(stand.zettel.map(z=>z.von));n=tn.filter(([id])=>hat.has(id)).length;t=`${n} von ${tn.length} haben schon erfasst`}
+  $('fsText').textContent=t;$('fsBalken').style.width=Math.round(n/tn.length*100)+'%';
 }
 function weiterInfo(){
   const s=stand;
@@ -812,6 +890,9 @@ function phase(p){stand.phase=p;if(p!=='sammeln')stand.verdeckt=false;stand.rang
 /* ---------- Overlays ---------- */
 function overlays(){
   const s=stand;
+  const zf=s.zufall,zufallAn=!!zf&&zufallZu!==zf.id;
+  $('ovZufall').hidden=!zufallAn;
+  if(zufallAn){$('zufallTitel').textContent=zf.art==='person'?'Wer ist dran?':'Welche Karte besprechen wir?';if(zufallLauf!==zf.id)zufallAnim(zf)}
   // Fokus
   const fz=s.fokus&&finde(s.fokus);
   const fokusAn=!!fz&&fokusZu!==s.fokus&&sichtbar(fz);
@@ -835,11 +916,11 @@ function overlays(){
     $('blitzFuss').innerHTML=istHost?`<button class="klein" data-bl="${b.offen?'stopp':'auf'}">${b.offen?'Abstimmung schließen':'Abstimmung öffnen'}</button><button class="haupt" data-bl="ende">Blitzlicht beenden</button>`:tn?'<button class="klein" data-bl="zu">Später</button>':'';
   }
   // Rangliste
-  const rangAn=s.phase==='ergebnis'&&s.rangliste&&(istHost||istBeamer)&&!rangZu&&!fokusAn&&!blitzAn;
+  const rangAn=s.phase==='ergebnis'&&s.rangliste&&(istHost||istBeamer)&&!rangZu&&!fokusAn&&!blitzAn&&!zufallAn;
   $('ovRang').hidden=!rangAn;
   if(rangAn){
     const r=ranking(),max=r.length?r[0].n:1,stimmen=new Set();for(const m of Object.values(s.punkte))for(const id in m)stimmen.add(id);
-    $('rangZahl').innerHTML=`<b>${stimmen.size}</b> haben gepunktet`;
+    $('rangZahl').innerHTML=`<b>${stimmen.size}</b> ${stimmen.size===1?'hat':'haben'} gepunktet`;
     $('rangInhalt').innerHTML=r.length?r.slice(0,10).map((e,i)=>`<div class="rz" style="animation-delay:${i*90}ms"><span class="rang${e.r>3?' weiter':''}">${e.r}</span><span class="rz-text">${esc(e.z.text)}</span><span class="rz-zahl">${e.n}</span><div class="balkenspur"><i style="width:${Math.round(e.n/max*100)}%"></i></div></div>`).join(''):'<p class="hinweis">Noch keine Punkte vergeben.</p>';
     $('rangFuss').innerHTML=istHost?'<button class="klein" data-rg="wand">Wand zeigen</button>':'';
   }
@@ -866,8 +947,8 @@ function ton(art){
   if(!(istHost||istBeamer))return;
   try{
     audio=audio||new (window.AudioContext||window.webkitAudioContext)();
-    const t0=audio.currentTime,toene=art==='ende'?[659,880,1047]:[523,784];
-    toene.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=t0+i*.17;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+1.2)});
+    const t0=audio.currentTime,toene=art==='ende'?[659,880,1047]:art==='tick'?[1320]:art==='pop'?[740]:[523,784],len=art==='tick'?.07:art==='pop'?.25:1.1,vol=art==='tick'?.04:art==='pop'?.07:.2;
+    toene.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=t0+i*.17;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+len+.1)});
   }catch(e){}
 }
 document.addEventListener('pointerdown',()=>{try{if(!audio&&(istHost||istBeamer))audio=new (window.AudioContext||window.webkitAudioContext)();if(audio&&audio.state==='suspended')audio.resume()}catch(e){}},{passive:true});
@@ -879,6 +960,50 @@ function reaktion(e){
   el.style.left=(8+Math.random()*84)+'%';el.style.setProperty('--dx',Math.round(rnd(80))+'px');
   if(!istHost&&!istBeamer)el.style.fontSize='34px';
   schicht.appendChild(el);el.addEventListener('animationend',()=>el.remove());
+}
+function konfetti(menge){
+  try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
+  const c=document.createElement('canvas'),d=Math.min(2,devicePixelRatio||1),W=c.width=innerWidth*d,H=c.height=innerHeight*d;
+  c.className='konfetti';document.body.appendChild(c);const g=c.getContext('2d');
+  const teile=Array.from({length:menge||150},()=>({x:W*(.15+Math.random()*.7),y:H*(.3+Math.random()*.1),vx:rnd(8)*d,vy:(-9-Math.random()*10)*d,w:(6+Math.random()*6)*d,h:(9+Math.random()*9)*d,r:Math.random()*6,vr:rnd(.3),f:KONFETTI[Math.floor(Math.random()*KONFETTI.length)]}));
+  const t0=performance.now(),dauer=3200;
+  (function schritt(t){const el=t-t0;g.clearRect(0,0,W,H);g.globalAlpha=Math.max(0,1-Math.max(0,el-2000)/1200);
+    for(const q of teile){q.vy+=.36*d;q.vx*=.99;q.x+=q.vx;q.y+=q.vy;q.r+=q.vr;g.save();g.translate(q.x,q.y);g.rotate(q.r);g.fillStyle=q.f;g.fillRect(-q.w/2,-q.h/2,q.w,q.h*Math.abs(Math.cos(q.r)));g.restore()}
+    if(el<dauer)requestAnimationFrame(schritt);else c.remove()})(t0);
+}
+function tickern(z){
+  const box=$('ticker');while(box.childElementCount>=4)box.firstElementChild.remove();
+  const d=document.createElement('div');d.className='tick';
+  d.innerHTML=stand.anonym||!z.name?'<span>Neue Karte erfasst</span>':`${avaHtml(z.tier)}<span><b>${esc(z.name)}</b> hat eine Karte erfasst</span>`;
+  box.appendChild(d);setTimeout(()=>d.remove(),3700);ton('pop');
+}
+function zufallStarten(art){
+  let liste;
+  if(art==='person')liste=Object.entries(leute).filter(([,p])=>!p.beamer&&!p.host).map(([id,p])=>({id,t:p.name||'Gast',ava:p.tier||''}));
+  else liste=stand.verdeckt?[]:stand.zettel.map(z=>({id:z.id,t:z.text,f:z.farbe}));
+  if(liste.length<2){melde(art==='person'?'Dafür braucht es mindestens zwei Teilnehmende':stand.verdeckt?'Erst die Karten aufdecken':'Dafür braucht es mindestens zwei Karten');return}
+  liste=liste.slice(0,60);
+  hostTun(()=>{stand.zufall={id:Date.now().toString(36),art,liste,ziel:Math.floor(Math.random()*liste.length)}});
+}
+function zufallAnim(z){
+  zufallLauf=z.id;
+  const n=z.liste.length,schritte=Math.max(20,Math.min(32,n*3)),el=$('zufallName');
+  let i=((z.ziel-schritte)%n+n)%n,k=0;
+  $('zufallFuss').innerHTML='';
+  const zeig=(e,fertig)=>{el.className='zufall-name'+(z.art==='karte'?' karte':'')+(fertig?' fertig':' dreht');el.style.background=z.art==='karte'?(FARBEN[e.f]||FARBEN[0]):'';el.innerHTML=avaHtml(e.ava)+'<span>'+esc(e.t)+'</span>'};
+  const weiter=()=>{
+    if(!stand.zufall||stand.zufall.id!==z.id)return;
+    i=(i+1)%n;k++;const fertig=k>=schritte;zeig(z.liste[i],fertig);
+    if(!fertig){if(k%2)ton('tick');setTimeout(weiter,45+Math.pow(k/schritte,3)*460)}
+    else zufallFertig(z);
+  };
+  weiter();
+}
+function zufallFertig(z){
+  ton('auf');konfetti(140);
+  const e=z.liste[z.ziel];
+  if(z.art==='person'&&e.id===ichId){melde('Du bist dran!');summ([120,60,120])}
+  $('zufallFuss').innerHTML=istHost?`<button class="klein" data-zf="nochmal">Nochmal drehen</button>${z.art==='karte'?'<button class="klein" data-zf="fokus">In den Fokus</button>':''}<button class="haupt" data-zf="ende">Schließen</button>`:istBeamer?'':'<button class="klein" data-zf="zu">Schließen</button>';
 }
 let letzteReak=0;
 function reagieren(e){const j=Date.now();if(j-letzteReak<700)return;letzteReak=j;senden({t:'reak',e});reaktion(e);summ(20)}
@@ -925,6 +1050,7 @@ $('flaeche').addEventListener('pointerdown',e=>{
 /* ---------- Klicks ---------- */
 function zettelAktion(a,id){
   const z=finde(id);if(!z)return;
+  if(a==='daumen'){wuensche({a:'daumen',id});summ(15);return}
   if(a==='plus'||a==='minus'){wuensche({a:'punkt',id,d:a==='plus'?1:-1});summ(15);return}
   if(a==='aendern'){zettelDialog(z);return}
   if(a==='weg'){wuensche({a:'weg',id});melde(istHost?'Zettel gelöscht – Rückgängig ist möglich':'Zettel gelöscht');return}
@@ -966,6 +1092,16 @@ $('ovBlitz').addEventListener('click',e=>{
 });
 $('ovRang').addEventListener('click',e=>{const b=e.target.closest('button[data-rg]');if(b)hostTun(()=>{stand.rangliste=false})});
 $('btnBeamerAus').addEventListener('click',()=>beamerModus(false));
+$('ovZufall').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-zf]');if(!b||!stand.zufall)return;
+  const a=b.dataset.zf,zf=stand.zufall;
+  if(a==='zu'){zufallZu=zf.id;anzeigen();return}
+  if(a==='ende'){hostTun(()=>{stand.zufall=null});return}
+  if(a==='nochmal'){zufallStarten(zf.art);return}
+  if(a==='fokus'){const id=zf.liste[zf.ziel].id;hostTun(()=>{stand.zufall=null;stand.fokus=id})}
+});
+$('btnZufallPerson').addEventListener('click',()=>zufallStarten('person'));
+$('btnZufallKarte').addEventListener('click',()=>zufallStarten('karte'));
 
 /* ---------- Dialoge ---------- */
 let bearbeite=null;
@@ -973,6 +1109,7 @@ function farbenZeichnen(){$('farben').innerHTML=FARBEN.map((c,i)=>`<button type=
 function zonenZeichnen(){
   const zs=stand.zonen;$('zZonenBox').hidden=!zs.length||!!bearbeite;
   if(zoneWahl&&!zs.some(z=>z.id===zoneWahl))zoneWahl=null;
+  if(!zoneWahl&&zs.length)zoneWahl=zs[0].id;
   $('zZonen').innerHTML=zs.map(z=>`<button type="button" data-zone="${z.id}" aria-pressed="${z.id===zoneWahl}">${esc(z.name)}</button>`).join('');
 }
 function zettelDialog(z){
@@ -987,13 +1124,13 @@ function zettelDialog(z){
 $('zText').addEventListener('input',()=>{$('zZaehler').textContent=$('zText').value.length});
 $('zText').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('fZettel').requestSubmit($('btnZOk'))}});
 $('farben').addEventListener('click',e=>{const b=e.target.closest('.farbe');if(!b)return;farbe=+b.dataset.i;ls.set('wb-farbe',farbe);farbenZeichnen()});
-$('zZonen').addEventListener('click',e=>{const b=e.target.closest('button[data-zone]');if(!b)return;zoneWahl=zoneWahl===b.dataset.zone?null:b.dataset.zone;zonenZeichnen()});
+$('zZonen').addEventListener('click',e=>{const b=e.target.closest('button[data-zone]');if(!b)return;zoneWahl=b.dataset.zone;zonenZeichnen()});
 $('btnZAbbr').addEventListener('click',()=>$('dZettel').close());
 $('fZettel').addEventListener('submit',e=>{
   const t=txt($('zText').value);
   if(!t){e.preventDefault();$('zText').focus();return}
   if(bearbeite){wuensche({a:'text',id:bearbeite.id,text:t,farbe});melde('Zettel gespeichert')}
-  else{wuensche({a:'neu',id:ichId+'-'+Date.now().toString(36),text:t,farbe,zone:zoneWahl});melde(stand.verdeckt?'Zettel verdeckt erfasst':'Zettel erfasst');summ(25)}
+  else{wuensche({a:'neu',id:ichId+'-'+Date.now().toString(36),text:t,farbe,zone:zoneWahl,tier:istHost?HOST_TIER:ichTier});melde(stand.verdeckt?'Zettel verdeckt erfasst':'Zettel erfasst');summ(25)}
   bearbeite=null;
 });
 let eingabeLoesen=null;
@@ -1053,7 +1190,7 @@ $('btnLeeren').addEventListener('click',()=>{
   const b=$('btnLeeren');
   if(b.dataset.sicher!=='1'){b.dataset.sicher='1';b.textContent='Wirklich löschen?';setTimeout(()=>{b.dataset.sicher='';b.textContent='Alles löschen'},4000);return}
   b.dataset.sicher='';b.textContent='Alles löschen';
-  hostTun(()=>{stand.zettel=[];stand.punkte={};stand.fokus=null;stand.zonen=stand.zonen.filter(z=>z.art!=='cluster')},['zettel','punkte','fokus','zonen']);
+  hostTun(()=>{stand.zettel=[];stand.punkte={};stand.daumen={};stand.zufall=null;stand.fokus=null;stand.zonen=stand.zonen.filter(z=>z.art!=='cluster')},['zettel','punkte','daumen','zufall','fokus','zonen']);
   melde('Alles gelöscht – Rückgängig ist möglich');
 });
 $('btnLink').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(link());melde('Link kopiert')}catch(e){melde(link())}});
@@ -1082,7 +1219,7 @@ function protokoll(){
   const r=ranking();
   if(r.length){m+='\n## Ergebnis der Punktabfrage\n\n';r.forEach(e=>{m+=`${e.r}. ${e.z.text.replace(/\n/g,' ')} – ${e.n} ${e.n===1?'Punkt':'Punkte'}\n`})}
   const gruppen=[...s.zonen.map(z=>({id:z.id,name:z.name})),{id:null,name:s.zonen.length?'Ohne Bereich':'Alle Zettel'}];
-  for(const g of gruppen){const zs=s.zettel.filter(z=>z.zone===g.id);if(!zs.length)continue;m+=`\n## ${g.name}\n\n`;for(const z of zs){const n=summeVon(z.id);m+=`- ${z.text.replace(/\n/g,' ')}${!s.anonym&&z.name?' ('+z.name+')':''}${n?' – '+n+' P.':''}\n`}}
+  for(const g of gruppen){const zs=s.zettel.filter(z=>z.zone===g.id);if(!zs.length)continue;m+=`\n## ${g.name}\n\n`;for(const z of zs){const n=summeVon(z.id),dn=Object.keys((s.daumen||{})[z.id]||{}).length;m+=`- ${z.text.replace(/\n/g,' ')}${!s.anonym&&z.name?' ('+z.name+')':''}${n?' – '+n+' P.':''}${dn?' – '+dn+'x Daumen':''}\n`}}
   if(s.blitz){const st=Object.values(s.blitz.stimmen);if(st.length)m+=`\n## Blitzlicht\n\n${s.blitz.frage}: Ø ${(st.reduce((a,c)=>a+c,0)/st.length).toFixed(1).replace('.',',')} bei ${st.length} Stimmen\n`}
   return m;
 }
@@ -1132,8 +1269,10 @@ $('btnStart').addEventListener('click',()=>{
 $('sTitel').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnStart').click()});
 $('btnBeitritt').addEventListener('click',()=>{const c=$('sCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6){melde('Der Raumcode hat sechs Zeichen');$('sCode').focus();return}location.search='?r='+c});
 $('sCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnBeitritt').click()});
-$('btnName').addEventListener('click',()=>{const n=$('nName').value.trim().replace(/\s+/g,' ');if(!n){$('nName').focus();melde('Bitte einen Vornamen eingeben');return}ichName=n.slice(0,20);ls.set('wb-name',ichName);ss.set('wb-drin-'+code,'1');board()});
+$('btnName').addEventListener('click',()=>{const n=$('nName').value.trim().replace(/\s+/g,' ');if(!n){$('nName').focus();melde('Bitte einen Vornamen eingeben');return}ichName=n.slice(0,20);ls.set('wb-name',ichName);ls.set('wb-tier',ichTier);ss.set('wb-drin-'+code,'1');board()});
 $('nName').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnName').click()});
+function tiereZeichnen(){$('nTiere').innerHTML=TIERE.map(([t,f])=>`<button type="button" data-tier="${t}" style="background:${f}26" aria-pressed="${t===ichTier}" aria-label="Avatar ${t}">${t}</button>`).join('')}
+$('nTiere').addEventListener('click',e=>{const b=e.target.closest('button[data-tier]');if(!b)return;ichTier=b.dataset.tier;ls.set('wb-tier',ichTier);tiereZeichnen()});
 
 function qr(el){if(!window.qrcode||!el)return;const q=qrcode(0,'M');q.addData(link());q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}
 function board(){
@@ -1151,7 +1290,7 @@ function board(){
 if(!code){zeige('vStart');startVorlagen();zuletztZeichnen()}
 else if(istHost||istBeamer)board();
 else if(ichName&&ss.get('wb-drin-'+code,'')==='1')board();
-else{$('nTitel').textContent='Pinnwand '+code;$('nName').value=ichName;zeige('vName');setTimeout(()=>$('nName').focus(),50)}
+else{$('nTitel').textContent='Pinnwand '+code;$('nName').value=ichName;tiereZeichnen();zeige('vName');setTimeout(()=>$('nName').focus(),50)}
 }
 </script>
 </body>

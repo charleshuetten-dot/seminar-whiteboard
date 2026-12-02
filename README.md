@@ -10,6 +10,7 @@ Live-Pinnwand für Seminare nach der Moderationsmethode. Die Moderation startet 
 - **Blitzlicht:** Skalenfrage 1–5 mit Live-Säulen und Durchschnitt.
 - **Fokus:** eine Karte groß auf allen Bildschirmen.
 - **Reaktionen:** 👍 👏 💡 ❓ ❤️ fliegen über die Wand.
+- **Mitmachen mit Spaß:** eigenes Tier-Avatar beim Beitritt, Daumen auf fremde Karten, Konfetti beim Aufdecken und beim Ergebnis (Glückwunsch ans Handy bei Platz 1–3), Zufallsrad „Wer ist dran?“ und „Zufallskarte“, Live-Ticker auf dem Beamer, Fortschrittsbalken „9 von 12 haben schon erfasst“.
 - **Namen ausblenden** für heikle Themen, **Sperren**, **Rückgängig** (Strg+Z).
 - **Beamer:** Beamer-Modus im selben Fenster (Taste B) oder eigenes Beamer-Fenster (`?r=CODE&b=1`) mit QR-Code, Raumcode und großem Timer.
 - **Handy:** Listenansicht nach Bereichen mit großen Knöpfen, wahlweise Wandansicht.

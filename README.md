@@ -5,7 +5,7 @@ Live-Pinnwand für Seminare nach der Moderationsmethode. Die Moderation startet 
 ## Funktionen
 
 - **Vorlagen:** Freie Fläche, Kartenabfrage, Erwartungen, Einwandbehandlung, Pro und Contra, SWOT, Feedback (Top, Tipp, Frage), Freie Fläche mit Themenspeicher. Jederzeit wechselbar.
-- **Ablauf in vier Schritten:** Sammeln (auf Wunsch verdeckt, mit gemeinsamem Aufdecken), Clustern (Cluster erfassen, verschieben, Größe ändern, umbenennen, auflösen), Punkten (1–10 Punkte je Person, kumulierbar, auf Wunsch verdeckt), Ergebnis (Rangliste mit Platz 1–3 auf der Wand). Ein großer Knopf führt jeweils zum nächsten Schritt.
+- **Ablauf in vier Schritten:** Sammeln (auf Wunsch verdeckt, mit gemeinsamem Aufdecken), Ordnen (Gruppen erfassen, verschieben, Größe ändern, umbenennen, auflösen), Punkten (1–10 Punkte je Person, kumulierbar, auf Wunsch verdeckt), Ergebnis (Rangliste mit Platz 1–3 auf der Wand). Ein großer Knopf führt jeweils zum nächsten Schritt.
 - **Timer** für alle sichtbar, ±1 Minute, Pause, in der letzten Minute rot, Gong auf Moderation und Beamer, Vibration am Handy.
 - **Blitzlicht:** Skalenfrage 1–5 mit Live-Säulen und Durchschnitt.
 - **Fokus:** eine Karte groß auf allen Bildschirmen.

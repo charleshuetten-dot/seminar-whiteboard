@@ -354,7 +354,7 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
       </div>
 
       <div class="karte">
-        <div class="karte-kopf"><h2>Ablauf</h2><span class="hilfe" tabindex="0" data-tip="Moderationsmethode: verdeckt sammeln, gemeinsam aufdecken, zu Clustern ordnen, mit Punkten gewichten. Der große Knopf führt zum nächsten Schritt.">?</span></div>
+        <div class="karte-kopf"><h2>Ablauf</h2><span class="hilfe" tabindex="0" data-tip="Moderationsmethode: verdeckt sammeln, gemeinsam aufdecken, zu Gruppen ordnen, mit Punkten gewichten. Der große Knopf führt zum nächsten Schritt.">?</span></div>
         <ol class="schritte" id="schritte"></ol>
         <button class="haupt" id="btnWeiter">Weiter</button>
         <div class="schalter">
@@ -379,7 +379,7 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
           <label><span class="lbl-klein">Leitfrage für alle sichtbar</span><input id="inFrage" maxlength="120" placeholder="z. B. Welche Einwände hören Sie am häufigsten?"></label>
           <label><span class="lbl-klein">Vorlage</span><select id="selVorlage"></select></label>
         </div>
-        <button id="btnCluster" style="width:100%">Cluster erfassen</button>
+        <button id="btnCluster" style="width:100%">Gruppe erfassen</button>
       </div>
 
       <div class="karte">
@@ -473,7 +473,7 @@ const $=id=>document.getElementById(id);
 const BW=1600,BH=900,ZW=200,ZH=128;
 const FARBEN=['#FFF1B8','#FFD9C2','#D7ECFF','#D8F2DF','#EBDDFF','#FFE0EC'];
 const REAKTIONEN=[['👍','Daumen hoch'],['👏','Applaus'],['💡','Idee'],['❓','Frage'],['❤️','Herz']];
-const PHASEN=[['sammeln','Sammeln'],['clustern','Clustern'],['punkten','Punkten'],['ergebnis','Ergebnis']];
+const PHASEN=[['sammeln','Sammeln'],['clustern','Ordnen'],['punkten','Punkten'],['ergebnis','Ergebnis']];
 const S=(name,x,y,w,h)=>({name,x,y,w,h});
 const SP3=[16,549,1082],B3=502;
 const VORLAGEN={
@@ -769,7 +769,7 @@ function leisteZeichnen(){
   else if(s.gesperrt)links='<span class="leiste-text">Die Pinnwand ist gerade gesperrt.</span>';
   else if(s.phase==='sammeln')links='<button class="haupt" data-l="erfassen">Zettel erfassen</button>';
   else if(s.phase==='punkten'){const v=punkteVon(ichId),rest=s.punkteJe-v;let d='';for(let i=0;i<s.punkteJe;i++)d+=`<span class="punkt${i<v?'':' frei'}"></span>`;links=`<div class="meinepunkte" aria-label="Noch ${rest} Punkte">${d}<span>${rest?'noch '+rest:'alle verteilt'}</span></div>`}
-  else if(s.phase==='clustern')links='<span class="leiste-text">Die Moderation ordnet die Karten zu Clustern.</span>';
+  else if(s.phase==='clustern')links='<span class="leiste-text">Die Moderation ordnet die Karten zu Gruppen.</span>';
   else links='<span class="leiste-text">Das Ergebnis steht – schau in die Liste.</span>';
   const sig=links+s.phase;
   if(l._sig!==sig){l._sig=sig;l.innerHTML=links+reaks}
@@ -802,7 +802,7 @@ function leuteZeichnen(tn){
 function weiterInfo(){
   const s=stand;
   if(s.phase==='sammeln'&&s.verdeckt)return['Karten aufdecken',()=>{s.verdeckt=false}];
-  if(s.phase==='sammeln')return['Weiter: Clustern',()=>phase('clustern')];
+  if(s.phase==='sammeln')return['Weiter: Ordnen',()=>phase('clustern')];
   if(s.phase==='clustern')return['Weiter: Punkten',()=>phase('punkten')];
   if(s.phase==='punkten')return['Ergebnis zeigen',()=>phase('ergebnis')];
   return['Neue Runde starten',()=>{s.phase='sammeln';s.punkte={};s.rangliste=false;s.fokus=null}];
@@ -935,7 +935,7 @@ $('flaeche').addEventListener('click',e=>{
   if(b.dataset.a){zettelAktion(b.dataset.a,b.closest('.zettel').dataset.id);return}
   if(b.dataset.za){
     const zo=stand.zonen.find(q=>q.id===b.closest('.zone').dataset.zid);if(!zo)return;
-    if(b.dataset.za==='umben')eingabe('Cluster umbenennen',zo.name,'Speichern').then(n=>{if(n)hostTun(()=>{zo.name=n},['zonen'])});
+    if(b.dataset.za==='umben')eingabe('Gruppe umbenennen',zo.name,'Speichern').then(n=>{if(n)hostTun(()=>{zo.name=n},['zonen'])});
     else hostTun(()=>{stand.zonen=stand.zonen.filter(q=>q!==zo);for(const z of stand.zettel)z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2)},['zonen','zettel']);
   }
 });
@@ -1042,7 +1042,7 @@ $('btnUhrStopp').addEventListener('click',()=>hostTun(()=>{stand.timer=null}));
 $('inTitel').addEventListener('change',e=>{const v=e.target.value.trim().slice(0,60)||'Pinnwand';hostTun(()=>{stand.titel=v},['titel']);boardMerken()});
 $('inFrage').addEventListener('change',e=>hostTun(()=>{stand.frage=e.target.value.trim().slice(0,120)},['frage']));
 $('selVorlage').addEventListener('change',e=>vorlageAnwenden(e.target.value));
-$('btnCluster').addEventListener('click',()=>eingabe('Cluster erfassen','','Cluster erfassen').then(n=>{if(!n)return;hostTun(()=>{stand.zonen.push({id:'c'+Date.now().toString(36),name:n.slice(0,40),art:'cluster',...clusterPlatz()});for(const z of stand.zettel)z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2)},['zonen','zettel']);melde('Cluster erfasst – Karten hineinziehen')}));
+$('btnCluster').addEventListener('click',()=>eingabe('Gruppe erfassen','','Gruppe erfassen').then(n=>{if(!n)return;hostTun(()=>{stand.zonen.push({id:'c'+Date.now().toString(36),name:n.slice(0,40),art:'cluster',...clusterPlatz()});for(const z of stand.zettel)z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2)},['zonen','zettel']);melde('Gruppe erfasst – Karten hineinziehen')}));
 $('btnHostZettel').addEventListener('click',()=>zettelDialog(null));
 $('btnBlitz').addEventListener('click',()=>{if(stand.blitz){hostTun(()=>{stand.blitz=null});return}eingabe('Blitzlicht starten','Wie sicher fühlen Sie sich mit dem Thema?','Blitzlicht starten').then(f=>{if(f)hostTun(()=>{stand.blitz={frage:f.slice(0,80),stimmen:{},offen:true}})})});
 $('btnSperren').addEventListener('click',()=>{hostTun(()=>{stand.gesperrt=!stand.gesperrt},['gesperrt']);melde(stand.gesperrt?'Pinnwand gesperrt':'Pinnwand entsperrt')});

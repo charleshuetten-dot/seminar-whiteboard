@@ -49,7 +49,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .chip.abgerechnet{color:var(--ok);background:var(--ok-dim);border-color:var(--ok)}
 .chip.neutral{color:var(--grau);background:var(--bg);border-color:var(--line)}
 .chip.neutral::before{display:none}
-.hilfe{position:relative;display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);font:600 15px/1 var(--knopf);color:var(--grau);cursor:help;background:var(--paper)}
+.hilfe{position:relative;display:inline-flex;align-items:center;justify-content:center;line-height:1;flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);font:600 15px/1 var(--knopf);color:var(--grau);cursor:help;background:var(--paper)}
 .hilfe:hover::after,.hilfe:focus::after{content:attr(data-tip);position:absolute;right:0;top:32px;width:250px;background:var(--ink);color:var(--paper);padding:10px 12px;border-radius:8px;font:400 13px/1.45 system-ui,sans-serif;z-index:95;text-align:left;box-shadow:var(--schatten)}
 .code{font:600 42px/1 var(--knopf);letter-spacing:.14em}
 .qr{width:128px;height:128px;flex:none;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-feld);padding:6px}
@@ -177,7 +177,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .seitenleiste button.haupt{width:100%;min-width:0}
 .schalter{margin-top:var(--a3)}
 .schalter label{display:flex;justify-content:space-between;align-items:center;min-height:var(--h-norm);gap:var(--a2);border-top:1px solid var(--line);cursor:pointer;font-weight:600}
-.schalter label span{display:flex;align-items:center;gap:6px}
+.schalter label>span{display:flex;align-items:center;gap:6px}
 .schalter input[type=checkbox]{appearance:none;-webkit-appearance:none;width:54px;height:32px;border-radius:999px;background:#C6CFDA;position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0}
 .schalter input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:var(--paper);transition:left .2s;box-shadow:0 2px 4px rgba(0,0,0,.2)}
 .schalter input:checked{background:var(--ink)}

@@ -291,9 +291,36 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
 .wandbox{display:flex;flex-direction:column;gap:var(--a2);min-height:0}
 .wandbox .rahmen{flex:1}
 .rolle-tn .wandbox .rahmen{flex:none}
+.wl-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+#btnMalen{min-height:var(--h-klein);padding:0 16px;font-size:16px}
+#btnMalen[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.wandleiste{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
+.pfad{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font:600 18px/1.2 var(--knopf);color:var(--grau);min-height:var(--h-klein)}
+.pfad button{min-height:var(--h-klein);padding:0 10px;border:0;background:none;font:inherit;color:var(--blau);cursor:pointer;border-radius:8px}
+.pfad button:hover{background:var(--blau-dim)}
+.pfad b{color:var(--ink);padding:0 10px}
+.zoomknoepfe{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#zoomWert{min-width:78px}
+.rolle-tn .nurhost,.beamer .wandleiste .nurhost{display:none}
+.unter{position:absolute;display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:16px 18px;border-radius:16px;background:var(--ink);color:#fff;box-shadow:0 14px 28px -16px rgba(20,35,60,.6);cursor:pointer;overflow:hidden}
+.unter:hover{outline:3px solid var(--blau)}
+.unter .u-name{font:600 40px/1.05 var(--knopf);overflow-wrap:anywhere}
+.unter .u-info{font-size:20px;opacity:.8;margin-top:6px}
+.unter .u-oeffnen{font:600 22px/1 var(--knopf);opacity:.9}
+.rolle-beamer .unter .u-oeffnen{display:none}
+.rolle-beamer .zoomknoepfe{display:none}
+.unter .u-knoepfe{display:flex;gap:6px;flex-wrap:wrap}
+.unter .u-knoepfe button{background:rgba(255,255,255,.14);color:#fff;border-color:transparent}
+.rolle-host .unter{touch-action:none}
+.listunter{display:flex;flex-wrap:wrap;gap:var(--a2);margin:0 0 var(--a3)}
+.listunter button{min-height:var(--h-norm);max-width:100%;text-align:left;gap:8px}
+.rahmen.schieben,.rahmen.schieben *{cursor:grab!important}
 .malleiste{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:5px 6px}
 .malleiste button{min-height:var(--h-klein);padding:0 12px;font-size:16px}
 .malleiste button[data-m="an"]{padding:0 16px}
+.malleiste{position:relative}
+.malzeile{position:absolute;left:8px;top:calc(100% + 6px);z-index:60;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:calc(100% - 16px);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 10px 24px -14px rgba(20,35,60,.45)}
+.malhinweis{font-size:14px;color:var(--grau);padding:0 6px}
 .malleiste .trenner{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
 .stiftfarbe{width:32px;min-height:32px;height:32px;padding:0!important;border-radius:50%;border:2px solid var(--paper);box-shadow:0 0 0 1.5px var(--line)}
 .stiftfarbe[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
@@ -312,7 +339,7 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
 .fz-zahl{font:600 26px/1 var(--knopf);text-align:center}
 #fragenListe>h2{font:600 var(--s-karte)/1 var(--knopf);text-transform:uppercase;letter-spacing:.05em;color:var(--grau);display:flex;gap:var(--a2);align-items:center;margin:var(--a2) 0 0}
 .konfetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:115}
-@media(max-width:1100px){.rolle-host .bmitte{grid-template-columns:minmax(0,1fr)}.rolle-host #vBoard{height:auto}.rolle-host .rahmen{height:62vh}}
+@media(max-width:1100px){.rolle-host .bmitte{grid-template-columns:minmax(0,1fr)}.rolle-host #vBoard{height:auto}.rolle-host .rahmen{height:62vh}.rolle-host .wandbox .rahmen{flex:none}}
 @media(max-width:700px){
   .bkopf{flex-wrap:wrap;gap:var(--a2)}.bkopf h1{font-size:var(--s-karte)}.frage{font-size:17px}
   .uhr{font-size:24px;min-width:84px;padding:6px 12px}
@@ -344,7 +371,7 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
     <div class="zuletzt" id="kurseListe"></div>
     <label class="lbl-klein" for="kTitel" style="margin-top:var(--a3)">Neuer Kursraum</label>
     <input id="kTitel" placeholder="z. B. Globalfinanz Sachversicherung" maxlength="60">
-    <label class="lbl-klein" for="kPw">Gruppenpasswort (freiwillig)</label>
+    <label class="lbl-klein" for="kPw" style="margin-top:var(--a3)">Gruppenpasswort (freiwillig)</label>
     <input id="kPw" placeholder="leer lassen = nur der Link genügt" maxlength="60" autocomplete="off">
     <button id="btnKursNeu" style="width:100%;margin-top:var(--a3)">Kursraum anlegen</button>
   </div>
@@ -407,6 +434,17 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
 
   <main class="bmitte">
     <div class="wandbox" id="wandbox">
+    <div class="wandleiste" id="wandleiste">
+      <div class="wl-links"><button id="btnMalen" aria-pressed="false" hidden>Zeichnen</button><nav class="pfad" id="pfad" aria-label="Wo du bist"></nav></div>
+      <div class="zoomknoepfe" role="group" aria-label="Zoom">
+        <button class="klein" id="btnZoomAus" aria-label="Verkleinern">−</button>
+        <button class="klein" id="zoomWert" aria-label="Alles zeigen" data-tip="Alles zeigen">100 %</button>
+        <button class="klein" id="btnZoomEin" aria-label="Vergrößern">+</button>
+        <button class="klein nurhost" id="btnUnterNeu">Unterboard erfassen</button>
+        <button class="klein nurhost" id="btnPlatz">Mehr Platz</button>
+        <button class="klein nurhost" id="btnFolgen" aria-pressed="false">Alle folgen mir</button>
+      </div>
+    </div>
     <div class="malleiste" id="malleiste" role="toolbar" aria-label="Zeichnen" hidden></div>
     <div class="rahmen" id="rahmen">
       <div class="huelle" id="huelle">
@@ -633,13 +671,37 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
    Beitritt danach. Die Wand hat feste Koordinaten 1600 x 900 und wird auf jedem
    Geraet skaliert, damit Beamer und Handy dieselbe Anordnung zeigen. */
 const $=id=>document.getElementById(id);
-const BW=1600,BH=900,ZW=200,ZH=128;
+const ZW=200,ZH=128,MAXW=6400,MAXH=3600;
+/* Jede Wand (Hauptwand 'h' und Unterboards) hat eigene Masse; BW/BH sind die der gerade
+   betrachteten Wand. Die Wand waechst mit, sobald Inhalt nah an den Rand kommt. */
+let BW=1600,BH=900,aktB='h',zoom=1;
+const bOf=x=>(x&&x.wb)||'h';
+const hier=x=>bOf(x)===aktB;
+function wand(b){
+  if(!b||b==='h')return{id:'h',name:'Hauptwand',parent:null,bw:stand.bw||1600,bh:stand.bh||900};
+  const u=(stand.unter||[]).find(q=>q.id===b);return u?{...u,bw:u.bw||1600,bh:u.bh||900}:null;
+}
+function masse(){if(!wand(aktB))aktB='h';const w=wand(aktB);BW=w.bw;BH=w.bh}
+function mitWand(b,fn){const a=[BW,BH],w=wand(b)||wand('h');BW=w.bw;BH=w.bh;try{return fn()}finally{BW=a[0];BH=a[1]}}
 const FARBEN=['#FFEB8A','#FFC9AE','#BFE0FF','#C2EDCB','#DFCCFF','#FFCDE2','#C4EFEC','#F9DDB4'];
 const TIERE=[['🦊','#F28C38'],['🐼','#5B6B7E'],['🐯','#F2A33A'],['🦁','#C98A2B'],['🐸','#3AA76D'],['🐙','#D6478F'],['🦉','#8A6A4F'],['🐧','#2F86D6'],['🐢','#5E9E3F'],['🦄','#8A5CD1'],['🐝','#E0B000'],['🐬','#17A2B8']];
 const KONFETTI=['#F2A33A','#E86A4A','#D6478F','#8A5CD1','#2F86D6','#17A2B8','#3AA76D','#FFD23F'];
 const HOST_TIER='🎓';
 const STIFTE=['#14233C','#E8473A','#2F86D6','#3AA76D','#F2A33A','#8A5CD1'];
-const WERKZEUGE=[['zettel','Zettel'],['stift','Stift'],['marker','Marker'],['pfeil','Pfeil'],['rechteck','Rechteck'],['kreis','Kreis'],['text','Text'],['radierer','Radierer']];
+const WERKZEUGE=[['auswahl','Verschieben'],['zettel','Zettel'],['stift','Stift'],['marker','Marker'],['text','Text'],['pfeil','Pfeil'],['linie','Linie'],['rechteck','Rechteck'],['kreis','Kreis'],['bausteine','Bausteine'],['radierer','Radierer']];
+const INTERN=['form'];
+const TEXTGROESSEN=[['S',22],['M',30],['L',44],['XL',64]];
+/* Formbausteine: Gruppen aus Rechtecken, Linien, Pfeilen und Flaechen, relativ zum Einfuegepunkt. */
+const BAUSTEINE=[
+  ['k3','3 Kästen',()=>[0,1,2].map(i=>({w:'rechteck',a:[i*300,0],b:[i*300+270,220]}))],
+  ['k4','4 Kästen',()=>[0,1,2,3].map(i=>({w:'rechteck',a:[i*250,0],b:[i*250+225,200]}))],
+  ['raster','2 × 2',()=>[[0,0],[1,0],[0,1],[1,1]].map(([c,r])=>({w:'rechteck',a:[c*360,r*250],b:[c*360+340,r*250+230]}))],
+  ['prozess','Prozess',()=>{const l=[];for(let i=0;i<4;i++){l.push({w:'rechteck',a:[i*280,0],b:[i*280+200,140]});if(i<3)l.push({w:'pfeil',a:[i*280+210,70],b:[i*280+270,70]})}return l}],
+  ['tabelle','Tabelle',()=>{const l=[{w:'rechteck',a:[0,0],b:[900,400]}];for(const x of [300,600])l.push({w:'linie',a:[x,0],b:[x,400]});for(const y of [100,200,300])l.push({w:'linie',a:[0,y],b:[900,y]});return l}],
+  ['trichter','Trichter',()=>{const l=[],H=110;for(let i=0;i<4;i++){const o=i*70,u=(i+1)*70;l.push({w:'form',pts:[[o,i*H],[800-o,i*H],[800-u,(i+1)*H-8],[u,(i+1)*H-8]]})}return l}],
+  ['pyramide','Pyramide',()=>{const l=[],H=120,B=760;const x=y=>B/2*(y/(4*H));for(let i=0;i<4;i++){const y0=i*H,y1=(i+1)*H-8;l.push(i===0?{w:'form',pts:[[B/2,0],[B/2+x(y1),y1],[B/2-x(y1),y1]]}:{w:'form',pts:[[B/2-x(y0),y0],[B/2+x(y0),y0],[B/2+x(y1),y1],[B/2-x(y1),y1]]})}return l}],
+  ['zeitachse','Zeitachse',()=>{const l=[{w:'pfeil',a:[0,60],b:[1100,60]}];for(let i=0;i<5;i++)l.push({w:'linie',a:[60+i*240,35],b:[60+i*240,85]});return l}]
+];
 const REAKTIONEN=[['👍','Daumen hoch'],['👏','Applaus'],['💡','Idee'],['❓','Frage'],['❤️','Herz']];
 const PHASEN=[['sammeln','Sammeln'],['clustern','Ordnen'],['punkten','Punkten'],['ergebnis','Ergebnis']];
 const S=(name,x,y,w,h)=>({name,x,y,w,h});
@@ -678,7 +740,7 @@ let farbe=(+ls.get('wb-farbe','0')||0)%FARBEN.length;
 let zoneWahl=null;
 let stand=leer('Pinnwand');
 let standDa=false,zufallLauf=null,zufallZu=null,teamZu=null,wolkeZu=null;
-let kanal=null,versatz=0,hostDa=istHost,leute={},verlauf=[],k=1,zugId=null,spaeter=false;
+let eingepasst='',kanal=null,versatz=0,hostDa=istHost,leute={},verlauf=[],k=1,passend=1,zugId=null,spaeter=false;
 let ansicht=ls.get('wb-ansicht',innerWidth>900?'wand':'liste');
 let fokusZu=null,blitzZu=false,rangZu=false,gongFuer=null,aufdeckenJetzt=false,ersteZeichnung=true;
 const knoten=new Map();
@@ -754,6 +816,7 @@ function empfang(p){
 let vt;
 function verteilen(sofort){
   clearTimeout(vt);
+  if(istHost)wachsen();
   const los=()=>{senden({t:'stand',s:stand,jetzt:Date.now()});ls.set('wb-stand-'+code,JSON.stringify(stand));if(kurs&&istHost&&kursGeladen)kursSpeichernBald()};
   if(sofort)los();else vt=setTimeout(los,50);
 }
@@ -765,8 +828,10 @@ function ausfuehren(w,von,name){
     if(!hostIch&&(s.gesperrt||s.phase!=='sammeln'))return false;
     if(!hostIch&&s.zettel.filter(z=>z.von===von).length>=40)return false;
     const t=txt(w.text);if(!t||s.zettel.some(z=>z.id===w.id))return false;
-    const hatPos=w.x!=null&&w.y!=null,tz=s.teams&&s.teams.zut&&s.teams.zut[von]!=null?s.zonen.find(q=>q.id==='t'+s.teams.zut[von]):null,zone=hatPos?null:(tz||s.zonen.find(z=>z.id===w.zone)||null),pos=hatPos?{x:clampX(w.x),y:clampY(w.y)}:platz(zone);
-    s.zettel.push({id:String(w.id).slice(0,40),text:t,farbe:(w.farbe|0)%FARBEN.length,x:pos.x,y:pos.y,von,name:String(name||'').slice(0,20),tier:(TIERE.some(t=>t[0]===w.tier)||w.tier===HOST_TIER)?w.tier:'',zone:zone?zone.id:zoneBei(pos.x+ZW/2,pos.y+ZH/2)});
+    const hatPos=w.x!=null&&w.y!=null,tz=s.teams&&s.teams.zut&&s.teams.zut[von]!=null?s.zonen.find(q=>q.id==='t'+s.teams.zut[von]):null,zone=hatPos?null:(tz||s.zonen.find(z=>z.id===w.zone)||null);
+    const b=zone?bOf(zone):(wand(w.wb)?(w.wb||'h'):'h'),pos=mitWand(b,()=>hatPos?{x:clampX(w.x),y:clampY(w.y)}:platz(zone,b));
+    s.zettel.push({wb:b,id:String(w.id).slice(0,40),text:t,farbe:(w.farbe|0)%FARBEN.length,x:pos.x,y:pos.y,von,name:String(name||'').slice(0,20),tier:(TIERE.some(t=>t[0]===w.tier)||w.tier===HOST_TIER)?w.tier:'',zone:zone?zone.id:zoneBei(pos.x+ZW/2,pos.y+ZH/2,b)});
+    if(b==='h')delete s.zettel[s.zettel.length-1].wb;
     return true;
   }
   if(w.a==='punkt'){
@@ -788,8 +853,25 @@ function ausfuehren(w,von,name){
     if(!hostIch&&(!s.zeichnenAlle||s.gesperrt))return false;
     const st=strichPruefen(w.s);if(!st)return false;
     s.striche=s.striche||[];
-    if(s.striche.length>=500||s.striche.some(x=>x.id===st.id))return false;
+    if(s.striche.length>=1500||s.striche.some(x=>x.id===st.id))return false;
     st.von=von;s.striche.push(st);return true;
+  }
+  if(w.a==='striche'){
+    if(!hostIch&&(!s.zeichnenAlle||s.gesperrt))return false;
+    const l=(Array.isArray(w.l)?w.l:[]).slice(0,30).map(strichPruefen).filter(Boolean);if(!l.length)return false;
+    s.striche=s.striche||[];if(s.striche.length+l.length>1500)return false;
+    for(const st of l)if(!s.striche.some(x=>x.id===st.id)){st.von=von;s.striche.push(st)}return true;
+  }
+  if(w.a==='strich-zieh'){
+    const ids=new Set((w.ids||[]).slice(0,40).map(String)),dx=Math.round(+w.dx||0),dy=Math.round(+w.dy||0);
+    const l=(s.striche||[]).filter(x=>ids.has(x.id)&&(hostIch||(x.von===von&&s.zeichnenAlle&&!s.gesperrt)));if(!l.length)return false;
+    const v=q=>{q[0]=r1(q[0]+dx);q[1]=r1(q[1]+dy)};
+    for(const x of l){if(x.pts)x.pts.forEach(v);if(x.a)v(x.a);if(x.b)v(x.b)}
+    return true;
+  }
+  if(w.a==='strich-text'){
+    const x=(s.striche||[]).find(q=>q.id===w.id&&q.w==='text');if(!x||!(hostIch||(x.von===von&&s.zeichnenAlle&&!s.gesperrt)))return false;
+    const t=String(w.t||'').trim().slice(0,120);if(!t)return false;x.t=t;if(TEXTGROESSEN.some(q=>q[1]===w.g))x.g=w.g;return true;
   }
   if(w.a==='strich-weg'){
     const l=s.striche||[],i=l.findIndex(x=>x.id===w.id);if(i<0)return false;
@@ -811,18 +893,20 @@ function ausfuehren(w,von,name){
   if(w.a==='stimme'){if(!s.blitz||!s.blitz.offen)return false;const n=w.n|0;if(n<1||n>5)return false;s.blitz.stimmen[von]=n;return true}
   const z=finde(w.id);if(!z)return false;
   if(!hostIch&&(z.von!==von||s.gesperrt))return false;
-  if(w.a==='zieh'){if(!hostIch&&s.phase!=='sammeln')return false;z.x=clampX(w.x);z.y=clampY(w.y);z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2);return true}
+  if(w.a==='zieh'){if(!hostIch&&s.phase!=='sammeln')return false;mitWand(bOf(z),()=>{z.x=clampX(w.x);z.y=clampY(w.y)});z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2,bOf(z));return true}
   if(w.a==='text'){if(!hostIch&&s.phase!=='sammeln')return false;const t=txt(w.text);if(!t)return false;z.text=t;if(w.farbe!=null)z.farbe=(w.farbe|0)%FARBEN.length;return true}
   if(w.a==='weg'){if(!hostIch&&s.phase!=='sammeln')return false;s.zettel=s.zettel.filter(x=>x!==z);delete s.punkte[z.id];if(s.daumen)delete s.daumen[z.id];if(s.fokus===z.id)s.fokus=null;return true}
   return false;
 }
 function punkteVon(id){let n=0;for(const m of Object.values(stand.punkte))n+=m[id]||0;return n}
 function summeVon(zid){return Object.values(stand.punkte[zid]||{}).reduce((a,b)=>a+b,0)}
-function zoneBei(x,y){for(let i=stand.zonen.length-1;i>=0;i--){const z=stand.zonen[i];if(x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)return z.id}return null}
-function platz(zone){
+function zonenNeu(){for(const z of stand.zettel)z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2,bOf(z))}
+function zoneBei(x,y,b=aktB){for(let i=stand.zonen.length-1;i>=0;i--){const z=stand.zonen[i];if(bOf(z)!==b)continue;if(x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)return z.id}return null}
+function platz(zone,b){
+  b=b||(zone?bOf(zone):aktB);
   const r=zone?{x:zone.x+14,y:zone.y+54,w:zone.w-28,h:zone.h-66}:{x:24,y:24,w:BW-48,h:BH-48};
   const sx=ZW+16,sy=ZH+18,maxX=r.x+r.w-ZW,maxY=r.y+r.h-ZH;
-  const belegt=(x,y)=>stand.zettel.some(z=>Math.abs(z.x-x)<ZW-24&&Math.abs(z.y-y)<ZH-24);
+  const belegt=(x,y)=>stand.zettel.some(z=>bOf(z)===b&&Math.abs(z.x-x)<ZW-24&&Math.abs(z.y-y)<ZH-24);
   for(let y=r.y;y<=maxY;y+=sy)for(let x=r.x;x<=maxX;x+=sx)if(!belegt(x,y))return{x:clampX(x+rnd(5)),y:clampY(y+rnd(5))};
   return{x:clampX(r.x+Math.random()*Math.max(0,r.w-ZW)),y:clampY(r.y+Math.random()*Math.max(0,r.h-ZH))};
 }
@@ -834,6 +918,7 @@ function wuensche(w){
   let rueck=null;
   if(w.a==='neu')rueck=()=>{stand.zettel=stand.zettel.filter(z=>z.id!==w.id)};
   else if(w.a==='strich')rueck=()=>{stand.striche=(stand.striche||[]).filter(x=>x.id!==w.s.id)};
+  else if(['striche','strich-zieh','strich-text'].includes(w.a)){const kopie=klon(stand.striche||[]);rueck=()=>{stand.striche=kopie}}
   else if(w.a==='strich-weg'){const l=stand.striche||[],i=l.findIndex(x=>x.id===w.id);if(i>=0){const kopie=klon(l[i]);rueck=()=>{stand.striche=stand.striche||[];if(!stand.striche.some(x=>x.id===kopie.id))stand.striche.splice(Math.min(i,stand.striche.length),0,kopie)}}}
   else if(['zieh','text','weg'].includes(w.a)){
     const i=stand.zettel.findIndex(z=>z.id===w.id);
@@ -873,6 +958,8 @@ function nachStand(alt,ruhig){
   if(!ruhig&&!istHost&&!istBeamer&&!!stand.zeichnenAlle!==!!alt.zeichnenAlle)melde(stand.zeichnenAlle?(ansicht==='wand'?'Du darfst jetzt zeichnen':'Du darfst jetzt zeichnen – oben auf „Wand“ tippen'):'Zeichnen ist wieder aus');
   if(!stand.zeichnenAlle&&!istHost)malen=false;
   if(stand.blitz&&(!alt.blitz||alt.blitz.frage!==stand.blitz.frage))blitzZu=false;
+  if(istBeamer||(stand.folgen&&(!alt.folgen||stand.hostB!==alt.hostB))){const ziel=stand.hostB||'h';if(ziel!==aktB&&wand(ziel)){aktB=ziel;zoom=1;if(!ruhig&&!istBeamer)melde('Du folgst der Moderation: '+wand(ziel).name)}}
+  if(!wand(aktB))aktB='h';
   if(stand.fokus!==alt.fokus)fokusZu=null;
   if(stand.rangliste&&!alt.rangliste)rangZu=false;
   const t=stand.timer;if(t&&!t.pause&&t.ende!==(alt.timer&&alt.timer.ende)){const r=uhrRest();if(r!=null&&r<-4000)gongFuer=t.ende}
@@ -881,6 +968,9 @@ function nachStand(alt,ruhig){
 
 /* ---------- Zeichnen ---------- */
 function anzeigen(){
+  masse();if(eingepasst&&eingepasst!==BW+'x'+BH)einpassen();
+  {const l=pfad(aktB),kinder=(stand.unter||[]).some(u=>u.parent===aktB);$('pfad').innerHTML=(aktB==='h'&&!kinder&&!(stand.unter||[]).length)?'':l.map((w,i)=>i<l.length-1?`<button data-gehe="${w.id}">${esc(w.name)}</button><span aria-hidden="true">›</span>`:`<b>${esc(w.name)}</b>`).join('');
+   $('btnFolgen').setAttribute('aria-pressed',!!stand.folgen);$('btnFolgen').textContent=stand.folgen?'Alle folgen dir':'Alle folgen mir'}
   document.title=(stand.titel||'Pinnwand')+' · Seminar-Pinnwand';
   $('bTitel').textContent=stand.titel||'Pinnwand';
   $('bFrage').textContent=stand.frage||'';
@@ -938,15 +1028,17 @@ function zettelHtml(z,rang){
 }
 function wandZeichnen(){
   const f=$('flaeche');
-  $('zonen').innerHTML=stand.zonen.map(z=>{
+  $('zonen').innerHTML=stand.zonen.filter(hier).map(z=>{
     const n=stand.zettel.filter(x=>x.zone===z.id).length;
     const kn=istHost?`<button class="klein" data-za="umben">Umbenennen</button>${z.art==='team'||z.art==='cluster'?'<button class="klein" data-za="zeigen">Vorstellen</button>':''}${z.art==='cluster'?'<button class="klein" data-za="weg">Auflösen</button>':''}`:'';
     const tl=z.art==='team'&&!stand.anonym?`<span class="zone-leute">${teamMitglieder(+String(z.id).slice(1)).map(q=>avaHtml(q.tier)).join('')}</span>`:'';
     return`<div class="zone ${z.art}" data-zid="${z.id}" style="left:${z.x}px;top:${z.y}px;width:${z.w}px;height:${z.h}px"><div class="zone-kopf"><span class="zone-name">${esc(z.name)}</span><span class="zone-n">${n}</span>${tl}${kn}</div>${istHost&&z.art==='cluster'?'<div class="zone-griff" aria-hidden="true"></div>':''}</div>`;
   }).join('');
+  $('zonen').innerHTML+=unterHtml();
   const raenge=new Map();if(stand.phase==='ergebnis')for(const e of ranking())raenge.set(e.z.id,e.r);
   const da=new Set();let i=0;
   for(const z of stand.zettel){
+    if(!hier(z))continue;
     const sicht=sichtbar(z),rang=raenge.get(z.id);
     const sig=JSON.stringify([z.text,z.farbe,z.name,z.tier,(stand.daumen||{})[z.id],sicht,zeigeName(z),stand.phase,stand.phase==='punkten'?[stand.punkte[z.id],punkteVon(ichId)>=stand.punkteJe,stand.punkteVerdeckt]:0,stand.phase==='ergebnis'?[summeVon(z.id),rang]:0,stand.fokus===z.id,darfZiehen(z),stand.gesperrt,hostDa]);
     let el=knoten.get(z.id),neu=false;
@@ -966,17 +1058,21 @@ function wandZeichnen(){
   }
   for(const [id,el] of knoten)if(!da.has(id)){el.remove();knoten.delete(id)}
   const leer=$('wandleer');
-  if(stand.zettel.length||(stand.striche||[]).length){leer.hidden=true}
-  else{leer.hidden=false;leer.innerHTML=stand.zonen.length?'':(istHost||istBeamer)?`<div><b>Scannen und mitmachen</b>Raumcode ${esc(code)}</div>`:'<div><b>Noch kein Zettel</b>Erfasse die erste Idee.</div>'}
+  if(stand.zettel.some(hier)||(stand.striche||[]).some(hier)||(stand.unter||[]).some(u=>u.parent===aktB)){leer.hidden=true}
+  else{leer.hidden=false;leer.innerHTML=stand.zonen.some(hier)?'':aktB!=='h'?'<div><b>Neues Unterboard</b>Hier ist Platz für das nächste Thema.</div>':(istHost||istBeamer)?`<div><b>Scannen und mitmachen</b>Raumcode ${esc(code)}</div>`:'<div><b>Noch kein Zettel</b>Erfasse die erste Idee.</div>'}
 }
 function einpassen(){
   const r=$('rahmen');if($('wandbox').hidden)return;
   const W=r.clientWidth-16,H=r.clientHeight-16;
+  masse();
   let fit=Math.min(W/BW,H/BH);
-  if(!istHost&&!istBeamer&&innerWidth<700)fit=Math.max(fit,.42);
-  k=Math.max(.1,fit);
-  $('flaeche').style.transform=`scale(${k})`;
-  $('huelle').style.width=BW*k+'px';$('huelle').style.height=BH*k+'px';
+  if(!istHost&&!istBeamer&&innerWidth<700)fit=Math.max(fit,Math.min(.42,W/Math.min(BW,1600)));
+  passend=Math.max(.05,fit);
+  k=Math.max(.05,Math.min(3,passend*zoom));
+  $('flaeche').style.transform=`scale(${k})`;$('flaeche').style.width=BW+'px';$('flaeche').style.height=BH+'px';
+  const sv=$('zeichnung');if(+sv.getAttribute('width')!==BW||+sv.getAttribute('height')!==BH){sv.setAttribute('width',BW);sv.setAttribute('height',BH);sv.setAttribute('viewBox','0 0 '+BW+' '+BH)}
+  $('huelle').style.width=BW*k+'px';$('huelle').style.height=BH*k+'px';eingepasst=BW+'x'+BH;
+  const zp=$('zoomWert');if(zp)zp.textContent=Math.round(zoom*100)+' %';
 }
 new ResizeObserver(()=>einpassen()).observe($('rahmen'));
 
@@ -989,13 +1085,15 @@ function listeZeichnen(){
     if(r.length)h+=`<div class="gruppe"><h2>Ergebnis</h2>${r.slice(0,10).map(e=>`<div class="li top" style="border-left-color:${FARBEN[e.z.farbe]}"><span class="rang">${e.r}</span><div style="display:grid;gap:6px"><div class="li-text">${esc(e.z.text)}</div><div class="balkenspur"><i style="width:${Math.round(e.n/max*100)}%"></i></div><div class="li-fuss">${e.n} ${e.n===1?'Punkt':'Punkte'}${zeigeName(e.z)?' · '+esc(e.z.name):''}</div></div></div>`).join('')}</div>`;
   }
   const verdeckt=s.verdeckt;
-  let gruppen=[...s.zonen.map(z=>({id:z.id,name:z.name})),{id:null,name:s.zonen.length?'Ohne Bereich':'Alle Zettel'}];
+  h+=pfadHtml(true);
+  const zh=s.zonen.filter(hier);
+  let gruppen=[...zh.map(z=>({id:z.id,name:z.name})),{id:null,name:zh.length?'Ohne Bereich':'Alle Zettel'}];
   const mt=meinTeam(ichId);
   if(s.teams&&mt!=null){gruppen=gruppen.filter(g=>g.id==='t'+mt);const mit=teamMitglieder(mt);h+=`<div class="infokarte"><b>${esc(teamName(mt))}</b>Gruppenarbeit: Deine Karten landen in eurem Bereich.${mit.length&&!s.anonym?'<br>Mit '+mit.map(q=>avaHtml(q.tier)+' '+esc(q.name||'Gast')).join(', '):''}</div>`}
   if(verdeckt){const fremd=s.zettel.filter(z=>!meins(z)).length;h+=`<div class="infokarte"><b>${fremd}</b>${fremd===1?'Karte liegt':'Karten liegen'} verdeckt an der Wand. Alle schreiben unbeeinflusst, aufgedeckt wird gemeinsam.</div>`}
   let gesamt=0;
   for(const g of gruppen){
-    const zs=s.zettel.filter(z=>z.zone===g.id&&sichtbar(z));
+    const zs=s.zettel.filter(z=>z.zone===g.id&&hier(z)&&sichtbar(z));
     if(!zs.length)continue;gesamt+=zs.length;
     h+=`<div class="gruppe"><h2>${esc(g.name)} <span class="chip neutral">${zs.length}</span></h2>`;
     for(const z of zs){
@@ -1076,7 +1174,7 @@ function phase(p){stand.phase=p;if(p!=='sammeln')stand.verdeckt=false;stand.rang
 /* ---------- Overlays ---------- */
 let qrLokal=false;
 let zettelPos=null;
-let malen=false,werkzeug='stift',stiftFarbe=0,entwurf=null,fremde={},letzteMalSendung=0;
+let malen=false,werkzeug='stift',stiftFarbe=0,entwurf=null,fremde={},letzteMalSendung=0,ziehStriche=null,textGroesse=30,baustein='k3',stiftZeit=0;
 const meineStriche=[],radiertIds=new Set();
 function overlays(){
   const s=stand;
@@ -1268,7 +1366,7 @@ $('flaeche').addEventListener('pointerdown',e=>{
   if(griff){
     const w0=zo.w,h0=zo.h;
     ziehen(e,griff,{bewege(d){zel2.style.width=Math.max(260,Math.min(BW-zo.x,w0+d.x))+'px';zel2.style.height=Math.max(200,Math.min(BH-zo.y,h0+d.y))+'px'},
-      fertig(bewegt,d){if(!bewegt)return;hostTun(()=>{zo.w=Math.round(Math.max(260,Math.min(BW-zo.x,w0+d.x)));zo.h=Math.round(Math.max(200,Math.min(BH-zo.y,h0+d.y)));for(const z of stand.zettel)z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2)},['zonen','zettel'])}});
+      fertig(bewegt,d){if(!bewegt)return;hostTun(()=>{zo.w=Math.round(Math.max(260,Math.min(BW-zo.x,w0+d.x)));zo.h=Math.round(Math.max(200,Math.min(BH-zo.y,h0+d.y)));zonenNeu()},['zonen','zettel'])}});
   }else{
     const x0=zo.x,y0=zo.y,drin=stand.zettel.filter(z=>z.zone===zo.id).map(z=>({z,x:z.x,y:z.y,el:knoten.get(z.id)}));
     const dd=d=>({x:Math.max(-x0,Math.min(BW-zo.w-x0,d.x)),y:Math.max(-y0,Math.min(BH-zo.h-y0,d.y))});
@@ -1278,21 +1376,32 @@ $('flaeche').addEventListener('pointerdown',e=>{
 });
 
 /* ---------- Whiteboard: Zeichenebene ---------- */
-const r1=v=>Math.round(Math.max(-50,Math.min(BW+50,+v||0)));
+const r1=v=>Math.round(Math.max(-50,Math.min(MAXW+50,+v||0)));
 function strichPruefen(x){
-  if(!x||!WERKZEUGE.some(w=>w[0]===x.w)||x.w==='radierer'||x.w==='zettel')return null;
+  if(!x||!(WERKZEUGE.some(w=>w[0]===x.w)||INTERN.includes(x.w))||['radierer','zettel','auswahl','bausteine'].includes(x.w))return null;
   const st={id:String(x.id||'').slice(0,40),w:x.w,f:Math.abs(x.f|0)%STIFTE.length};
+  if(x.gr)st.gr=String(x.gr).slice(0,40);
   if(!st.id)return null;
-  if(x.w==='stift'||x.w==='marker'){if(!Array.isArray(x.pts)||!x.pts.length)return null;st.pts=x.pts.slice(0,500).map(q=>[r1(q&&q[0]),r1(q&&q[1])])}
-  else if(x.w==='text'){const t=String(x.t||'').trim().slice(0,80);if(!t||!x.a)return null;st.t=t;st.a=[r1(x.a[0]),r1(x.a[1])]}
+  st.wb=String(x.wb||'h').slice(0,20);
+  if(x.w==='stift'||x.w==='marker'||x.w==='form'){if(!Array.isArray(x.pts)||!x.pts.length)return null;st.pts=x.pts.slice(0,x.w==='form'?12:800).map(q=>{const p=[r1(q&&q[0]),r1(q&&q[1])];if(q&&q[2])p.push(Math.max(1,Math.min(9,q[2]|0)));return p})}
+  else if(x.w==='text'){const t=String(x.t||'').trim().slice(0,120);if(!t||!x.a)return null;st.t=t;st.a=[r1(x.a[0]),r1(x.a[1])];st.g=TEXTGROESSEN.some(q=>q[1]===x.g)?x.g:30}
   else{if(!x.a||!x.b)return null;st.a=[r1(x.a[0]),r1(x.a[1])];st.b=[r1(x.b[0]),r1(x.b[1])]}
   return st;
 }
 function darfMalen(){return!istBeamer&&hostDa&&(istHost||(!!stand.zeichnenAlle&&!stand.gesperrt))}
 function strichSvg(st){
   const c=STIFTE[st.f]||STIFTE[0];
+  if(st.w==='form')return`<polygon points="${st.pts.map(q=>q[0]+','+q[1]).join(' ')}" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>`;
+  if(st.w==='linie'){const [x1,y1]=st.a,[x2,y2]=st.b;return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`}
+  if(st.pts&&st.w==='stift'&&st.pts.some(q=>q[2])){
+    // Druckstufen: jeder Abschnitt bekommt seine eigene Breite
+    let h=`<g stroke="${c}" stroke-linecap="round" fill="none">`;
+    for(let i=1;i<st.pts.length;i++){const a=st.pts[i-1],b=st.pts[i],p=((a[2]||5)+(b[2]||5))/2;h+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke-width="${(1.2+p*.75).toFixed(1)}"/>`}
+    if(st.pts.length===1)h+=`<circle cx="${st.pts[0][0]}" cy="${st.pts[0][1]}" r="2.5" fill="${c}"/>`;
+    return h+'</g>';
+  }
   if(st.pts){const d=st.pts.map((q,i)=>(i?'L':'M')+q[0]+' '+q[1]).join('')+(st.pts.length===1?'l0.1 0':'');return`<path d="${d}" fill="none" stroke="${c}" stroke-width="${st.w==='marker'?22:4}" stroke-linecap="round" stroke-linejoin="round"${st.w==='marker'?' opacity=".35"':''}/>`}
-  if(st.w==='text')return`<text x="${st.a[0]}" y="${st.a[1]}" fill="${c}" font-size="30" font-weight="700" font-family="Barlow Condensed,system-ui,sans-serif">${esc(st.t)}</text>`;
+  if(st.w==='text')return`<text x="${st.a[0]}" y="${st.a[1]}" fill="${c}" font-size="${st.g||30}" font-weight="700" font-family="Barlow Condensed,system-ui,sans-serif">${esc(st.t)}</text>`;
   const [x1,y1]=st.a,[x2,y2]=st.b;
   if(st.w==='rechteck')return`<rect x="${Math.min(x1,x2)}" y="${Math.min(y1,y2)}" width="${Math.abs(x2-x1)}" height="${Math.abs(y2-y1)}" rx="8" fill="none" stroke="${c}" stroke-width="4"/>`;
   if(st.w==='kreis')return`<ellipse cx="${(x1+x2)/2}" cy="${(y1+y2)/2}" rx="${Math.abs(x2-x1)/2}" ry="${Math.abs(y2-y1)/2}" fill="none" stroke="${c}" stroke-width="4"/>`;
@@ -1302,27 +1411,34 @@ function strichSvg(st){
 function zeichnungZeichnen(){
   const l=stand.striche||[],ids=new Set(l.map(x=>x.id)),j=Date.now();
   for(const k in fremde)if(ids.has(k)||j-fremde[k].t>4000)delete fremde[k];
-  let h=l.map(strichSvg).join('')+Object.values(fremde).map(f=>strichSvg(f.s)).join('');
+  const sv=st=>ziehStriche&&ziehStriche.ids.has(st.id)?`<g transform="translate(${ziehStriche.dx} ${ziehStriche.dy})" opacity=".75">${strichSvg(st)}</g>`:strichSvg(st);
+  let h=l.filter(hier).map(sv).join('')+Object.values(fremde).filter(f=>hier(f.s)).map(f=>strichSvg(f.s)).join('');
   if(entwurf)h+=strichSvg(entwurf);
   $('zeichnung').innerHTML=h;
 }
 function malleisteZeichnen(){
   const l=$('malleiste'),an=darfMalen()&&!$('wandbox').hidden;
-  l.hidden=!an;
+  $('btnMalen').hidden=!an;$('btnMalen').setAttribute('aria-pressed',malen);$('btnMalen').textContent=malen?'Zeichnen beenden':'Zeichnen';
+  l.hidden=!an||!malen;
   if(!an){malen=false;$('malfang').hidden=true;return}
   $('malfang').hidden=!malen;$('malfang').classList.toggle('radierer',werkzeug==='radierer');
-  const sig=[malen,werkzeug,stiftFarbe,istHost].join('|');
+  const sig=[malen,werkzeug,stiftFarbe,istHost,textGroesse,baustein].join('|');
   if(l._sig===sig)return;l._sig=sig;
-  let h=`<button data-m="an" aria-pressed="${malen}">${malen?'Zeichnen beenden':'Zeichnen'}</button>`;
-  if(malen)h+='<span class="trenner"></span>'+WERKZEUGE.map(([w,n])=>`<button data-w="${w}" aria-pressed="${w===werkzeug}">${n}</button>`).join('')
+  let h='';
+  if(malen)h+=WERKZEUGE.map(([w,n])=>`<button data-w="${w}" aria-pressed="${w===werkzeug}">${n}</button>`).join('')
     +'<span class="trenner"></span>'+STIFTE.map((c,i)=>`<button class="stiftfarbe" data-f="${i}" style="background:${c}" aria-label="Stiftfarbe ${i+1}" aria-pressed="${i===stiftFarbe}"></button>`).join('')
+    +(werkzeug==='text'?'<span class="trenner"></span>'+TEXTGROESSEN.map(([n,g])=>`<button data-tg="${g}" aria-pressed="${g===textGroesse}" aria-label="Textgröße ${n}">${n}</button>`).join(''):'')
+    +(werkzeug==='bausteine'?'<span class="malzeile">'+BAUSTEINE.map(([id,n])=>`<button data-bs="${id}" aria-pressed="${id===baustein}">${n}</button>`).join('')+'<span class="malhinweis">dann auf die Wand tippen</span></span>':'')
+    +(werkzeug==='auswahl'?'<span class="malzeile"><span class="malhinweis">Linie, Form oder Text greifen und ziehen – Bausteine wandern als Ganzes</span></span>':'')
+    +(werkzeug==='text'?'<span class="malzeile"><span class="malhinweis">Auf die Wand tippen für neuen Text, auf vorhandenen Text tippen zum Ändern</span></span>':'')
     +'<span class="trenner"></span><button data-m="zurueck">Zurück</button>'+(istHost?'<button data-m="leeren" class="rot">Zeichnung löschen</button>':'');
   l.innerHTML=h;
 }
 function trifft(st,x,y){
   const R=14,seg=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((x-a[0])*dx+(y-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(x-(a[0]+t*dx),y-(a[1]+t*dy))};
   if(st.pts){const r=st.w==='marker'?18:R;for(let i=0;i<st.pts.length;i++)if(seg(st.pts[i],st.pts[i+1]||st.pts[i])<r)return true;return false}
-  if(st.w==='text')return x>=st.a[0]-8&&x<=st.a[0]+st.t.length*15+8&&y>=st.a[1]-32&&y<=st.a[1]+10;
+  if(st.w==='form'){const p=st.pts;for(let i=0;i<p.length;i++)if(seg(p[i],p[(i+1)%p.length])<R)return true;return false}
+  if(st.w==='text'){const g=st.g||30;return x>=st.a[0]-8&&x<=st.a[0]+st.t.length*g*.5+8&&y>=st.a[1]-g-2&&y<=st.a[1]+g*.35}
   const [x1,y1]=st.a,[x2,y2]=st.b;
   if(st.w==='pfeil')return seg(st.a,st.b)<R;
   if(st.w==='rechteck'){const e=[[x1,y1],[x2,y1],[x2,y2],[x1,y2]];for(let i=0;i<4;i++)if(seg(e[i],e[(i+1)%4])<R)return true;return false}
@@ -1331,15 +1447,40 @@ function trifft(st,x,y){
 }
 function radiere(x,y){
   const l=stand.striche||[];
-  for(let i=l.length-1;i>=0;i--){const st=l[i];if((istHost||st.von===ichId)&&trifft(st,x,y)){if(radiertIds.has(st.id))return;radiertIds.add(st.id);setTimeout(()=>radiertIds.delete(st.id),1500);wuensche({a:'strich-weg',id:st.id});return}}
+  for(let i=l.length-1;i>=0;i--){const st=l[i];if(hier(st)&&(istHost||st.von===ichId)&&trifft(st,x,y)){if(radiertIds.has(st.id))return;radiertIds.add(st.id);setTimeout(()=>radiertIds.delete(st.id),1500);wuensche({a:'strich-weg',id:st.id});return}}
 }
 $('malfang').addEventListener('pointerdown',e=>{
   if(e.button!==0||!darfMalen())return;e.preventDefault();
   const el=$('malfang'),p=lokal(e),pt=[Math.round(p.x),Math.round(p.y)];
   try{el.setPointerCapture(e.pointerId)}catch(x){}
+  if(e.pointerType==='pen')stiftZeit=Date.now();
+  else if(e.pointerType==='touch'&&Date.now()-stiftZeit<600000&&werkzeug!=='auswahl'){try{el.releasePointerCapture(e.pointerId)}catch(x){}return}
   if(werkzeug==='zettel'){zettelPos={x:pt[0]-ZW/2,y:pt[1]-24};zettelDialog(null);return}
+  if(werkzeug==='bausteine'){
+    const def=BAUSTEINE.find(q=>q[0]===baustein)||BAUSTEINE[0],teile=def[2](),gr=ichId+'-'+Date.now().toString(36);
+    let mx=0,my=0;for(const t of teile)for(const q of t.pts||[t.a,t.b]){mx=Math.max(mx,q[0]);my=Math.max(my,q[1])}
+    const ox=Math.round(pt[0]-mx/2),oy=Math.round(pt[1]-my/2),v=q=>[q[0]+ox,q[1]+oy];
+    const l=teile.map((t,i)=>({id:gr+'-'+i,gr,w:t.w,f:stiftFarbe,wb:aktB,...(t.pts?{pts:t.pts.map(v)}:{a:v(t.a),b:v(t.b)})}));
+    for(const st of l){fremde[st.id]={s:st,t:Date.now()};meineStriche.push(st.id)}
+    wuensche({a:'striche',l});zeichnungZeichnen();melde(def[1]+' eingefügt – mit „Text“ beschriften, mit „Verschieben“ bewegen');
+    return;
+  }
+  if(werkzeug==='auswahl'){
+    const l=(stand.striche||[]).filter(st=>hier(st)&&(istHost||st.von===ichId));
+    let tr=null;for(let i=l.length-1;i>=0;i--)if(trifft(l[i],pt[0],pt[1])){tr=l[i];break}
+    if(!tr){try{el.releasePointerCapture(e.pointerId)}catch(x){}return}
+    const ids=new Set(tr.gr?l.filter(x=>x.gr===tr.gr).map(x=>x.id):[tr.id]);
+    ziehStriche={ids,dx:0,dy:0};zeichnungZeichnen();
+    const mv=m=>{const q=lokal(m);ziehStriche.dx=Math.round(q.x-pt[0]);ziehStriche.dy=Math.round(q.y-pt[1]);zeichnungZeichnen()};
+    const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);
+      const z=ziehStriche;ziehStriche=null;if(z&&(Math.abs(z.dx)>2||Math.abs(z.dy)>2))wuensche({a:'strich-zieh',ids:[...z.ids],dx:z.dx,dy:z.dy});zeichnungZeichnen()};
+    el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+    return;
+  }
   if(werkzeug==='text'){
-    eingabe('Text auf dem Whiteboard','','Text setzen').then(t=>{if(!t)return;const st={id:ichId+'-'+Date.now().toString(36),w:'text',f:stiftFarbe,t:t.slice(0,80),a:pt};fremde[st.id]={s:st,t:Date.now()};meineStriche.push(st.id);wuensche({a:'strich',s:st});zeichnungZeichnen()});
+    const vorh=[...(stand.striche||[])].reverse().find(st=>st.w==='text'&&hier(st)&&(istHost||st.von===ichId)&&trifft(st,pt[0],pt[1]));
+    if(vorh){eingabe('Text ändern',vorh.t,'Speichern').then(t=>{if(t)wuensche({a:'strich-text',id:vorh.id,t:t.slice(0,120),g:textGroesse})});return}
+    eingabe('Text auf dem Whiteboard','','Text setzen').then(t=>{if(!t)return;const st={id:ichId+'-'+Date.now().toString(36),w:'text',f:stiftFarbe,t:t.slice(0,120),a:[pt[0],pt[1]+Math.round(textGroesse*.35)],g:textGroesse,wb:aktB};fremde[st.id]={s:st,t:Date.now()};meineStriche.push(st.id);wuensche({a:'strich',s:st});zeichnungZeichnen()});
     return;
   }
   if(werkzeug==='radierer'){
@@ -1349,11 +1490,17 @@ $('malfang').addEventListener('pointerdown',e=>{
     return;
   }
   const id=ichId+'-'+Date.now().toString(36);
-  entwurf=werkzeug==='stift'||werkzeug==='marker'?{id,w:werkzeug,f:stiftFarbe,pts:[pt]}:{id,w:werkzeug,f:stiftFarbe,a:pt,b:pt};
+  const druck=ev=>ev.pointerType==='pen'&&ev.pressure>0?Math.max(1,Math.min(9,Math.round(ev.pressure*9))):0;
+  if(werkzeug==='stift'&&druck(e))pt.push(druck(e));
+  entwurf=werkzeug==='stift'||werkzeug==='marker'?{id,w:werkzeug,f:stiftFarbe,pts:[pt],wb:aktB}:{id,w:werkzeug,f:stiftFarbe,a:pt,b:pt,wb:aktB};
   zeichnungZeichnen();
   const mv=m=>{
-    if(!entwurf)return;const q=lokal(m),qp=[Math.round(q.x),Math.round(q.y)];
-    if(entwurf.pts){const l=entwurf.pts[entwurf.pts.length-1];if(Math.hypot(qp[0]-l[0],qp[1]-l[1])<3||entwurf.pts.length>=500)return;entwurf.pts.push(qp)}else entwurf.b=qp;
+    if(!entwurf)return;
+    const evs=entwurf.pts&&m.getCoalescedEvents?m.getCoalescedEvents():[m];
+    for(const ev of (evs.length?evs:[m])){
+      const q=lokal(ev),qp=[Math.round(q.x),Math.round(q.y)];
+      if(entwurf.pts){const l=entwurf.pts[entwurf.pts.length-1];if(Math.hypot(qp[0]-l[0],qp[1]-l[1])<3||entwurf.pts.length>=800)continue;if(entwurf.w==='stift'&&druck(ev))qp.push(druck(ev));entwurf.pts.push(qp)}else entwurf.b=qp;
+    }
     zeichnungZeichnen();
     const j=Date.now();if(j-letzteMalSendung>90){letzteMalSendung=j;senden({t:'malt',s:entwurf})}
   };
@@ -1365,11 +1512,14 @@ $('malfang').addEventListener('pointerdown',e=>{
   };
   el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
 });
+$('btnMalen').addEventListener('click',()=>{malen=!malen;if(malen)melde('Zeichnen an – Karten bleiben solange stehen');$('malleiste')._sig=null;malleisteZeichnen()});
 $('malleiste').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const l=$('malleiste');
   if(b.dataset.m==='an'){malen=!malen;if(malen)melde('Zeichnen an – Karten bleiben solange stehen')}
   if(b.dataset.w)werkzeug=b.dataset.w;
   if(b.dataset.f!=null)stiftFarbe=+b.dataset.f;
+  if(b.dataset.tg)textGroesse=+b.dataset.tg;
+  if(b.dataset.bs)baustein=b.dataset.bs;
   if(b.dataset.m==='zurueck'){
     const eigene=(stand.striche||[]).filter(x=>x.von===ichId),ids=new Set(eigene.map(x=>x.id));
     const id=[...meineStriche].reverse().find(i=>ids.has(i))||(eigene.length?eigene[eigene.length-1].id:null);
@@ -1404,8 +1554,8 @@ const kursPw=()=>ls.get('wb-kpw-'+kurs,'');
 function allein(){return!!kurs&&kursGeladen&&!istHost&&!istBeamer&&!hostDa}
 function notizEinfuegen(s,n){
   if(!n||s.zettel.some(z=>z.id===n.id))return false;
-  const zone=s.zonen.find(z=>z.id===n.zone)||null,pos=platz(zone);
-  s.zettel.push({id:n.id,text:String(n.text).slice(0,140),farbe:(n.farbe|0)%FARBEN.length,x:pos.x,y:pos.y,von:n.von||'',name:String(n.name||'').slice(0,20),tier:TIERE.some(t=>t[0]===n.tier)?n.tier:'',zone:zone?zone.id:zoneBei(pos.x+ZW/2,pos.y+ZH/2)});
+  const zone=s.zonen.find(z=>z.id===n.zone)||null,b=zone?bOf(zone):((n.wb&&(n.wb==='h'||(s.unter||[]).some(u=>u.id===n.wb)))?n.wb:'h'),pos=mitWand(b,()=>platz(zone,b));
+  s.zettel.push({...(b!=='h'?{wb:b}:{}),id:n.id,text:String(n.text).slice(0,140),farbe:(n.farbe|0)%FARBEN.length,x:pos.x,y:pos.y,von:n.von||'',name:String(n.name||'').slice(0,20),tier:TIERE.some(t=>t[0]===n.tier)?n.tier:'',zone:zone?zone.id:zoneBei(pos.x+ZW/2,pos.y+ZH/2,b)});
   return true;
 }
 async function kursAbruf(){
@@ -1435,7 +1585,7 @@ async function kursAuffrischen(){
   try{const r=await kursAbruf();if(r.status!==200||!allein())return;const alt=stand;const s={...leer(r.d.titel),...(r.d.stand||{})};for(const n of r.d.neu||[])notizEinfuegen(s,n);for(const z of alt.zettel)if(z.von===ichId&&!s.zettel.some(x=>x.id===z.id))s.zettel.push(z);stand=s;nachStand(alt)}catch(e){}
 }
 async function notizAllein(w){
-  const n={id:w.id,text:txt(w.text),farbe:w.farbe,zone:w.zone,name:ichName,tier:ichTier,von:ichId};
+  const n={id:w.id,text:txt(w.text),farbe:w.farbe,zone:w.zone,wb:w.wb,name:ichName,tier:ichTier,von:ichId};
   const alt=klon(stand);notizEinfuegen(stand,n);nachStand(alt);
   try{
     const r=await fetch('/api/kurs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({a:'notiz',k:kurs,pw:kursPw(),notiz:n})});
@@ -1491,6 +1641,101 @@ addEventListener('pagehide',()=>{if(!(kurs&&istHost&&kursGeladen))return;clearTi
 $('btnKursLink').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(link());melde('Link für die Gruppe kopiert')}catch(e){melde(link())}});
 $('btnKursMod').addEventListener('click',async()=>{const u=link()+'#m='+kursMod;try{await navigator.clipboard.writeText(u);melde('Moderationslink kopiert – nur für dich, nicht weitergeben')}catch(e){melde(u)}});
 
+/* ---------- Unterboards, wachsende Wand, Zoom ---------- */
+function pfad(b){const l=[];let w=wand(b),n=0;while(w&&n++<20){l.unshift(w);w=w.parent?wand(w.parent):null}return l}
+function pfadHtml(liste){
+  const kinder=(stand.unter||[]).filter(u=>u.parent===aktB);
+  if(aktB==='h'&&!kinder.length)return'';
+  const l=pfad(aktB);
+  let h=`<nav class="pfad" aria-label="Wo du bist">${l.map((w,i)=>i<l.length-1?`<button data-gehe="${w.id}">${esc(w.name)}</button><span aria-hidden="true">›</span>`:`<b>${esc(w.name)}</b>`).join('')}</nav>`;
+  if(liste&&kinder.length)h+=`<div class="listunter">${kinder.map(u=>`<button data-gehe="${u.id}">↘ ${esc(u.name)} <span class="chip neutral">${inhaltZahl(u.id)}</span></button>`).join('')}</div>`;
+  return h;
+}
+function unterbaum(b){const l=[b];for(let i=0;i<l.length;i++)for(const u of stand.unter||[])if(u.parent===l[i])l.push(u.id);return l}
+function inhaltZahl(b){const ids=new Set(unterbaum(b));return stand.zettel.filter(z=>ids.has(bOf(z))&&sichtbar(z)).length}
+function unterHtml(){
+  return(stand.unter||[]).filter(u=>u.parent===aktB).map(u=>{
+    const n=inhaltZahl(u.id),uu=(stand.unter||[]).filter(q=>q.parent===u.id).length;
+    const kn=istHost?`<div class="u-knoepfe"><button class="klein" data-ua="umben">Umbenennen</button><button class="klein" data-ua="weg">Löschen</button></div>`:'';
+    return`<div class="unter" data-uid="${u.id}" role="button" tabindex="0" aria-label="Unterboard ${esc(u.name)} öffnen" style="left:${u.x}px;top:${u.y}px;width:${u.w}px;height:${u.h}px"><div><div class="u-name">${esc(u.name)}</div><div class="u-info">${n} Zettel${uu?' · '+uu+' Unterboard'+(uu===1?'':'s'):''}</div></div>${kn||'<div class="u-oeffnen">Öffnen ›</div>'}</div>`;
+  }).join('');
+}
+function gehZu(b){
+  if(!wand(b))b='h';if(b===aktB)return;
+  aktB=b;zoom=1;knoten.forEach(el=>el.remove());knoten.clear();
+  masse();anzeigen();einpassen();$('rahmen').scrollTo(0,0);
+  if(istHost){stand.hostB=b;verteilen()}
+}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-gehe]');if(g){e.preventDefault();gehZu(g.dataset.gehe)}});
+function wachsen(){
+  const grenze=(b,setze)=>{
+    const w=wand(b);let mx=0,my=0;
+    for(const z of stand.zettel)if(bOf(z)===b){mx=Math.max(mx,z.x+ZW);my=Math.max(my,z.y+ZH)}
+    for(const u of stand.unter||[])if(u.parent===b){mx=Math.max(mx,u.x+u.w);my=Math.max(my,u.y+u.h)}
+    for(const st of stand.striche||[])if(bOf(st)===b){for(const q of st.pts||[st.a,st.b].filter(Boolean)){mx=Math.max(mx,q[0]);my=Math.max(my,q[1])}}
+    let bw=w.bw,bh=w.bh;
+    // Nur Inhalt, der den Rand beruehrt, vergroessert die Wand (Bereiche der Vorlage fuellen sie ohnehin).
+    if(mx>=bw-40&&bw<MAXW)bw=Math.min(MAXW,bw+800);
+    if(my>=bh-40&&bh<MAXH)bh=Math.min(MAXH,bh+450);
+    if(bw!==w.bw||bh!==w.bh)setze(bw,bh);
+  };
+  grenze('h',(w,h)=>{stand.bw=w;stand.bh=h});
+  for(const u of stand.unter||[])grenze(u.id,(w,h)=>{u.bw=w;u.bh=h});
+  masse();if(eingepasst!==BW+'x'+BH)einpassen();
+}
+function zoomAuf(z,cx,cy){
+  const r=$('rahmen'),rr=r.getBoundingClientRect();
+  if(cx==null){cx=rr.left+rr.width/2;cy=rr.top+rr.height/2}
+  const hr=$('huelle').getBoundingClientRect(),px=(cx-hr.left)/k,py=(cy-hr.top)/k;
+  zoom=Math.max(1,Math.min(3/passend,z));
+  einpassen();
+  const nr=$('huelle').getBoundingClientRect();
+  r.scrollLeft+=nr.left+px*k-cx;r.scrollTop+=nr.top+py*k-cy;
+}
+$('btnZoomEin').addEventListener('click',()=>zoomAuf(zoom*1.4));
+$('btnZoomAus').addEventListener('click',()=>zoomAuf(zoom/1.4));
+$('zoomWert').addEventListener('click',()=>{zoom=1;einpassen();$('rahmen').scrollTo(0,0)});
+$('rahmen').addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoomAuf(zoom*Math.exp(-e.deltaY*.01),e.clientX,e.clientY)},{passive:false});
+{let pinch=null;
+ $('rahmen').addEventListener('touchstart',e=>{if(e.touches.length===2){const[a,b]=e.touches;pinch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),z:zoom}}},{passive:true});
+ $('rahmen').addEventListener('touchmove',e=>{if(!pinch||e.touches.length!==2)return;e.preventDefault();const[a,b]=e.touches,d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);zoomAuf(pinch.z*d/pinch.d,(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2)},{passive:false});
+ $('rahmen').addEventListener('touchend',e=>{if(e.touches.length<2)pinch=null},{passive:true});}
+{let leer=false;
+ const schieben=e=>{const r=$('rahmen'),x0=e.clientX,y0=e.clientY,sl=r.scrollLeft,st=r.scrollTop;e.preventDefault();r.classList.add('schieben');
+   const mv=m=>{r.scrollLeft=sl-(m.clientX-x0);r.scrollTop=st-(m.clientY-y0)},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);r.classList.toggle('schieben',leer)};
+   addEventListener('pointermove',mv);addEventListener('pointerup',up)};
+ addEventListener('keydown',e=>{if(e.code==='Space'&&!e.target.closest('input,textarea,select,dialog,button')&&!$('wandbox').hidden){if(!leer){leer=true;$('rahmen').classList.add('schieben')}e.preventDefault()}});
+ addEventListener('keyup',e=>{if(e.code==='Space'){leer=false;$('rahmen').classList.remove('schieben')}});
+ $('rahmen').addEventListener('pointerdown',e=>{if(e.button===1||(leer&&e.button===0)){e.stopPropagation();schieben(e)}},true);}
+$('btnPlatz').addEventListener('click',()=>{hostTun(()=>{const w=wand(aktB),bw=Math.min(MAXW,w.bw+800),bh=Math.min(MAXH,w.bh+450);if(aktB==='h'){stand.bw=bw;stand.bh=bh}else{const u=stand.unter.find(q=>q.id===aktB);u.bw=bw;u.bh=bh}});melde(BW>=MAXW&&BH>=MAXH?'Die Wand hat ihre größte Fläche – lege ein Unterboard an':'Mehr Platz rechts und unten')});
+$('btnFolgen').addEventListener('click',()=>{hostTun(()=>{stand.folgen=!stand.folgen;stand.hostB=aktB});melde(stand.folgen?'Alle folgen dir jetzt':'Jeder bewegt sich wieder frei')});
+$('btnUnterNeu').addEventListener('click',()=>eingabe('Unterboard erfassen','','Unterboard erfassen').then(n=>{
+  if(!n)return;let p=clusterPlatz(360,220,true);
+  // Ist die Wand voll, kommt die Kachel rechts daneben; die Wand waechst dann mit.
+  if(p.voll){const da=(stand.unter||[]).filter(u=>u.parent===aktB&&u.x>=BW-400);p={x:Math.min(BW+40,MAXW-360),y:24+da.length*250}}
+  hostTun(()=>{stand.unter=stand.unter||[];stand.unter.push({id:'u'+Date.now().toString(36),name:n.slice(0,50),parent:aktB,x:Math.round(p.x),y:Math.round(p.y),w:360,h:220,bw:1600,bh:900})},['unter']);
+  melde('Unterboard „'+n.slice(0,50)+'“ erfasst – antippen zum Öffnen');
+}));
+$('zonen').addEventListener('click',e=>{
+  const u=e.target.closest('.unter');if(!u)return;const zu=(stand.unter||[]).find(q=>q.id===u.dataset.uid);if(!zu)return;
+  const b=e.target.closest('button[data-ua]');
+  if(!b){if(!u._gezogen)gehZu(zu.id);return}
+  if(b.dataset.ua==='umben')eingabe('Unterboard umbenennen',zu.name,'Speichern').then(n=>{if(n)hostTun(()=>{zu.name=n.slice(0,50)},['unter'])});
+  if(b.dataset.ua==='weg'){
+    if(b.dataset.sicher!=='1'){b.dataset.sicher='1';b.textContent='Mit Inhalt löschen?';setTimeout(()=>{if(b.isConnected){b.dataset.sicher='';b.textContent='Löschen'}},4000);return}
+    const ids=new Set(unterbaum(zu.id));
+    hostTun(()=>{stand.unter=stand.unter.filter(q=>!ids.has(q.id));stand.zettel=stand.zettel.filter(z=>!ids.has(bOf(z)));stand.striche=(stand.striche||[]).filter(x=>!ids.has(bOf(x)));stand.zonen=stand.zonen.filter(z=>!ids.has(bOf(z)));if(ids.has(stand.hostB))stand.hostB=aktB},['unter','zettel','striche','zonen','hostB']);
+    melde('Unterboard gelöscht – Rückgängig mit Strg+Z');
+  }
+});
+$('zonen').addEventListener('keydown',e=>{const u=e.target.closest('.unter');if(u&&(e.key==='Enter'||e.key===' ')&&e.target===u){e.preventDefault();gehZu(u.dataset.uid)}});
+$('zonen').addEventListener('pointerdown',e=>{
+  const u=e.target.closest('.unter');if(!u||!istHost||e.button!==0||e.target.closest('button'))return;
+  const zu=(stand.unter||[]).find(q=>q.id===u.dataset.uid);if(!zu)return;const x0=zu.x,y0=zu.y;u._gezogen=false;
+  ziehen(e,u,{bewege(d){u._gezogen=true;zugId='unter';u.style.left=Math.max(0,Math.min(BW-zu.w,x0+d.x))+'px';u.style.top=Math.max(0,Math.min(BH-zu.h,y0+d.y))+'px'},
+    fertig(bewegt,d){zugId=null;if(bewegt){hostTun(()=>{zu.x=Math.round(Math.max(0,Math.min(BW-zu.w,x0+d.x)));zu.y=Math.round(Math.max(0,Math.min(BH-zu.h,y0+d.y)))},['unter']);setTimeout(()=>{u._gezogen=false},0)}else{u._gezogen=false;gehZu(zu.id)}}});
+});
+
 /* ---------- Gruppenarbeit ---------- */
 const TEAMBUCHST='ABCDEF';
 function teamZonen(n){
@@ -1504,12 +1749,12 @@ function teamMitglieder(i){const t=stand.teams;if(!t||!t.zut)return[];return Obj
 function mischen(n){const ids=tnIds().sort(()=>Math.random()-.5),zut={};ids.forEach((id,i)=>{zut[id]=i%n});return zut}
 function teamsStarten(n){
   const zut=mischen(n);
-  hostTun(()=>{const vorher=stand.teams?stand.teams.vorher:klon(stand.zonen);stand.teams={n,zut,vorher};stand.zonen=teamZonen(n);for(const z of stand.zettel)z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2)},['teams','zonen','zettel']);
+  hostTun(()=>{const tb=stand.teams?stand.teams.wb||'h':aktB,vorher=stand.teams?stand.teams.vorher:klon(stand.zonen.filter(z=>bOf(z)===tb));stand.teams={n,zut,vorher,wb:tb};stand.zonen=stand.zonen.filter(z=>bOf(z)!==tb).concat(mitWand(tb,()=>teamZonen(n)).map(z=>({...z,...(tb!=='h'?{wb:tb}:{})})));zonenNeu()},['teams','zonen','zettel']);
   melde(n+' Teams gebildet');
 }
 function teamsMischen(){if(!stand.teams)return;const zut=mischen(stand.teams.n);hostTun(()=>{stand.teams.zut=zut},['teams']);melde('Teams neu gemischt')}
 function teamsBeenden(){
-  hostTun(()=>{const v=stand.teams?stand.teams.vorher:[];stand.teams=null;stand.vorstellen=null;stand.zonen=v||[];for(const z of stand.zettel)z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2)},['teams','vorstellen','zonen','zettel']);
+  hostTun(()=>{const tb=stand.teams?stand.teams.wb||'h':aktB,v=stand.teams?stand.teams.vorher:[];stand.teams=null;stand.vorstellen=null;stand.zonen=stand.zonen.filter(z=>bOf(z)!==tb).concat(v||[]);zonenNeu()},['teams','vorstellen','zonen','zettel']);
   melde('Gruppenarbeit beendet – die Karten bleiben stehen');
 }
 function teamsNachziehen(){
@@ -1570,7 +1815,7 @@ function tickText(html){const box=$('ticker');while(box.childElementCount>=4)box
 function eigene(){try{const l=JSON.parse(ls.get('wb-eigene','[]'));return Array.isArray(l)?l:[]}catch(e){return[]}}
 function eigeneSichern(l){ls.set('wb-eigene',JSON.stringify(l.slice(0,30)))}
 function eigeneAnwenden(st,v,leerBoard){
-  st.vorlage='e:'+v.id;st.zonen=klon(v.zonen)||[];if(v.frage)st.frage=v.frage;
+  const suf=aktB==='h'?'':'-'+aktB;st.vorlage='e:'+v.id;st.zonen=(st.zonen||[]).filter(z=>bOf(z)!==aktB).concat((klon(v.zonen)||[]).map(z=>({...z,id:z.id+suf,...(aktB!=='h'?{wb:aktB}:{})})));if(v.frage)st.frage=v.frage;
   if(leerBoard){st.verdeckt=!!v.verdeckt;st.anonym=!!v.anonym;st.punkteJe=v.punkteJe||3;st.punkteVerdeckt=v.punkteVerdeckt!==false}
 }
 function vorlagenOptionen(){
@@ -1580,7 +1825,7 @@ function vorlagenOptionen(){
 }
 $('btnEigeneVorlage').addEventListener('click',()=>eingabe('Als eigene Vorlage speichern',stand.titel||'','Vorlage speichern').then(n=>{
   if(!n)return;
-  const v={id:Date.now().toString(36),name:n.slice(0,40),titel:stand.titel,frage:stand.frage,zonen:klon(stand.teams?stand.teams.vorher:stand.zonen)||[],verdeckt:!!stand.verdeckt,anonym:!!stand.anonym,punkteJe:stand.punkteJe,punkteVerdeckt:!!stand.punkteVerdeckt};
+  const v={id:Date.now().toString(36),name:n.slice(0,40),titel:stand.titel,frage:stand.frage,zonen:(klon(stand.teams&&stand.teams.wb===aktB?stand.teams.vorher:stand.zonen.filter(hier))||[]).map(z=>{delete z.wb;return z}),verdeckt:!!stand.verdeckt,anonym:!!stand.anonym,punkteJe:stand.punkteJe,punkteVerdeckt:!!stand.punkteVerdeckt};
   eigeneSichern([v,...eigene().filter(x=>x.name!==v.name)]);
   hostTun(()=>{stand.vorlage='e:'+v.id});vorlagenOptionen();melde('Vorlage „'+v.name+'“ gespeichert');
 }));
@@ -1601,7 +1846,7 @@ $('flaeche').addEventListener('click',e=>{
     const zo=stand.zonen.find(q=>q.id===b.closest('.zone').dataset.zid);if(!zo)return;
     if(b.dataset.za==='umben')eingabe('Bereich umbenennen',zo.name,'Speichern').then(n=>{if(n)hostTun(()=>{zo.name=n.slice(0,60)},['zonen'])});
     else if(b.dataset.za==='zeigen')hostTun(()=>{stand.vorstellen=stand.vorstellen===zo.id?null:zo.id});
-    else hostTun(()=>{stand.zonen=stand.zonen.filter(q=>q!==zo);for(const z of stand.zettel)z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2)},['zonen','zettel']);
+    else hostTun(()=>{stand.zonen=stand.zonen.filter(q=>q!==zo);zonenNeu()},['zonen','zettel']);
   }
 });
 $('flaeche').addEventListener('keydown',e=>{
@@ -1652,7 +1897,7 @@ $('btnZufallKarte').addEventListener('click',()=>zufallStarten('karte'));
 let bearbeite=null;
 function farbenZeichnen(){$('farben').innerHTML=FARBEN.map((c,i)=>`<button type="button" class="farbe" data-i="${i}" style="background:${c}" aria-label="Farbe ${i+1}" aria-pressed="${i===farbe}"></button>`).join('')}
 function zonenZeichnen(){
-  const zs=stand.zonen;$('zZonenBox').hidden=!zs.length||!!bearbeite||!!zettelPos||!!stand.teams;
+  const zs=stand.zonen.filter(hier);$('zZonenBox').hidden=!zs.length||!!bearbeite||!!zettelPos||!!stand.teams;
   if(zoneWahl&&!zs.some(z=>z.id===zoneWahl))zoneWahl=null;
   if(!zoneWahl&&zs.length)zoneWahl=zs[0].id;
   $('zZonen').innerHTML=zs.map(z=>`<button type="button" data-zone="${z.id}" aria-pressed="${z.id===zoneWahl}">${esc(z.name)}</button>`).join('');
@@ -1676,7 +1921,7 @@ $('fZettel').addEventListener('submit',e=>{
   const t=txt($('zText').value);
   if(!t){e.preventDefault();$('zText').focus();return}
   if(bearbeite){wuensche({a:'text',id:bearbeite.id,text:t,farbe});melde('Zettel gespeichert')}
-  else{const w={a:'neu',id:ichId+'-'+Date.now().toString(36),text:t,farbe,zone:zoneWahl,tier:istHost?HOST_TIER:ichTier};if(zettelPos){w.x=zettelPos.x;w.y=zettelPos.y;delete w.zone}wuensche(w);melde(stand.verdeckt?'Zettel verdeckt erfasst':'Zettel erfasst');summ(25)}
+  else{const w={a:'neu',id:ichId+'-'+Date.now().toString(36),text:t,farbe,zone:zoneWahl,wb:aktB,tier:istHost?HOST_TIER:ichTier};if(zettelPos){w.x=zettelPos.x;w.y=zettelPos.y;delete w.zone}wuensche(w);melde(stand.verdeckt?'Zettel verdeckt erfasst':'Zettel erfasst');summ(25)}
   bearbeite=null;
 });
 let eingabeLoesen=null;
@@ -1693,25 +1938,25 @@ $('dEingabe').addEventListener('cancel',()=>{eingabeLoesen&&eingabeLoesen(null);
 function vorlageAnwenden(id){
   if(String(id).startsWith('e:')){
     const ev=eigene().find(x=>'e:'+x.id===id);if(!ev)return;
-    hostTun(()=>{eigeneAnwenden(stand,ev,!stand.zettel.length&&stand.phase==='sammeln');for(const z of stand.zettel)z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2)},['vorlage','zonen','zettel','frage','verdeckt','anonym','punkteJe','punkteVerdeckt']);
+    hostTun(()=>{eigeneAnwenden(stand,ev,!stand.zettel.length&&stand.phase==='sammeln');zonenNeu()},['vorlage','zonen','zettel','frage','verdeckt','anonym','punkteJe','punkteVerdeckt']);
     melde('Vorlage: '+ev.name);return;
   }
   const v=VORLAGEN[id];if(!v)return;
   hostTun(()=>{
-    const cluster=stand.zonen.filter(z=>z.art==='cluster');
+    const cluster=stand.zonen.filter(z=>!hier(z)||z.art==='cluster'),suf=aktB==='h'?'':'-'+aktB;
     stand.vorlage=id;
-    stand.zonen=[...v.zonen.map((z,i)=>({...z,id:'v'+i+id,art:'vorlage'})),...cluster];
+    stand.zonen=[...v.zonen.map((z,i)=>({...z,id:'v'+i+id+suf,art:'vorlage',...(aktB!=='h'?{wb:aktB}:{})})),...cluster];
     if(v.frage&&!stand.frage)stand.frage=v.frage;
     if(!stand.zettel.length&&stand.phase==='sammeln'){stand.verdeckt=!!v.verdeckt;stand.anonym=!!v.anonym}
-    for(const z of stand.zettel)z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2);
+    zonenNeu();
   },['vorlage','zonen','zettel','frage','verdeckt','anonym']);
   melde('Vorlage: '+v.name);
 }
-function clusterPlatz(){
-  const W=420,H=320;
-  const frei=(x,y,mitZetteln)=>!stand.zonen.some(z=>x<z.x+z.w+12&&x+W+12>z.x&&y<z.y+z.h+12&&y+H+12>z.y)&&(!mitZetteln||!stand.zettel.some(z=>x<z.x+ZW&&x+W>z.x&&y<z.y+ZH&&y+H>z.y));
-  for(const mit of [true,false])for(let y=BH-H-24;y>=24;y-=40)for(let x=24;x+W<=BW;x+=40)if(frei(x,y,mit))return{x,y,w:W,h:H};
-  return{x:BW/2-W/2,y:BH/2-H/2,w:W,h:H};
+function clusterPlatz(W=420,H=320,oben=false){
+  const frei=(x,y,mitZetteln)=>![...stand.zonen.filter(hier),...(stand.unter||[]).filter(u=>u.parent===aktB)].some(z=>x<z.x+z.w+12&&x+W+12>z.x&&y<z.y+z.h+12&&y+H+12>z.y)&&(!mitZetteln||!stand.zettel.some(z=>hier(z)&&x<z.x+ZW&&x+W>z.x&&y<z.y+ZH&&y+H>z.y));
+  const ys=[];for(let y=BH-H-24;y>=24;y-=40)ys.push(y);if(oben)ys.reverse();
+  for(const mit of [true,false])for(const y of ys)for(let x=24;x+W<=BW;x+=40)if(frei(x,y,mit))return{x,y,w:W,h:H};
+  return{x:BW/2-W/2,y:BH/2-H/2,w:W,h:H,voll:true};
 }
 $('btnWeiter').addEventListener('click',()=>{const [,fn]=weiterInfo();hostTun(fn,['phase','verdeckt','punkte','rangliste','fokus'])});
 $('schritte').addEventListener('click',e=>{const b=e.target.closest('button[data-phase]');if(b&&b.dataset.phase!==stand.phase)hostTun(()=>phase(b.dataset.phase),['phase','verdeckt','rangliste','fokus'])});
@@ -1731,7 +1976,7 @@ $('btnUhrStopp').addEventListener('click',()=>hostTun(()=>{stand.timer=null}));
 $('inTitel').addEventListener('change',e=>{const v=e.target.value.trim().slice(0,60)||'Pinnwand';hostTun(()=>{stand.titel=v},['titel']);boardMerken()});
 $('inFrage').addEventListener('change',e=>hostTun(()=>{stand.frage=e.target.value.trim().slice(0,120)},['frage']));
 $('selVorlage').addEventListener('change',e=>vorlageAnwenden(e.target.value));
-$('btnCluster').addEventListener('click',()=>eingabe('Gruppe erfassen','','Gruppe erfassen').then(n=>{if(!n)return;hostTun(()=>{stand.zonen.push({id:'c'+Date.now().toString(36),name:n.slice(0,40),art:'cluster',...clusterPlatz()});for(const z of stand.zettel)z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2)},['zonen','zettel']);melde('Gruppe erfasst – Karten hineinziehen')}));
+$('btnCluster').addEventListener('click',()=>eingabe('Gruppe erfassen','','Gruppe erfassen').then(n=>{if(!n)return;hostTun(()=>{stand.zonen.push({...(aktB!=='h'?{wb:aktB}:{}),id:'c'+Date.now().toString(36),name:n.slice(0,40),art:'cluster',...clusterPlatz()});zonenNeu()},['zonen','zettel']);melde('Gruppe erfasst – Karten hineinziehen')}));
 $('btnHostZettel').addEventListener('click',()=>zettelDialog(null));
 $('btnBlitz').addEventListener('click',()=>{if(stand.blitz){hostTun(()=>{stand.blitz=null});return}eingabe('Blitzlicht starten','Wie sicher fühlen Sie sich mit dem Thema?','Blitzlicht starten').then(f=>{if(f)hostTun(()=>{stand.blitz={frage:f.slice(0,80),stimmen:{},offen:true}})})});
 $('btnSperren').addEventListener('click',()=>{hostTun(()=>{stand.gesperrt=!stand.gesperrt},['gesperrt']);melde(stand.gesperrt?'Pinnwand gesperrt':'Pinnwand entsperrt')});
@@ -1782,17 +2027,21 @@ function protokoll(){
 $('btnMd').addEventListener('click',async()=>{const m=protokoll();datei(dateiname()+'.md',new Blob([m],{type:'text/markdown'}));try{await navigator.clipboard.writeText(m);melde('Protokoll gesichert und kopiert')}catch(e){melde('Protokoll gesichert')}});
 $('btnJson').addEventListener('click',()=>{datei(dateiname()+'.json',new Blob([JSON.stringify(stand,null,1)],{type:'application/json'}));melde('JSON gesichert')});
 function bildBlob(fertig){
-  const kopf=110,c=document.createElement('canvas'),f=2;c.width=BW*f;c.height=(BH+kopf)*f;
+  const kopf=110,c=document.createElement('canvas'),f=Math.min(2,Math.sqrt(16e6/(BW*(BH+kopf))));c.width=Math.round(BW*f);c.height=Math.round((BH+kopf)*f);
   const g=c.getContext('2d');g.scale(f,f);g.fillStyle='#fff';g.fillRect(0,0,BW,BH+kopf);
-  g.fillStyle='#14233C';g.font='600 40px "Barlow Condensed",system-ui';g.fillText(stand.titel||'Pinnwand',24,52);
+  g.fillStyle='#14233C';g.font='600 40px "Barlow Condensed",system-ui';g.fillText((stand.titel||'Pinnwand')+(aktB!=='h'?' › '+wand(aktB).name:''),24,52);
   g.font='22px system-ui';g.fillStyle='#5B6B7E';g.fillText((stand.frage?stand.frage+'  ·  ':'')+new Date().toLocaleDateString('de-DE'),24,88);
   g.translate(0,kopf);
   const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
-  for(const z of stand.zonen){rr(z.x,z.y,z.w,z.h,14);g.fillStyle=z.art==='cluster'?'#F3F7FC':'#F7F8FA';g.fill();g.setLineDash(z.art==='cluster'?[10,7]:[]);g.strokeStyle='#C6CFDA';g.lineWidth=2;g.stroke();g.setLineDash([]);g.fillStyle='#5B6B7E';g.font='600 24px "Barlow Condensed",system-ui';g.fillText(z.name.toUpperCase(),z.x+14,z.y+32)}
-  for(const st of (stand.striche||[])){
+  for(const u of (stand.unter||[]).filter(u=>u.parent===aktB)){rr(u.x,u.y,u.w,u.h,16);g.fillStyle='#14233C';g.fill();g.fillStyle='#fff';g.font='600 30px "Barlow Condensed",system-ui';g.fillText(u.name,u.x+20,u.y+48)}
+  for(const z of stand.zonen.filter(hier)){rr(z.x,z.y,z.w,z.h,14);g.fillStyle=z.art==='cluster'?'#F3F7FC':'#F7F8FA';g.fill();g.setLineDash(z.art==='cluster'?[10,7]:[]);g.strokeStyle='#C6CFDA';g.lineWidth=2;g.stroke();g.setLineDash([]);g.fillStyle='#5B6B7E';g.font='600 24px "Barlow Condensed",system-ui';g.fillText(z.name.toUpperCase(),z.x+14,z.y+32)}
+  for(const st of (stand.striche||[]).filter(hier)){
     const c=STIFTE[st.f]||STIFTE[0];g.save();g.strokeStyle=c;g.fillStyle=c;g.lineCap='round';g.lineJoin='round';g.lineWidth=st.w==='marker'?22:4;if(st.w==='marker')g.globalAlpha=.35;
-    if(st.pts){g.beginPath();st.pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));if(st.pts.length===1)g.lineTo(st.pts[0][0]+.1,st.pts[0][1]);g.stroke()}
-    else if(st.w==='text'){g.font='700 30px "Barlow Condensed",system-ui';g.fillText(st.t,st.a[0],st.a[1])}
+    if(st.w==='form'){g.beginPath();st.pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.stroke()}
+    else if(st.pts&&st.w==='stift'&&st.pts.some(q=>q[2])){for(let i=1;i<st.pts.length;i++){const a=st.pts[i-1],b=st.pts[i];g.lineWidth=1.2+((a[2]||5)+(b[2]||5))/2*.75;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}}
+    else if(st.pts){g.beginPath();st.pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));if(st.pts.length===1)g.lineTo(st.pts[0][0]+.1,st.pts[0][1]);g.stroke()}
+    else if(st.w==='text'){g.font=`700 ${st.g||30}px "Barlow Condensed",system-ui`;g.fillText(st.t,st.a[0],st.a[1])}
+    else if(st.w==='linie'){g.beginPath();g.moveTo(st.a[0],st.a[1]);g.lineTo(st.b[0],st.b[1]);g.stroke()}
     else{const [x1,y1]=st.a,[x2,y2]=st.b;g.beginPath();
       if(st.w==='rechteck'){g.rect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));g.stroke()}
       else if(st.w==='kreis'){g.ellipse((x1+x2)/2,(y1+y2)/2,Math.abs(x2-x1)/2,Math.abs(y2-y1)/2,0,0,7);g.stroke()}
@@ -1800,7 +2049,7 @@ function bildBlob(fertig){
     g.restore();
   }
   const raenge=new Map(ranking().map(e=>[e.z.id,e.r]));
-  for(const z of stand.zettel){
+  for(const z of stand.zettel.filter(hier)){
     g.save();g.shadowColor='rgba(20,35,60,.22)';g.shadowBlur=10;g.shadowOffsetY=4;rr(z.x,z.y,ZW,ZH,6);g.fillStyle=FARBEN[z.farbe]||FARBEN[0];g.fill();g.restore();
     g.fillStyle='#14233C';g.font=(z.text.length>80?'15px':'17px')+' system-ui';const lh=z.text.length>80?19:22;let y=z.y+30,zeile='';
     for(const wort of z.text.split(/\s+/)){const t=zeile?zeile+' '+wort:wort;if(g.measureText(t).width>ZW-28&&zeile){g.fillText(zeile,z.x+14,y);y+=lh;zeile=wort}else zeile=t;if(y>z.y+ZH-28)break}

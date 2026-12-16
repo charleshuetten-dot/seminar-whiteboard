@@ -19,6 +19,7 @@ Live-Pinnwand für Seminare nach der Moderationsmethode. Die Moderation startet 
 - **Beamer:** Beamer-Modus im selben Fenster (Taste B) oder eigenes Beamer-Fenster (`?r=CODE&b=1`) mit QR-Code, Raumcode und großem Timer.
 - **Handy:** Listenansicht nach Bereichen mit großen Knöpfen, wahlweise Wandansicht. Im Ergebnis kann jeder das Bild aufs Handy holen („Ergebnis als Bild sichern“, mit Teilen-Menü, wo das Handy es kann).
 - **Sichern:** Bild (PNG), Protokoll (Markdown, wird zusätzlich kopiert), JSON.
+- **Kursräume:** Für Gruppen über mehrere Termine (Startseite → „Kursräume“): fester Link statt QR-Code, optional Gruppenpasswort. Der Stand bleibt gespeichert (Netlify Blobs); die Gruppe kann auch ohne Moderation alles nachlesen und eigene Notizen erfassen, die beim nächsten Termin auf der Wand landen. Der „Moderationslink“ macht ein weiteres Gerät zur Moderation.
 - **Fortsetzen:** Die Startseite listet die zuletzt moderierten Boards dieses Browsers.
 
 Das Moderationsrecht hängt am Browser-Tab, der das Board gestartet hat; ein weitergegebener Link macht niemanden zur Moderation.

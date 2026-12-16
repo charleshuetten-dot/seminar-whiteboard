@@ -339,6 +339,15 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
     <div class="vorlagen" id="sVorlagen" role="group" aria-label="Vorlage"></div>
     <button class="haupt" id="btnStart">Board starten</button>
   </div>
+  <div class="karte">
+    <div class="karte-kopf"><h2>Kursräume</h2><span class="hilfe" tabindex="0" data-tip="Für Gruppen, die du über mehrere Termine begleitest: fester Link statt QR-Code, der Stand bleibt gespeichert. Die Teilnehmer können auch allein hinein, alles nachlesen und eigene Notizen erfassen. Die gewählte Vorlage oben gilt auch hier.">?</span></div>
+    <div class="zuletzt" id="kurseListe"></div>
+    <label class="lbl-klein" for="kTitel" style="margin-top:var(--a3)">Neuer Kursraum</label>
+    <input id="kTitel" placeholder="z. B. Globalfinanz Sachversicherung" maxlength="60">
+    <label class="lbl-klein" for="kPw">Gruppenpasswort (freiwillig)</label>
+    <input id="kPw" placeholder="leer lassen = nur der Link genügt" maxlength="60" autocomplete="off">
+    <button id="btnKursNeu" style="width:100%;margin-top:var(--a3)">Kursraum anlegen</button>
+  </div>
   <div class="karte" id="kEigene" hidden>
     <h2 style="margin-bottom:var(--a2)">Eigene Vorlagen</h2>
     <div class="zuletzt" id="eigeneListe"></div>
@@ -359,6 +368,7 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
   <div class="karte" style="margin-top:var(--a5)">
     <h2 style="margin-bottom:var(--a3)">Wie sollen die anderen dich sehen?</h2>
     <input id="nName" placeholder="Vorname oder Spitzname" maxlength="20" aria-label="Vorname" autocomplete="given-name" enterkeyhint="go">
+    <div id="nPwBox" hidden><span class="lbl-klein" style="margin-top:var(--a4)">Gruppenpasswort</span><input id="nPw" type="password" maxlength="60" aria-label="Gruppenpasswort" autocomplete="off"></div>
     <span class="lbl-klein" style="margin-top:var(--a4)">Such dir ein Tier aus</span>
     <div class="tiere" id="nTiere" role="group" aria-label="Avatar wählen"></div>
     <button class="haupt" id="btnName">Mitmachen</button>
@@ -428,6 +438,7 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
             <span class="lbl-klein" style="margin:0">Raumcode</span>
             <div class="code" id="bCode">——</div>
             <button class="klein" id="btnLink">Link kopieren</button>
+            <span class="chip neutral" id="bGespeichert" hidden>Kursraum</span>
           </div>
         </div>
         <div class="raster2" style="margin:var(--a3) 0 0">
@@ -490,6 +501,11 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
           <button id="btnJson">Als JSON</button>
           <button id="btnLeeren" class="rot">Alles löschen</button>
         </div>
+      </div>
+
+      <div class="karte" id="kKurs" hidden>
+        <div class="karte-kopf"><h2>Kursraum</h2><span class="hilfe" tabindex="0" data-tip="Dieser Raum bleibt gespeichert. Die Gruppe kommt mit dem festen Link hinein, auch zwischen den Terminen, und kann eigene Notizen erfassen. Der Moderationslink macht ein anderes Gerät zur Moderation – nicht weitergeben.">?</span></div>
+        <div class="raster2"><button id="btnKursLink">Link für die Gruppe</button><button id="btnKursMod">Moderationslink</button></div>
       </div>
 
       <div class="karte">
@@ -642,13 +658,19 @@ const VORLAGEN={
 };
 const CFG=window.WB_CONFIG||{};
 const P=new URLSearchParams(location.search);
-const code=(P.get('r')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+/* Kursraum: fester Link ?k=SLUG fuer eine Gruppe ueber mehrere Termine. Der Live-Kanal
+   bekommt einen festen Code, der aus dem Slug berechnet wird. */
+const kurs=(P.get('k')||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,60);
+function kursCode(t){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let h=2166136261,o='';for(const c of t){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}for(let i=0;i<6;i++){o+=a[(h>>>0)%32];h=Math.imul(h^(h>>>13),2246822519)}return o}
+const code=kurs?kursCode(kurs):(P.get('r')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
 const istBeamer=P.get('b')==='1';
 const ls={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const ss={get(k,d){try{return sessionStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
 /* Moderationsrecht haengt am Browser-Tab, der das Board gestartet hat (sessionStorage),
    nicht an einem Link-Parameter, der versehentlich weitergegeben werden koennte. */
-const istHost=!istBeamer&&!!code&&ss.get('wb-host-'+code,'')==='1';
+if(kurs&&location.hash.startsWith('#m=')){try{localStorage.setItem('wb-kmod-'+kurs,location.hash.slice(3).replace(/[^a-z0-9]/g,''))}catch(e){}history.replaceState(null,'',location.pathname+location.search)}
+const kursMod=kurs?ls.get('wb-kmod-'+kurs,''):'';
+const istHost=!istBeamer&&!!code&&(ss.get('wb-host-'+code,'')==='1'||!!kursMod);
 const ichId=ss.get('wb-id','')||(()=>{const i=Math.random().toString(36).slice(2,10);ss.set('wb-id',i);return i})();
 let ichName=ls.get('wb-name','');
 let ichTier=ls.get('wb-tier','');if(!TIERE.some(t=>t[0]===ichTier))ichTier=TIERE[Math.floor(Math.random()*TIERE.length)][0];
@@ -677,7 +699,7 @@ const finde=id=>stand.zettel.find(z=>z.id===id);
 const meins=z=>z.von===ichId;
 const sichtbar=z=>!stand.verdeckt||meins(z);
 const zeigeName=z=>!stand.anonym&&!!z.name;
-function link(){return location.origin+location.pathname+'?r='+code}
+function link(){return location.origin+location.pathname+(kurs?'?k='+kurs:'?r='+code)}
 function initial(n){return(String(n||'?').trim()[0]||'?').toUpperCase()}
 function tierFarbe(t){return t===HOST_TIER?'#14233C':(TIERE.find(x=>x[0]===t)||['','#5B6B7E'])[1]}
 function avaHtml(t){return t?`<span class="ava" style="background:${tierFarbe(t)}" aria-hidden="true">${t}</span>`:''}
@@ -732,7 +754,7 @@ function empfang(p){
 let vt;
 function verteilen(sofort){
   clearTimeout(vt);
-  const los=()=>{senden({t:'stand',s:stand,jetzt:Date.now()});ls.set('wb-stand-'+code,JSON.stringify(stand))};
+  const los=()=>{senden({t:'stand',s:stand,jetzt:Date.now()});ls.set('wb-stand-'+code,JSON.stringify(stand));if(kurs&&istHost&&kursGeladen)kursSpeichernBald()};
   if(sofort)los();else vt=setTimeout(los,50);
 }
 
@@ -807,6 +829,7 @@ function platz(zone){
 
 /* ---------- Eigene Aktionen ---------- */
 function wuensche(w){
+  if(allein()){if(w.a==='neu')notizAllein(w);return}
   if(!istHost){senden({t:'wunsch',w});return}
   let rueck=null;
   if(w.a==='neu')rueck=()=>{stand.zettel=stand.zettel.filter(z=>z.id!==w.id)};
@@ -959,7 +982,8 @@ new ResizeObserver(()=>einpassen()).observe($('rahmen'));
 
 function listeZeichnen(){
   const L=$('liste'),s=stand;let h='';
-  if(!hostDa)h+='<div class="infokarte"><b>Gleich geht es los</b>Die Moderation ist noch nicht da.</div>';
+  if(allein())h+='<div class="infokarte"><b>Kursraum</b>Die Moderation ist gerade nicht da. Du kannst alles nachlesen und eigene Notizen erfassen; sie bleiben gespeichert.</div>';
+  else if(!hostDa)h+='<div class="infokarte"><b>Gleich geht es los</b>Die Moderation ist noch nicht da.</div>';
   if(s.phase==='ergebnis'){
     const r=ranking(),max=r.length?r[0].n:1;
     if(r.length)h+=`<div class="gruppe"><h2>Ergebnis</h2>${r.slice(0,10).map(e=>`<div class="li top" style="border-left-color:${FARBEN[e.z.farbe]}"><span class="rang">${e.r}</span><div style="display:grid;gap:6px"><div class="li-text">${esc(e.z.text)}</div><div class="balkenspur"><i style="width:${Math.round(e.n/max*100)}%"></i></div><div class="li-fuss">${e.n} ${e.n===1?'Punkt':'Punkte'}${zeigeName(e.z)?' · '+esc(e.z.name):''}</div></div></div>`).join('')}</div>`;
@@ -988,7 +1012,8 @@ function leisteZeichnen(){
   const s=stand,l=$('leiste');l.hidden=false;
   const reaks=`<div class="reaks" role="group" aria-label="Reaktionen">${REAKTIONEN.map(([e,n])=>`<button data-reak="${e}" aria-label="${n}">${e}</button>`).join('')}</div>`;
   let links;
-  if(!hostDa)links='<span class="leiste-text">Warte auf die Moderation …</span>';
+  if(allein())links=stand.gesperrt?'<span class="leiste-text">Die Pinnwand ist gesperrt.</span>':'<button class="haupt" data-l="erfassen">Notiz erfassen</button>';
+  else if(!hostDa)links='<span class="leiste-text">Warte auf die Moderation …</span>';
   else if(s.blitz&&s.blitz.offen&&blitzZu)links='<button class="haupt" data-l="blitz">Blitzlicht: jetzt abstimmen</button>';
   else if(s.wolke&&s.wolke.offen&&wolkeZu===s.wolke.id)links='<button class="haupt" data-l="wolke">Wortwolke: mitmachen</button>';
   else if(s.gesperrt)links='<span class="leiste-text">Die Pinnwand ist gerade gesperrt.</span>';
@@ -1373,6 +1398,99 @@ document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('
 document.addEventListener('scroll',tipWeg,true);
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.hilfe[data-tip]');if(el){e.preventDefault();el.focus();tipZeigen(el)}});
 
+/* ---------- Kursraum (dauerhaft, Netlify Function + Blobs) ---------- */
+let kursGeladen=false,kursKennt=new Set(),kursSt=null,kursSpeichertGerade=false,kursNochmal=false,kursPoll=null;
+const kursPw=()=>ls.get('wb-kpw-'+kurs,'');
+function allein(){return!!kurs&&kursGeladen&&!istHost&&!istBeamer&&!hostDa}
+function notizEinfuegen(s,n){
+  if(!n||s.zettel.some(z=>z.id===n.id))return false;
+  const zone=s.zonen.find(z=>z.id===n.zone)||null,pos=platz(zone);
+  s.zettel.push({id:n.id,text:String(n.text).slice(0,140),farbe:(n.farbe|0)%FARBEN.length,x:pos.x,y:pos.y,von:n.von||'',name:String(n.name||'').slice(0,20),tier:TIERE.some(t=>t[0]===n.tier)?n.tier:'',zone:zone?zone.id:zoneBei(pos.x+ZW/2,pos.y+ZH/2)});
+  return true;
+}
+async function kursAbruf(){
+  const h={};if(kursMod)h['x-mod']=kursMod;else if(kursPw())h['x-pw']=kursPw();
+  const r=await fetch('/api/kurs?k='+encodeURIComponent(kurs),{headers:h,cache:'no-store'});
+  const d=await r.json().catch(()=>({}));
+  return{status:r.status,d};
+}
+async function kursLaden(){
+  let r;try{r=await kursAbruf()}catch(e){melde('Kursraum gerade nicht erreichbar – bitte später neu laden');return}
+  if(r.status===401){pwFragen();return}
+  if(r.status!==200){melde(r.d.fehler||'Kursraum nicht gefunden');return}
+  const d=r.d;kursGeladen=true;
+  if(istHost){
+    if(d.stand&&Array.isArray(d.stand.zettel))stand={...leer(d.stand.titel),...d.stand};
+    let neu=0;for(const n of d.neu||[]){if(notizEinfuegen(stand,n))neu++;kursKennt.add(n.id)}
+    kursMerken(d.titel);
+    if(neu)melde(neu===1?'1 neue Notiz seit dem letzten Termin':neu+' neue Notizen seit dem letzten Termin');
+    nachStand(klon(stand),true);verteilen(true);
+  }else{
+    if(!standDa){const alt=stand;stand={...leer(d.titel),...(d.stand||{})};for(const n of d.neu||[])notizEinfuegen(stand,n);standDa=true;nachStand(alt,true)}
+    clearInterval(kursPoll);kursPoll=setInterval(()=>{if(allein()&&!document.hidden)kursAuffrischen()},45000);
+  }
+  anzeigen();
+}
+async function kursAuffrischen(){
+  try{const r=await kursAbruf();if(r.status!==200||!allein())return;const alt=stand;const s={...leer(r.d.titel),...(r.d.stand||{})};for(const n of r.d.neu||[])notizEinfuegen(s,n);for(const z of alt.zettel)if(z.von===ichId&&!s.zettel.some(x=>x.id===z.id))s.zettel.push(z);stand=s;nachStand(alt)}catch(e){}
+}
+async function notizAllein(w){
+  const n={id:w.id,text:txt(w.text),farbe:w.farbe,zone:w.zone,name:ichName,tier:ichTier,von:ichId};
+  const alt=klon(stand);notizEinfuegen(stand,n);nachStand(alt);
+  try{
+    const r=await fetch('/api/kurs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({a:'notiz',k:kurs,pw:kursPw(),notiz:n})});
+    if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.fehler||'Notiz nicht gespeichert')}
+  }catch(e){const a2=klon(stand);stand.zettel=stand.zettel.filter(z=>z.id!==n.id);nachStand(a2);melde(e.message||'Notiz nicht gespeichert – bitte noch einmal')}
+}
+let kursSt2;
+function kursSpeichernBald(){clearTimeout(kursSt2);kursSt2=setTimeout(kursSpeichern,2500)}
+async function kursSpeichern(){
+  if(kursSpeichertGerade){kursNochmal=true;return}
+  kursSpeichertGerade=true;
+  try{
+    const r=await fetch('/api/kurs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({a:'speichern',k:kurs,mkey:kursMod,stand,kennt:[...kursKennt]})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok){chip($('bGespeichert'),'offen','nicht gespeichert');melde(d.fehler||'Kursraum nicht gespeichert');}
+    else{
+      chip($('bGespeichert'),'abgerechnet','gespeichert');
+      let neu=0;const alt=klon(stand);for(const n of d.neu||[]){if(notizEinfuegen(stand,n))neu++;kursKennt.add(n.id)}
+      if(neu){nachStand(alt);verteilen()}
+    }
+  }catch(e){chip($('bGespeichert'),'offen','nicht gespeichert')}
+  kursSpeichertGerade=false;if(kursNochmal){kursNochmal=false;kursSpeichernBald()}
+}
+function pwFragen(){
+  $('nTitel').textContent='Kursraum';$('nName').value=ichName;tiereZeichnen();$('nPwBox').hidden=false;
+  if(kursPw())melde('Das Passwort stimmt nicht');
+  zeige('vName');setTimeout(()=>$('nPw').focus(),50);
+}
+function kurse(){try{const l=JSON.parse(ls.get('wb-kurse','[]'));return Array.isArray(l)?l:[]}catch(e){return[]}}
+function kursMerken(t){if(!istHost)return;const l=kurse().filter(x=>x.k!==kurs);l.unshift({k:kurs,t:t||stand.titel,d:Date.now()});ls.set('wb-kurse',JSON.stringify(l.slice(0,20)))}
+function kurseZeichnen(){
+  const l=kurse().filter(x=>ls.get('wb-kmod-'+x.k,''));
+  $('kurseListe').innerHTML=l.length?l.map(x=>`<div class="reihe"><span><b>${esc(x.t||'Kursraum')}</b><br><span class="hinweis" style="margin:0">zuletzt ${new Date(x.d).toLocaleDateString('de-DE')}</span></span><span class="reihe"><button class="klein" data-klink="${esc(x.k)}">Link kopieren</button><button class="klein" data-koffen="${esc(x.k)}">Öffnen</button></span></div>`).join(''):'<p class="hinweis" style="margin:0">Noch kein Kursraum. Ein Kursraum behält seinen Stand über alle Termine; die Gruppe kommt mit einem festen Link hinein, auch ohne dich.</p>';
+}
+$('kurseListe').addEventListener('click',async e=>{
+  const o=e.target.closest('button[data-koffen]');if(o){location.href=location.pathname+'?k='+o.dataset.koffen;return}
+  const l=e.target.closest('button[data-klink]');if(l){const u=location.origin+location.pathname+'?k='+l.dataset.klink;try{await navigator.clipboard.writeText(u);melde('Link für die Gruppe kopiert')}catch(x){melde(u)}}
+});
+$('btnKursNeu').addEventListener('click',async()=>{
+  const t=$('kTitel').value.trim();if(!t){$('kTitel').focus();melde('Bitte einen Namen für den Kursraum eingeben');return}
+  const pw=$('kPw').value.trim(),s=leer(t);
+  const v=VORLAGEN[startVorlage]||VORLAGEN.frei;s.vorlage=VORLAGEN[startVorlage]?startVorlage:'frei';s.zonen=v.zonen.map((z,i)=>({...z,id:'v'+i+s.vorlage,art:'vorlage'}));s.frage=v.frage||'';
+  $('btnKursNeu').disabled=true;
+  try{
+    const r=await fetch('/api/kurs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({a:'anlegen',titel:t,pw,stand:s})});
+    const d=await r.json().catch(()=>({}));if(!r.ok||!d.k)throw new Error(d.fehler||'Kursraum nicht angelegt');
+    ls.set('wb-kmod-'+d.k,d.mkey);if(pw)ls.set('wb-kpw-'+d.k,pw);
+    const l=kurse().filter(x=>x.k!==d.k);l.unshift({k:d.k,t,d:Date.now()});ls.set('wb-kurse',JSON.stringify(l));
+    location.href=location.pathname+'?k='+d.k;
+  }catch(e){melde(e.message==='Failed to fetch'?'Kursraum gerade nicht erreichbar':e.message);$('btnKursNeu').disabled=false}
+});
+addEventListener('pagehide',()=>{if(!(kurs&&istHost&&kursGeladen))return;clearTimeout(kursSt2);const body=JSON.stringify({a:'speichern',k:kurs,mkey:kursMod,stand,kennt:[...kursKennt]});if(body.length<60000){try{fetch('/api/kurs',{method:'POST',headers:{'content-type':'application/json'},body,keepalive:true})}catch(e){}}else kursSpeichern()});
+$('btnKursLink').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(link());melde('Link für die Gruppe kopiert')}catch(e){melde(link())}});
+$('btnKursMod').addEventListener('click',async()=>{const u=link()+'#m='+kursMod;try{await navigator.clipboard.writeText(u);melde('Moderationslink kopiert – nur für dich, nicht weitergeben')}catch(e){melde(u)}});
+
 /* ---------- Gruppenarbeit ---------- */
 const TEAMBUCHST='ABCDEF';
 function teamZonen(n){
@@ -1541,7 +1659,7 @@ function zonenZeichnen(){
 }
 function zettelDialog(z){
   bearbeite=z;
-  if(!z&&(!hostDa||(!istHost&&(stand.gesperrt||stand.phase!=='sammeln')))){if(zettelPos)melde('Zettel gehen nur in der Phase Sammeln');zettelPos=null;return}
+  if(!z&&!allein()&&(!hostDa||(!istHost&&(stand.gesperrt||stand.phase!=='sammeln')))){if(zettelPos)melde('Zettel gehen nur in der Phase Sammeln');zettelPos=null;return}
   if(z)farbe=z.farbe;
   $('dzTitel').textContent=z?'Zettel ändern':'Zettel erfassen';$('btnZOk').textContent=z?'Speichern':'Zettel erfassen';
   $('zText').value=z?z.text:'';$('zZaehler').textContent=$('zText').value.length;
@@ -1745,7 +1863,9 @@ $('btnStart').addEventListener('click',()=>{
 $('sTitel').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnStart').click()});
 $('btnBeitritt').addEventListener('click',()=>{const c=$('sCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6){melde('Der Raumcode hat sechs Zeichen');$('sCode').focus();return}location.search='?r='+c});
 $('sCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnBeitritt').click()});
-$('btnName').addEventListener('click',()=>{const n=$('nName').value.trim().replace(/\s+/g,' ');if(!n){$('nName').focus();melde('Bitte einen Vornamen eingeben');return}ichName=n.slice(0,20);ls.set('wb-name',ichName);ls.set('wb-tier',ichTier);ss.set('wb-drin-'+code,'1');board()});
+$('btnName').addEventListener('click',()=>{const n=$('nName').value.trim().replace(/\s+/g,' ');if(!n){$('nName').focus();melde('Bitte einen Vornamen eingeben');return}ichName=n.slice(0,20);ls.set('wb-name',ichName);ls.set('wb-tier',ichTier);ss.set('wb-drin-'+code,'1');
+  if(kurs){ls.set('wb-kdrin-'+kurs,'1');if(!$('nPwBox').hidden){ls.set('wb-kpw-'+kurs,$('nPw').value.trim());if($('vBoard').dataset.an==='1'){kursLaden();zeige('vBoard');return}}}
+  board()});
 $('nName').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnName').click()});
 function tiereZeichnen(){$('nTiere').innerHTML=TIERE.map(([t,f])=>`<button type="button" data-tier="${t}" style="background:${f}26" aria-pressed="${t===ichTier}" aria-label="Avatar ${t}">${t}</button>`).join('')}
 $('nTiere').addEventListener('click',e=>{const b=e.target.closest('button[data-tier]');if(!b)return;ichTier=b.dataset.tier;ls.set('wb-tier',ichTier);tiereZeichnen()});
@@ -1754,19 +1874,22 @@ function qr(el){if(!window.qrcode||!el)return;const q=qrcode(0,'M');q.addData(li
 function board(){
   document.body.classList.add(istHost?'rolle-host':istBeamer?'rolle-beamer':'rolle-tn');
   if(istBeamer)document.body.classList.add('beamer');
-  if(istHost){try{const s=JSON.parse(ls.get('wb-stand-'+code,'null'));if(s&&Array.isArray(s.zettel))stand={...leer(s.titel),...s}}catch(e){}boardMerken()}
+  if(istHost){try{const s=JSON.parse(ls.get('wb-stand-'+code,'null'));if(s&&Array.isArray(s.zettel))stand={...leer(s.titel),...s}}catch(e){}if(!kurs)boardMerken()}
+  $('vBoard').dataset.an='1';
+  $('kKurs').hidden=!(kurs&&istHost);$('bGespeichert').hidden=!(kurs&&istHost);
   zeige('vBoard');
   $('seite').hidden=!istHost;$('tabs').hidden=istHost||istBeamer;$('btnStartseite').hidden=!istHost;
   $('bCode').textContent=code;$('bCode2').textContent=code;$('bDomain').textContent=location.host;
   qr($('qr'));qr($('qr2'));
   vorlagenOptionen();
   verbinden();anzeigen();
+  if(kurs)kursLaden();
 }
 
-if(!code){zeige('vStart');startVorlagen();zuletztZeichnen()}
+if(!code){zeige('vStart');startVorlagen();zuletztZeichnen();kurseZeichnen()}
 else if(istHost||istBeamer)board();
-else if(ichName&&ss.get('wb-drin-'+code,'')==='1')board();
-else{$('nTitel').textContent='Pinnwand '+code;$('nName').value=ichName;tiereZeichnen();zeige('vName');setTimeout(()=>$('nName').focus(),50)}
+else if(ichName&&(ss.get('wb-drin-'+code,'')==='1'||(kurs&&ls.get('wb-kdrin-'+kurs,'')==='1')))board();
+else{$('nTitel').textContent=kurs?'Kursraum':'Pinnwand '+code;$('nName').value=ichName;tiereZeichnen();zeige('vName');setTimeout(()=>$('nName').focus(),50)}
 }
 </script>
 </body>

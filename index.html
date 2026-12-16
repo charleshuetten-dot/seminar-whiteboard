@@ -279,6 +279,14 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
 .zufall-name.karte{font:600 clamp(22px,3vw,40px)/1.25 system-ui,sans-serif;padding:var(--a5);border-radius:6px 6px 18px 6px;max-width:100%;box-shadow:0 14px 28px -14px rgba(20,35,60,.45)}
 .zufall-name.dreht{opacity:.8}
 .zufall-name.fertig{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.qrgross{display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,4vw,56px);align-items:center}
+.qrgross .qr{width:min(62vh,52vw);height:min(62vh,52vw);padding:clamp(10px,1.5vw,20px);border:2px solid var(--line);border-radius:18px}
+.qrgross .code{font-size:clamp(48px,7vw,110px);letter-spacing:.12em;line-height:1}
+.qrgross .schritt{font:600 clamp(20px,2.2vw,32px)/1.3 var(--knopf);margin:0 0 var(--a3)}
+.qrgross .adresse{font:600 clamp(18px,1.8vw,26px)/1.3 system-ui,sans-serif;color:var(--grau);overflow-wrap:anywhere;margin:var(--a2) 0 var(--a5)}
+#ovQr .ov-karte{width:min(1400px,100%)}
+.beamerqr{cursor:zoom-in}
+@media(max-width:800px){.qrgross{grid-template-columns:1fr;justify-items:center;text-align:center}.qrgross .qr{width:min(80vw,60vh);height:min(80vw,60vh)}}
 .konfetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:115}
 @media(max-width:1100px){.rolle-host .bmitte{grid-template-columns:minmax(0,1fr)}.rolle-host #vBoard{height:auto}.rolle-host .rahmen{height:62vh}}
 @media(max-width:700px){
@@ -381,6 +389,9 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
         <div class="raster2" style="margin:var(--a3) 0 0">
           <button id="btnBeamer">Beamer-Modus</button>
           <button id="btnBeamerFenster">Beamer-Fenster</button>
+        </div>
+        <div style="margin-top:6px">
+          <button id="btnQrGross" style="width:100%">QR-Code groß zeigen</button>
         </div>
         <p class="hinweis" id="testHinweis" hidden>Testmodus: verbindet nur Fenster dieses Browsers. Für echte Teilnehmer die Supabase-Angaben in config.js eintragen.</p>
       </div>
@@ -490,6 +501,21 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
   </form>
 </dialog>
 
+<!-- QR-Code gross -->
+<div id="ovQr" class="overlay" hidden><div class="ov-karte">
+  <div class="qrgross">
+    <div class="qr" id="qrGross" aria-label="QR-Code zum Beitreten"></div>
+    <div>
+      <p class="schritt">Mit dem Handy scannen<br>oder im Browser öffnen:</p>
+      <div class="adresse" id="qrAdresse"></div>
+      <span class="lbl-klein">Raumcode</span>
+      <div class="code" id="qrCode"></div>
+      <p class="kennzahl" id="qrZahl" style="margin-top:var(--a4)"></p>
+    </div>
+  </div>
+  <div class="ov-fuss" id="qrFuss"></div>
+</div></div>
+
 <!-- Zufallsrad -->
 <div id="ovZufall" class="overlay" hidden><div class="ov-karte">
   <div class="ov-kopf"><div><span class="chip neutral">Zufallsrad</span><h2 style="margin-top:var(--a2)" id="zufallTitel">Wer ist dran?</h2></div></div>
@@ -552,7 +578,7 @@ let ansicht=ls.get('wb-ansicht',innerWidth>900?'wand':'liste');
 let fokusZu=null,blitzZu=false,rangZu=false,gongFuer=null,aufdeckenJetzt=false,ersteZeichnung=true;
 const knoten=new Map();
 
-function leer(t){return{v:2,titel:t||'Pinnwand',frage:'',vorlage:'frei',zonen:[],zettel:[],phase:'sammeln',verdeckt:false,anonym:false,gesperrt:false,punkteJe:3,punkteVerdeckt:true,punkte:{},timer:null,fokus:null,blitz:null,rangliste:false,daumen:{},zufall:null}}
+function leer(t){return{v:2,titel:t||'Pinnwand',frage:'',vorlage:'frei',zonen:[],zettel:[],phase:'sammeln',verdeckt:false,anonym:false,gesperrt:false,punkteJe:3,punkteVerdeckt:true,punkte:{},timer:null,fokus:null,blitz:null,rangliste:false,daumen:{},zufall:null,qrGross:false}}
 const klon=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
 function melde(t){const m=$('melde');m.textContent=t;m.classList.add('an');clearTimeout(melde.t);melde.t=setTimeout(()=>m.classList.remove('an'),2400)}
 function zeige(v){for(const id of ['vStart','vName','vBoard'])$(id).hidden=id!==v}
@@ -610,7 +636,7 @@ function praesenz(){
   chip($('bAnzahl'),'neutral',tn.length+(tn.length===1?' Teilnehmer':' Teilnehmende'));
   if(istHost)leuteZeichnen(tn);
   fortschrittZeichnen();
-  if(vorher!==hostDa)anzeigen();
+  if(vorher!==hostDa)anzeigen();else if(!$('ovQr').hidden)overlays();
 }
 function empfang(p){
   if(!p||!p.t)return;
@@ -855,6 +881,7 @@ function seiteZeichnen(){
   $('btnRangliste').disabled=s.phase!=='ergebnis';$('btnRangliste').setAttribute('aria-pressed',!!s.rangliste);
   $('btnPunkteNull').disabled=!Object.keys(s.punkte).length;
   $('btnBlitz').textContent=s.blitz?'Blitzlicht beenden':'Blitzlicht';$('btnBlitz').setAttribute('aria-pressed',!!s.blitz);
+  $('btnQrGross').textContent=s.qrGross?'QR-Code verkleinern':'QR-Code groß zeigen';$('btnQrGross').setAttribute('aria-pressed',!!s.qrGross);
   $('btnUhrPause').textContent=s.timer&&s.timer.pause?'Weiter':'Pause';$('btnUhrPause').disabled=!s.timer;$('btnUhrStopp').disabled=!s.timer;
   if(document.activeElement!==$('inTitel'))$('inTitel').value=s.titel||'';
   if(document.activeElement!==$('inFrage'))$('inFrage').value=s.frage||'';
@@ -888,8 +915,18 @@ function weiterInfo(){
 function phase(p){stand.phase=p;if(p!=='sammeln')stand.verdeckt=false;stand.rangliste=p==='ergebnis'&&ranking().length>0;stand.fokus=null}
 
 /* ---------- Overlays ---------- */
+let qrLokal=false;
 function overlays(){
   const s=stand;
+  const qrAn=(istHost||istBeamer)&&(!!s.qrGross||qrLokal);
+  $('ovQr').hidden=!qrAn;
+  if(qrAn){
+    if(!$('qrGross').firstChild)qr($('qrGross'));
+    $('qrAdresse').textContent=location.host;$('qrCode').textContent=code;
+    const n=Object.values(leute).filter(p=>!p.beamer&&!p.host).length;
+    $('qrZahl').innerHTML=`<b>${n}</b> ${n===1?'ist':'sind'} schon dabei`;
+    $('qrFuss').innerHTML=istHost||qrLokal?'<button class="haupt" data-qr="zu">Schließen</button>':'';
+  }
   const zf=s.zufall,zufallAn=!!zf&&zufallZu!==zf.id;
   $('ovZufall').hidden=!zufallAn;
   if(zufallAn){$('zufallTitel').textContent=zf.art==='person'?'Wer ist dran?':'Welche Karte besprechen wir?';if(zufallLauf!==zf.id)zufallAnim(zf)}
@@ -1092,6 +1129,10 @@ $('ovBlitz').addEventListener('click',e=>{
 });
 $('ovRang').addEventListener('click',e=>{const b=e.target.closest('button[data-rg]');if(b)hostTun(()=>{stand.rangliste=false})});
 $('btnBeamerAus').addEventListener('click',()=>beamerModus(false));
+$('btnQrGross').addEventListener('click',()=>hostTun(()=>{stand.qrGross=!stand.qrGross}));
+$('qr').addEventListener('click',()=>hostTun(()=>{stand.qrGross=true}));
+document.querySelector('.beamerqr').addEventListener('click',()=>{if(istHost)hostTun(()=>{stand.qrGross=true});else{qrLokal=true;anzeigen()}});
+$('ovQr').addEventListener('click',e=>{if(!e.target.closest('button[data-qr]'))return;qrLokal=false;if(istHost&&stand.qrGross)hostTun(()=>{stand.qrGross=false});else anzeigen()});
 $('ovZufall').addEventListener('click',e=>{
   const b=e.target.closest('button[data-zf]');if(!b||!stand.zufall)return;
   const a=b.dataset.zf,zf=stand.zufall;
@@ -1206,6 +1247,7 @@ document.addEventListener('keydown',e=>{
   if(!istHost||e.target.closest('input,textarea,select,dialog'))return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();rueckgaengig();return}
   if(e.key==='b'||e.key==='B')beamerModus(!document.body.classList.contains('beamer'));
+  if(e.key==='q'||e.key==='Q')hostTun(()=>{stand.qrGross=!stand.qrGross});
   if(e.key==='Escape'){if(stand.fokus)hostTun(()=>{stand.fokus=null});else if(document.body.classList.contains('beamer'))beamerModus(false)}
   if(e.key==='n'||e.key==='N'){e.preventDefault();zettelDialog(null)}
 });

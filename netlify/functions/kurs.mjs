@@ -57,6 +57,7 @@ function notizPruefen(n) {
     text,
     farbe: Math.abs(parseInt(n.farbe, 10) || 0) % 12,
     zone: n.zone == null ? null : String(n.zone).slice(0, 40),
+    wb: String(n.wb || 'h').replace(/[^a-z0-9]/gi, '').slice(0, 20) || 'h',
     name: String(n.name || '').slice(0, 20),
     tier: String(n.tier || '').slice(0, 8),
     von: String(n.von || '').replace(/[^a-z0-9]/g, '').slice(0, 12),

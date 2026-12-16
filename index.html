@@ -300,6 +300,17 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
 .malfang{position:absolute;inset:0;z-index:40;cursor:crosshair;touch-action:none}
 .malfang.radierer{cursor:cell}
 #zeichnung{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.wolke{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 22px;min-height:32vh;padding:var(--a4);font-family:var(--knopf);font-weight:600;line-height:1.05;text-align:center}
+#wolkeEingabe{margin-bottom:var(--a3)}
+.teamkarten{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--a3)}
+.teamkarte{padding:var(--a4);border-radius:4px 4px 14px 4px;font-size:clamp(17px,1.6vw,24px);line-height:1.3;white-space:pre-line;overflow-wrap:anywhere;box-shadow:0 8px 16px -10px rgba(20,35,60,.4)}
+.zone.team{border:2.5px solid #C9D3DF;background:rgba(242,244,246,.5)}
+.zone-leute{display:flex;gap:3px}
+.zone-leute .ava{width:30px;height:30px;font-size:17px}
+.fz{display:grid;grid-template-columns:72px 1fr auto;gap:var(--a3);align-items:center;padding:var(--a2) 0;border-bottom:1px solid var(--line)}
+.fz.ok,.li.frage.ok{opacity:.55}
+.fz-zahl{font:600 26px/1 var(--knopf);text-align:center}
+#fragenListe>h2{font:600 var(--s-karte)/1 var(--knopf);text-transform:uppercase;letter-spacing:.05em;color:var(--grau);display:flex;gap:var(--a2);align-items:center;margin:var(--a2) 0 0}
 .konfetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:115}
 @media(max-width:1100px){.rolle-host .bmitte{grid-template-columns:minmax(0,1fr)}.rolle-host #vBoard{height:auto}.rolle-host .rahmen{height:62vh}}
 @media(max-width:700px){
@@ -327,6 +338,10 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
     <input id="sTitel" placeholder="z. B. Einwände im Beratungsgespräch" maxlength="60">
     <div class="vorlagen" id="sVorlagen" role="group" aria-label="Vorlage"></div>
     <button class="haupt" id="btnStart">Board starten</button>
+  </div>
+  <div class="karte" id="kEigene" hidden>
+    <h2 style="margin-bottom:var(--a2)">Eigene Vorlagen</h2>
+    <div class="zuletzt" id="eigeneListe"></div>
   </div>
   <div class="karte" id="kZuletzt" hidden>
     <h2 style="margin-bottom:var(--a2)">Zuletzt moderiert</h2>
@@ -362,6 +377,7 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
         <span id="bPhase" class="chip neutral">Sammeln</span>
         <span id="bAnzahl" class="chip neutral">0 dabei</span>
         <span id="bSperre" class="chip offen" hidden>gesperrt</span>
+        <span id="bTeam" class="chip neutral" hidden></span>
       </div>
       <div class="fortschritt" id="fortschritt" hidden><span id="fsText"></span><div class="balkenspur"><i id="fsBalken"></i></div></div>
     </div>
@@ -376,6 +392,7 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
   <nav class="tabs" id="tabs" aria-label="Ansicht" hidden>
     <button data-v="liste" aria-pressed="true">Liste</button>
     <button data-v="wand" aria-pressed="false">Wand</button>
+    <button data-v="fragen" aria-pressed="false" id="tabFragen" hidden>Fragen</button>
   </nav>
 
   <main class="bmitte">
@@ -393,6 +410,14 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
     </div>
     </div>
     <div class="liste" id="liste" hidden></div>
+    <div class="liste" id="fragenBox" hidden>
+      <div class="karte" style="margin:0">
+        <label class="lbl-klein" for="frageText">Deine Frage – anonym</label>
+        <textarea id="frageText" maxlength="200" placeholder="Was möchtest du wissen?" style="min-height:90px"></textarea>
+        <div class="reihe" style="justify-content:space-between;margin-top:var(--a2)"><span class="hinweis" style="margin:0;flex:1 1 200px">Niemand sieht, wer fragt. Stimme Fragen hoch, die du auch hast.</span><button id="btnFrage">Frage stellen</button></div>
+      </div>
+      <div id="fragenListe" class="gruppe"></div>
+    </div>
 
     <aside class="seitenleiste" id="seite" hidden>
       <div class="karte">
@@ -443,6 +468,7 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
           <label><span class="lbl-klein">Vorlage</span><select id="selVorlage"></select></label>
         </div>
         <button id="btnCluster" style="width:100%">Gruppe erfassen</button>
+        <button id="btnEigeneVorlage" style="width:100%;margin-top:6px">Als eigene Vorlage speichern</button>
       </div>
 
       <div class="karte">
@@ -463,6 +489,17 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
           <button id="btnMd">Als Protokoll</button>
           <button id="btnJson">Als JSON</button>
           <button id="btnLeeren" class="rot">Alles löschen</button>
+        </div>
+      </div>
+
+      <div class="karte">
+        <div class="karte-kopf"><h2>Gruppenarbeit und Fragen</h2><span class="hilfe" tabindex="0" data-tip="Gruppenarbeit teilt die Anwesenden zufällig in Teams; jedes Team bekommt einen eigenen Bereich und sieht am Handy nur ihn. Fragen: Teilnehmer stellen anonym Fragen und stimmen hoch. Wortwolke: jeder gibt bis zu drei Wörter.">?</span></div>
+        <div class="raster2">
+          <button id="btnTeams">Gruppenarbeit</button>
+          <button id="btnMischen" disabled>Neu mischen</button>
+          <button id="btnFragenAn">Fragen öffnen</button>
+          <button id="btnFragenZeigen" disabled>Fragen zeigen</button>
+          <button id="btnWolke" style="grid-column:1/-1">Wortwolke</button>
         </div>
       </div>
 
@@ -521,6 +558,27 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
   </form>
 </dialog>
 
+<!-- Team vorstellen -->
+<div id="ovTeam" class="overlay" hidden><div class="ov-karte">
+  <div class="ov-kopf"><div><span class="chip neutral">Vorstellen</span><h2 style="margin-top:var(--a2)" id="teamTitel"></h2><div class="leute" id="teamLeute" style="margin-top:var(--a2)"></div></div><button class="klein" id="btnTeamZu">Schließen</button></div>
+  <div class="teamkarten" id="teamKarten"></div>
+</div></div>
+
+<!-- Wortwolke -->
+<div id="ovWolke" class="overlay" hidden><div class="ov-karte">
+  <div class="ov-kopf"><div><span class="chip neutral">Wortwolke</span><h2 style="margin-top:var(--a2)" id="wolkeFrage"></h2></div><span class="kennzahl" id="wolkeZahl"></span></div>
+  <div class="reihe" id="wolkeEingabe" hidden><input id="wolkeWort" maxlength="25" placeholder="Ein Wort" enterkeyhint="send" autocomplete="off" aria-label="Dein Wort"><button class="haupt" id="btnWort">Senden</button></div>
+  <div class="wolke" id="wolkeBild"></div>
+  <div class="ov-fuss" id="wolkeFuss"></div>
+</div></div>
+
+<!-- Fragenspeicher -->
+<div id="ovFragen" class="overlay" hidden><div class="ov-karte">
+  <div class="ov-kopf"><div><span class="chip neutral">Fragenspeicher</span><h2 style="margin-top:var(--a2)">Fragen der Gruppe</h2></div><span class="kennzahl" id="fragenZahl"></span></div>
+  <div class="rangliste" id="fragenOv"></div>
+  <div class="ov-fuss" id="fragenFuss"></div>
+</div></div>
+
 <!-- QR-Code gross -->
 <div id="ovQr" class="overlay" hidden><div class="ov-karte">
   <div class="qrgross">
@@ -578,6 +636,8 @@ const VORLAGEN={
   procontra:{name:'Pro und Contra',info:'Abwägen und entscheiden',zonen:[S('Pro',16,16,776,868),S('Contra',808,16,776,868)]},
   swot:{name:'SWOT',info:'Stärken bis Risiken',zonen:[S('Stärken',16,16,776,426),S('Schwächen',808,16,776,426),S('Chancen',16,458,776,426),S('Risiken',808,458,776,426)]},
   feedback:{name:'Feedback',info:'Top, Tipp, Frage',zonen:[S('Top',SP3[0],16,B3,868),S('Tipp',SP3[1],16,B3,868),S('Frage',SP3[2],16,B3,868)],frage:'Wie war der Tag für Sie?',anonym:true},
+  matrix:{name:'Nutzen und Aufwand',info:'Maßnahmen priorisieren',zonen:[S('Schnelle Erfolge · viel Nutzen, wenig Aufwand',16,16,776,426),S('Große Vorhaben · viel Nutzen, viel Aufwand',808,16,776,426),S('Nebenbei · wenig Nutzen, wenig Aufwand',16,458,776,426),S('Zeitfresser · wenig Nutzen, viel Aufwand',808,458,776,426)],frage:'Welche Maßnahmen bringen uns am meisten?'},
+  zeitstrahl:{name:'Zeitstrahl',info:'Früher, heute, morgen',zonen:[S('Früher',16,16,380,868),S('Heute',412,16,380,868),S('In 6 Monaten',808,16,380,868),S('In 2 Jahren',1204,16,380,868)],frage:'Wie hat sich das Thema entwickelt – und wohin geht es?'},
   parkplatz:{name:'Mit Themenspeicher',info:'Freie Fläche plus Parkplatz',zonen:[S('Themenspeicher',1184,16,400,868)]}
 };
 const CFG=window.WB_CONFIG||{};
@@ -595,13 +655,13 @@ let ichTier=ls.get('wb-tier','');if(!TIERE.some(t=>t[0]===ichTier))ichTier=TIERE
 let farbe=(+ls.get('wb-farbe','0')||0)%FARBEN.length;
 let zoneWahl=null;
 let stand=leer('Pinnwand');
-let standDa=false,zufallLauf=null,zufallZu=null;
+let standDa=false,zufallLauf=null,zufallZu=null,teamZu=null,wolkeZu=null;
 let kanal=null,versatz=0,hostDa=istHost,leute={},verlauf=[],k=1,zugId=null,spaeter=false;
 let ansicht=ls.get('wb-ansicht',innerWidth>900?'wand':'liste');
 let fokusZu=null,blitzZu=false,rangZu=false,gongFuer=null,aufdeckenJetzt=false,ersteZeichnung=true;
 const knoten=new Map();
 
-function leer(t){return{v:2,titel:t||'Pinnwand',frage:'',vorlage:'frei',zonen:[],zettel:[],phase:'sammeln',verdeckt:false,anonym:false,gesperrt:false,punkteJe:3,punkteVerdeckt:true,punkte:{},timer:null,fokus:null,blitz:null,rangliste:false,daumen:{},zufall:null,qrGross:false,striche:[],zeichnenAlle:false}}
+function leer(t){return{v:2,titel:t||'Pinnwand',frage:'',vorlage:'frei',zonen:[],zettel:[],phase:'sammeln',verdeckt:false,anonym:false,gesperrt:false,punkteJe:3,punkteVerdeckt:true,punkte:{},timer:null,fokus:null,blitz:null,rangliste:false,daumen:{},zufall:null,qrGross:false,striche:[],zeichnenAlle:false,teams:null,vorstellen:null,fragen:[],fragenAn:false,fragenZeigen:false,wolke:null}}
 const klon=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
 function melde(t){const m=$('melde');m.textContent=t;m.classList.add('an');clearTimeout(melde.t);melde.t=setTimeout(()=>m.classList.remove('an'),2400)}
 function zeige(v){for(const id of ['vStart','vName','vBoard'])$(id).hidden=id!==v}
@@ -657,7 +717,7 @@ function praesenz(){
   hostDa=istHost||Object.values(leute).some(p=>p.host);
   const tn=Object.entries(leute).filter(([,p])=>!p.beamer&&!p.host);
   chip($('bAnzahl'),'neutral',tn.length+(tn.length===1?' Teilnehmer':' Teilnehmende'));
-  if(istHost)leuteZeichnen(tn);
+  if(istHost){leuteZeichnen(tn);teamsNachziehen()}
   fortschrittZeichnen();
   if(vorher!==hostDa)anzeigen();else if(!$('ovQr').hidden)overlays();
 }
@@ -683,7 +743,7 @@ function ausfuehren(w,von,name){
     if(!hostIch&&(s.gesperrt||s.phase!=='sammeln'))return false;
     if(!hostIch&&s.zettel.filter(z=>z.von===von).length>=40)return false;
     const t=txt(w.text);if(!t||s.zettel.some(z=>z.id===w.id))return false;
-    const hatPos=w.x!=null&&w.y!=null,zone=hatPos?null:(s.zonen.find(z=>z.id===w.zone)||null),pos=hatPos?{x:clampX(w.x),y:clampY(w.y)}:platz(zone);
+    const hatPos=w.x!=null&&w.y!=null,tz=s.teams&&s.teams.zut&&s.teams.zut[von]!=null?s.zonen.find(q=>q.id==='t'+s.teams.zut[von]):null,zone=hatPos?null:(tz||s.zonen.find(z=>z.id===w.zone)||null),pos=hatPos?{x:clampX(w.x),y:clampY(w.y)}:platz(zone);
     s.zettel.push({id:String(w.id).slice(0,40),text:t,farbe:(w.farbe|0)%FARBEN.length,x:pos.x,y:pos.y,von,name:String(name||'').slice(0,20),tier:(TIERE.some(t=>t[0]===w.tier)||w.tier===HOST_TIER)?w.tier:'',zone:zone?zone.id:zoneBei(pos.x+ZW/2,pos.y+ZH/2)});
     return true;
   }
@@ -713,6 +773,18 @@ function ausfuehren(w,von,name){
     const l=s.striche||[],i=l.findIndex(x=>x.id===w.id);if(i<0)return false;
     if(!hostIch&&(l[i].von!==von||!s.zeichnenAlle||s.gesperrt))return false;
     l.splice(i,1);return true;
+  }
+  if(w.a==='frage-neu'){
+    if(!s.fragenAn)return false;const t=String(w.t||'').trim().slice(0,200);if(!t)return false;
+    s.fragen=s.fragen||[];if(s.fragen.some(f=>f.id===w.id)||s.fragen.filter(f=>f.von===von).length>=10||s.fragen.length>=150)return false;
+    s.fragen.push({id:String(w.id).slice(0,40),t,von,st:{},ok:false,t0:Date.now()});return true;
+  }
+  if(w.a==='frage-hoch'){const f=(s.fragen||[]).find(x=>x.id===w.id);if(!f||f.von===von)return false;f.st=f.st||{};if(f.st[von])delete f.st[von];else f.st[von]=1;return true}
+  if(w.a==='frage-weg'){const l=s.fragen||[],i=l.findIndex(x=>x.id===w.id);if(i<0||(!hostIch&&l[i].von!==von))return false;l.splice(i,1);return true}
+  if(w.a==='frage-ok'){if(!hostIch)return false;const f=(s.fragen||[]).find(x=>x.id===w.id);if(!f)return false;f.ok=!f.ok;return true}
+  if(w.a==='wort'){
+    const wo=s.wolke;if(!wo||!wo.offen)return false;const t=String(w.t||'').trim().replace(/\s+/g,' ').slice(0,25);if(!t)return false;
+    const l=wo.w[von]||(wo.w[von]=[]);if(l.length>=3)return false;l.push(t);return true;
   }
   if(w.a==='stimme'){if(!s.blitz||!s.blitz.offen)return false;const n=w.n|0;if(n<1||n>5)return false;s.blitz.stimmen[von]=n;return true}
   const z=finde(w.id);if(!z)return false;
@@ -765,6 +837,15 @@ function nachStand(alt,ruhig){
     }
     summ(80);
   }
+  if(!ruhig&&!istHost&&!istBeamer){
+    const mt=meinTeam(ichId),altT=alt.teams&&alt.teams.zut?alt.teams.zut[ichId]:null;
+    if(mt!=null&&mt!==altT){melde('Gruppenarbeit: Du bist in '+teamName(mt));summ([80,40,80])}
+    if(!stand.teams&&alt.teams)melde('Gruppenarbeit beendet');
+    if(stand.fragenAn&&!alt.fragenAn)melde('Fragen sind offen – oben auf „Fragen“ tippen');
+  }
+  if(stand.wolke&&(!alt.wolke||alt.wolke.id!==stand.wolke.id))wolkeZu=null;
+  if(stand.vorstellen!==alt.vorstellen)teamZu=null;
+  if(!ruhig&&(istHost||istBeamer)){const af=new Set((alt.fragen||[]).map(f=>f.id));for(const f of (stand.fragen||[]))if(!af.has(f.id)&&f.von!==ichId)tickText('<span>Neue Frage im Fragenspeicher</span>')}
   if(!ruhig&&(istHost||istBeamer)){const alteIds=new Set(alt.zettel.map(z=>z.id));for(const z of stand.zettel)if(!alteIds.has(z.id)&&z.von!==ichId)tickern(z)}
   if(!ruhig&&!istHost&&!istBeamer&&!!stand.zeichnenAlle!==!!alt.zeichnenAlle)melde(stand.zeichnenAlle?(ansicht==='wand'?'Du darfst jetzt zeichnen':'Du darfst jetzt zeichnen – oben auf „Wand“ tippen'):'Zeichnen ist wieder aus');
   if(!stand.zeichnenAlle&&!istHost)malen=false;
@@ -783,10 +864,14 @@ function anzeigen(){
   const ph=(PHASEN.find(p=>p[0]===stand.phase)||PHASEN[0])[1];
   chip($('bPhase'),'neutral',ph+(stand.phase==='sammeln'&&stand.verdeckt?' · verdeckt':''));
   $('bSperre').hidden=!stand.gesperrt;
-  const zeigeWand=istHost||istBeamer||ansicht==='wand';
-  $('wandbox').hidden=!zeigeWand;$('liste').hidden=zeigeWand;
+  if(ansicht==='fragen'&&!stand.fragenAn)ansicht='liste';
+  $('tabFragen').hidden=!stand.fragenAn;
+  const zeigeWand=istHost||istBeamer||ansicht==='wand',zeigeFragen=!istHost&&!istBeamer&&ansicht==='fragen';
+  $('wandbox').hidden=!zeigeWand;$('liste').hidden=zeigeWand||zeigeFragen;$('fragenBox').hidden=!zeigeFragen;
+  const mt=meinTeam(ichId);$('bTeam').hidden=istHost||istBeamer||mt==null;if(mt!=null)chip($('bTeam'),'neutral','Dein Team: '+teamName(mt));
   $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ansicht));
   if(zeigeWand){if(!zugId)wandZeichnen();else spaeter=true;zeichnungZeichnen();einpassen()}
+  else if(zeigeFragen)fragenZeichnen();
   else listeZeichnen();
   malleisteZeichnen();
   if(!istHost&&!istBeamer)leisteZeichnen();
@@ -832,8 +917,9 @@ function wandZeichnen(){
   const f=$('flaeche');
   $('zonen').innerHTML=stand.zonen.map(z=>{
     const n=stand.zettel.filter(x=>x.zone===z.id).length;
-    const kn=istHost&&z.art==='cluster'?`<button class="klein" data-za="umben">Umbenennen</button><button class="klein" data-za="weg">Auflösen</button>`:'';
-    return`<div class="zone ${z.art}" data-zid="${z.id}" style="left:${z.x}px;top:${z.y}px;width:${z.w}px;height:${z.h}px"><div class="zone-kopf"><span class="zone-name">${esc(z.name)}</span><span class="zone-n">${n}</span>${kn}</div>${istHost&&z.art==='cluster'?'<div class="zone-griff" aria-hidden="true"></div>':''}</div>`;
+    const kn=istHost?`<button class="klein" data-za="umben">Umbenennen</button>${z.art==='team'||z.art==='cluster'?'<button class="klein" data-za="zeigen">Vorstellen</button>':''}${z.art==='cluster'?'<button class="klein" data-za="weg">Auflösen</button>':''}`:'';
+    const tl=z.art==='team'&&!stand.anonym?`<span class="zone-leute">${teamMitglieder(+String(z.id).slice(1)).map(q=>avaHtml(q.tier)).join('')}</span>`:'';
+    return`<div class="zone ${z.art}" data-zid="${z.id}" style="left:${z.x}px;top:${z.y}px;width:${z.w}px;height:${z.h}px"><div class="zone-kopf"><span class="zone-name">${esc(z.name)}</span><span class="zone-n">${n}</span>${tl}${kn}</div>${istHost&&z.art==='cluster'?'<div class="zone-griff" aria-hidden="true"></div>':''}</div>`;
   }).join('');
   const raenge=new Map();if(stand.phase==='ergebnis')for(const e of ranking())raenge.set(e.z.id,e.r);
   const da=new Set();let i=0;
@@ -879,7 +965,9 @@ function listeZeichnen(){
     if(r.length)h+=`<div class="gruppe"><h2>Ergebnis</h2>${r.slice(0,10).map(e=>`<div class="li top" style="border-left-color:${FARBEN[e.z.farbe]}"><span class="rang">${e.r}</span><div style="display:grid;gap:6px"><div class="li-text">${esc(e.z.text)}</div><div class="balkenspur"><i style="width:${Math.round(e.n/max*100)}%"></i></div><div class="li-fuss">${e.n} ${e.n===1?'Punkt':'Punkte'}${zeigeName(e.z)?' · '+esc(e.z.name):''}</div></div></div>`).join('')}</div>`;
   }
   const verdeckt=s.verdeckt;
-  const gruppen=[...s.zonen.map(z=>({id:z.id,name:z.name})),{id:null,name:s.zonen.length?'Ohne Bereich':'Alle Zettel'}];
+  let gruppen=[...s.zonen.map(z=>({id:z.id,name:z.name})),{id:null,name:s.zonen.length?'Ohne Bereich':'Alle Zettel'}];
+  const mt=meinTeam(ichId);
+  if(s.teams&&mt!=null){gruppen=gruppen.filter(g=>g.id==='t'+mt);const mit=teamMitglieder(mt);h+=`<div class="infokarte"><b>${esc(teamName(mt))}</b>Gruppenarbeit: Deine Karten landen in eurem Bereich.${mit.length&&!s.anonym?'<br>Mit '+mit.map(q=>avaHtml(q.tier)+' '+esc(q.name||'Gast')).join(', '):''}</div>`}
   if(verdeckt){const fremd=s.zettel.filter(z=>!meins(z)).length;h+=`<div class="infokarte"><b>${fremd}</b>${fremd===1?'Karte liegt':'Karten liegen'} verdeckt an der Wand. Alle schreiben unbeeinflusst, aufgedeckt wird gemeinsam.</div>`}
   let gesamt=0;
   for(const g of gruppen){
@@ -902,11 +990,12 @@ function leisteZeichnen(){
   let links;
   if(!hostDa)links='<span class="leiste-text">Warte auf die Moderation …</span>';
   else if(s.blitz&&s.blitz.offen&&blitzZu)links='<button class="haupt" data-l="blitz">Blitzlicht: jetzt abstimmen</button>';
+  else if(s.wolke&&s.wolke.offen&&wolkeZu===s.wolke.id)links='<button class="haupt" data-l="wolke">Wortwolke: mitmachen</button>';
   else if(s.gesperrt)links='<span class="leiste-text">Die Pinnwand ist gerade gesperrt.</span>';
   else if(s.phase==='sammeln')links='<button class="haupt" data-l="erfassen">Zettel erfassen</button>';
   else if(s.phase==='punkten'){const v=punkteVon(ichId),rest=s.punkteJe-v;let d='';for(let i=0;i<s.punkteJe;i++)d+=`<span class="punkt${i<v?'':' frei'}"></span>`;links=`<div class="meinepunkte" aria-label="Noch ${rest} Punkte">${d}<span>${rest?'noch '+rest:'alle verteilt'}</span></div>`}
   else if(s.phase==='clustern')links='<span class="leiste-text">Die Moderation ordnet die Karten zu Gruppen.</span>';
-  else links='<span class="leiste-text">Das Ergebnis steht – schau in die Liste.</span>';
+  else links='<button class="haupt" data-l="bild">Ergebnis als Bild sichern</button>';
   const sig=links+s.phase;
   if(l._sig!==sig){l._sig=sig;l.innerHTML=links+reaks}
 }
@@ -922,6 +1011,10 @@ function seiteZeichnen(){
   $('btnRangliste').disabled=s.phase!=='ergebnis';$('btnRangliste').setAttribute('aria-pressed',!!s.rangliste);
   $('btnPunkteNull').disabled=!Object.keys(s.punkte).length;
   $('btnBlitz').textContent=s.blitz?'Blitzlicht beenden':'Blitzlicht';$('btnBlitz').setAttribute('aria-pressed',!!s.blitz);
+  $('btnTeams').textContent=s.teams?'Gruppenarbeit beenden':'Gruppenarbeit';$('btnTeams').setAttribute('aria-pressed',!!s.teams);$('btnMischen').disabled=!s.teams;
+  $('btnFragenAn').textContent=s.fragenAn?'Fragen schließen':'Fragen öffnen';$('btnFragenAn').setAttribute('aria-pressed',!!s.fragenAn);
+  {const nf=(s.fragen||[]).filter(f=>!f.ok).length;$('btnFragenZeigen').disabled=!s.fragenAn&&!(s.fragen||[]).length;$('btnFragenZeigen').textContent=(s.fragenZeigen?'Fragen ausblenden':'Fragen zeigen')+(nf?' ('+nf+')':'');$('btnFragenZeigen').setAttribute('aria-pressed',!!s.fragenZeigen)}
+  $('btnWolke').textContent=s.wolke?'Wortwolke beenden':'Wortwolke';$('btnWolke').setAttribute('aria-pressed',!!s.wolke);
   $('btnQrGross').textContent=s.qrGross?'QR-Code verkleinern':'QR-Code groß zeigen';$('btnQrGross').setAttribute('aria-pressed',!!s.qrGross);
   $('btnUhrPause').textContent=s.timer&&s.timer.pause?'Weiter':'Pause';$('btnUhrPause').disabled=!s.timer;$('btnUhrStopp').disabled=!s.timer;
   if(document.activeElement!==$('inTitel'))$('inTitel').value=s.titel||'';
@@ -997,7 +1090,38 @@ function overlays(){
     $('blitzFuss').innerHTML=istHost?`<button class="klein" data-bl="${b.offen?'stopp':'auf'}">${b.offen?'Abstimmung schließen':'Abstimmung öffnen'}</button><button class="haupt" data-bl="ende">Blitzlicht beenden</button>`:tn?'<button class="klein" data-bl="zu">Später</button>':'';
   }
   // Rangliste
-  const rangAn=s.phase==='ergebnis'&&s.rangliste&&(istHost||istBeamer)&&!rangZu&&!fokusAn&&!blitzAn&&!zufallAn;
+  // Team oder Gruppe vorstellen
+  const tzo=s.vorstellen&&s.zonen.find(q=>q.id===s.vorstellen),teamAn=!!tzo&&teamZu!==s.vorstellen&&!zufallAn;
+  $('ovTeam').hidden=!teamAn;
+  if(teamAn){
+    $('teamTitel').textContent=tzo.name;
+    $('teamLeute').innerHTML=tzo.art==='team'&&!s.anonym?teamMitglieder(+String(tzo.id).slice(1)).map(q=>`<span class="person hat">${q.tier?avaHtml(q.tier):'<i>'+esc(initial(q.name))+'</i>'}${esc(q.name||'Gast')}</span>`).join(''):'';
+    const zs=s.zettel.filter(z=>z.zone===tzo.id&&sichtbar(z));
+    $('teamKarten').innerHTML=zs.length?zs.map(z=>`<div class="teamkarte" style="background:${FARBEN[z.farbe]||FARBEN[0]}">${esc(z.text)}</div>`).join(''):'<p class="hinweis">Noch keine Karten in diesem Bereich.</p>';
+    $('btnTeamZu').textContent=istHost?'Vorstellen beenden':'Schließen';$('btnTeamZu').hidden=istBeamer;
+  }
+  // Wortwolke
+  const wo=s.wolke,wolkeAn=!!wo&&!zufallAn&&!(wolkeZu===wo.id&&!istHost&&!istBeamer);
+  $('ovWolke').hidden=!wolkeAn;
+  if(wolkeAn){
+    $('wolkeFrage').textContent=wo.frage;
+    const pers=Object.keys(wo.w||{}).length,anz=Object.values(wo.w||{}).reduce((a,l)=>a+l.length,0),tnw=!istHost&&!istBeamer,meine=((wo.w||{})[ichId]||[]).length;
+    $('wolkeZahl').innerHTML=`<b>${anz}</b> ${anz===1?'Wort':'Wörter'} · <b>${pers}</b> ${pers===1?'Person':'Personen'}`;
+    $('wolkeEingabe').hidden=!(tnw&&wo.offen&&meine<3);
+    $('wolkeWort').placeholder=meine?`Noch ${3-meine} ${3-meine===1?'Wort':'Wörter'}`:'Ein Wort';
+    const sig=JSON.stringify(wo.w);if($('wolkeBild')._sig!==sig){$('wolkeBild')._sig=sig;$('wolkeBild').innerHTML=wolkeHtml(wo)}
+    $('wolkeFuss').innerHTML=istHost?`<button class="klein" data-wo="${wo.offen?'stopp':'auf'}">${wo.offen?'Abgabe schließen':'Abgabe öffnen'}</button><button class="haupt" data-wo="ende">Wortwolke beenden</button>`:tnw?'<button class="klein" data-wo="zu">Später</button>':'';
+  }
+  // Fragenspeicher auf Moderation und Beamer
+  const fragenOvAn=!!s.fragenZeigen&&(istHost||istBeamer)&&!zufallAn&&!fokusAn&&!blitzAn&&!wolkeAn&&!teamAn;
+  $('ovFragen').hidden=!fragenOvAn;
+  if(fragenOvAn){
+    const l=fragenSortiert();
+    $('fragenZahl').innerHTML=`<b>${l.filter(f=>!f.ok).length}</b> offen`;
+    $('fragenOv').innerHTML=l.length?l.map(f=>{const n=Object.keys(f.st||{}).length;return`<div class="fz${f.ok?' ok':''}" data-fid="${esc(f.id)}"><span class="fz-zahl">▲ ${n}</span><span class="rz-text">${esc(f.t)}</span><span class="reihe">${istHost?`<button class="klein" data-fa="ok">${f.ok?'Wieder offen':'Beantwortet'}</button><button class="klein rot" data-fa="weg">Löschen</button>`:''}</span></div>`}).join(''):'<p class="hinweis">Noch keine Fragen. Die Teilnehmer stellen sie am Handy unter „Fragen“.</p>';
+    $('fragenFuss').innerHTML=istHost?'<button class="haupt" data-fz="zu">Schließen</button>':'';
+  }
+  const rangAn=s.phase==='ergebnis'&&s.rangliste&&(istHost||istBeamer)&&!rangZu&&!fokusAn&&!blitzAn&&!zufallAn&&!teamAn&&!wolkeAn&&!fragenOvAn;
   $('ovRang').hidden=!rangAn;
   if(rangAn){
     const r=ranking(),max=r.length?r[0].n:1,stimmen=new Set();for(const m of Object.values(s.punkte))for(const id in m)stimmen.add(id);
@@ -1249,6 +1373,100 @@ document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('
 document.addEventListener('scroll',tipWeg,true);
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.hilfe[data-tip]');if(el){e.preventDefault();el.focus();tipZeigen(el)}});
 
+/* ---------- Gruppenarbeit ---------- */
+const TEAMBUCHST='ABCDEF';
+function teamZonen(n){
+  const cols=n<=3?n:(n===4?2:3),rows=n<=3?1:2,w=Math.round((BW-32-(cols-1)*16)/cols),h=Math.round((BH-32-(rows-1)*16)/rows);
+  return Array.from({length:n},(_,i)=>({id:'t'+i,name:'Team '+TEAMBUCHST[i],art:'team',x:16+(i%cols)*(w+16),y:16+Math.floor(i/cols)*(h+16),w,h}));
+}
+function tnIds(){return Object.entries(leute).filter(([,p])=>!p.beamer&&!p.host).map(([id])=>id)}
+function meinTeam(id){const t=stand.teams;return t&&t.zut&&t.zut[id]!=null?t.zut[id]:null}
+function teamName(i){const z=stand.zonen.find(q=>q.id==='t'+i);return z?z.name:'Team '+TEAMBUCHST[i]}
+function teamMitglieder(i){const t=stand.teams;if(!t||!t.zut)return[];return Object.entries(t.zut).filter(([id,v])=>v===i&&leute[id]).map(([id])=>({id,...leute[id]}))}
+function mischen(n){const ids=tnIds().sort(()=>Math.random()-.5),zut={};ids.forEach((id,i)=>{zut[id]=i%n});return zut}
+function teamsStarten(n){
+  const zut=mischen(n);
+  hostTun(()=>{const vorher=stand.teams?stand.teams.vorher:klon(stand.zonen);stand.teams={n,zut,vorher};stand.zonen=teamZonen(n);for(const z of stand.zettel)z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2)},['teams','zonen','zettel']);
+  melde(n+' Teams gebildet');
+}
+function teamsMischen(){if(!stand.teams)return;const zut=mischen(stand.teams.n);hostTun(()=>{stand.teams.zut=zut},['teams']);melde('Teams neu gemischt')}
+function teamsBeenden(){
+  hostTun(()=>{const v=stand.teams?stand.teams.vorher:[];stand.teams=null;stand.vorstellen=null;stand.zonen=v||[];for(const z of stand.zettel)z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2)},['teams','vorstellen','zonen','zettel']);
+  melde('Gruppenarbeit beendet – die Karten bleiben stehen');
+}
+function teamsNachziehen(){
+  const t=stand.teams;if(!istHost||!t||!t.zut)return;let neu=false;
+  for(const id of tnIds())if(t.zut[id]==null){const gr=Array.from({length:t.n},(_,i)=>Object.values(t.zut).filter(v=>v===i).length);t.zut[id]=gr.indexOf(Math.min(...gr));neu=true}
+  if(neu){anzeigen();verteilen()}
+}
+$('btnTeams').addEventListener('click',()=>{
+  if(stand.teams){teamsBeenden();return}
+  const n=tnIds().length;
+  eingabe('Gruppenarbeit: Wie viele Teams? (2 bis 6)',String(Math.min(4,Math.max(2,Math.round(n/3)||2))),'Teams bilden').then(v=>{if(!v)return;teamsStarten(Math.max(2,Math.min(6,parseInt(v,10)||2)))});
+});
+$('btnMischen').addEventListener('click',teamsMischen);
+$('btnTeamZu').addEventListener('click',()=>{if(istHost)hostTun(()=>{stand.vorstellen=null});else{teamZu=stand.vorstellen;anzeigen()}});
+
+/* ---------- Fragenspeicher ---------- */
+function fragenSortiert(){return[...(stand.fragen||[])].sort((a,b)=>(a.ok-b.ok)||(Object.keys(b.st||{}).length-Object.keys(a.st||{}).length)||(a.t0-b.t0))}
+function fragenZeichnen(){
+  const l=fragenSortiert();
+  $('btnFrage').disabled=!stand.fragenAn||!hostDa;
+  $('fragenListe').innerHTML=l.length?`<h2>Gestellte Fragen <span class="chip neutral">${l.length}</span></h2>`+l.map(f=>{
+    const n=Object.keys(f.st||{}).length;
+    return`<article class="li frage${f.ok?' ok':''}" data-fid="${esc(f.id)}"><div class="li-text">${esc(f.t)}</div><div class="li-fuss">${f.ok?'<span class="chip abgerechnet">beantwortet</span>':''}${f.von===ichId?`<span class="chip neutral">deine Frage · ▲ ${n}</span><button class="klein" data-fa="weg" style="margin-left:auto">Löschen</button>`:`<button class="daumen" data-fa="hoch" aria-pressed="${!!(f.st||{})[ichId]}" aria-label="Frage hochstimmen, bisher ${n}">▲ ${n}</button>`}</div></article>`;
+  }).join(''):'<div class="infokarte"><b>Noch keine Frage</b>Stell die erste – anonym.</div>';
+}
+$('btnFrage').addEventListener('click',()=>{const t=$('frageText').value.trim();if(!t){$('frageText').focus();return}wuensche({a:'frage-neu',id:ichId+'-'+Date.now().toString(36),t});$('frageText').value='';melde('Frage gestellt – anonym');summ(25)});
+$('fragenListe').addEventListener('click',e=>{const b=e.target.closest('button[data-fa]');if(!b)return;const id=b.closest('[data-fid]').dataset.fid;if(b.dataset.fa==='hoch'){wuensche({a:'frage-hoch',id});summ(15)}if(b.dataset.fa==='weg')wuensche({a:'frage-weg',id})});
+$('ovFragen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=b.closest('[data-fid]');if(b.dataset.fa==='ok'&&r)wuensche({a:'frage-ok',id:r.dataset.fid});if(b.dataset.fa==='weg'&&r)wuensche({a:'frage-weg',id:r.dataset.fid});if(b.dataset.fz==='zu')hostTun(()=>{stand.fragenZeigen=false})});
+$('btnFragenAn').addEventListener('click',()=>{hostTun(()=>{stand.fragenAn=!stand.fragenAn;if(!stand.fragenAn)stand.fragenZeigen=false});melde(stand.fragenAn?'Fragenspeicher offen':'Fragenspeicher geschlossen')});
+$('btnFragenZeigen').addEventListener('click',()=>hostTun(()=>{stand.fragenZeigen=!stand.fragenZeigen}));
+
+/* ---------- Wortwolke ---------- */
+const WOLKENFARBEN=['#14233C','#E8473A','#2F86D6','#3AA76D','#D6478F','#8A5CD1','#C98A2B','#17A2B8'];
+function wolkeBeenden(){hostTun(()=>{const wo=stand.wolke;if(wo){const l=wolkeZaehlen(wo).slice(0,40);if(l.length){stand.wolkenAlt=(stand.wolkenAlt||[]).concat({frage:wo.frage,l:l.map(e=>[e.t,e.n])}).slice(-10)}}stand.wolke=null})}
+function wolkeZaehlen(wo){const m=new Map();for(const l of Object.values(wo.w||{}))for(const x of l){const k=x.toLowerCase();const e=m.get(k)||{t:x,n:0};e.n++;m.set(k,e)}return[...m.values()].sort((a,b)=>b.n-a.n||a.t.localeCompare(b.t))}
+function wolkeHtml(wo){
+  const l=wolkeZaehlen(wo).slice(0,70);if(!l.length)return'<p class="hinweis" style="margin:0">Noch keine Wörter – gleich geht es los.</p>';
+  const max=l[0].n,ord=[];l.forEach((e,i)=>i%2?ord.push(e):ord.unshift(e));
+  return ord.map(e=>{let h=0;for(const c of e.t.toLowerCase())h=(h*31+c.charCodeAt(0))|0;const gr=max>1?Math.round(22+(e.n-1)/(max-1)*52):36;return`<span style="font-size:${gr}px;color:${WOLKENFARBEN[Math.abs(h)%WOLKENFARBEN.length]}" title="${e.n}×">${esc(e.t)}</span>`}).join('');
+}
+$('btnWolke').addEventListener('click',()=>{
+  if(stand.wolke){wolkeBeenden();return}
+  eingabe('Wortwolke starten','Was fällt Ihnen spontan zu unserem Thema ein?','Wortwolke starten').then(f=>{if(f)hostTun(()=>{stand.wolke={id:Date.now().toString(36),frage:f.slice(0,80),w:{},offen:true}})});
+});
+function wortSenden(){const t=$('wolkeWort').value.trim();if(!t){$('wolkeWort').focus();return}wuensche({a:'wort',t});$('wolkeWort').value='';summ(20)}
+$('btnWort').addEventListener('click',wortSenden);
+$('wolkeWort').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();wortSenden()}});
+$('ovWolke').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-wo]');if(!b||!stand.wolke)return;const a=b.dataset.wo;
+  if(a==='zu'){wolkeZu=stand.wolke.id;anzeigen();return}
+  if(a==='stopp')hostTun(()=>{stand.wolke.offen=false});
+  if(a==='auf')hostTun(()=>{stand.wolke.offen=true});
+  if(a==='ende')wolkeBeenden();
+});
+function tickText(html){const box=$('ticker');while(box.childElementCount>=4)box.firstElementChild.remove();const d=document.createElement('div');d.className='tick';d.innerHTML=html;box.appendChild(d);setTimeout(()=>d.remove(),3700);ton('pop')}
+
+/* ---------- Eigene Vorlagen ---------- */
+function eigene(){try{const l=JSON.parse(ls.get('wb-eigene','[]'));return Array.isArray(l)?l:[]}catch(e){return[]}}
+function eigeneSichern(l){ls.set('wb-eigene',JSON.stringify(l.slice(0,30)))}
+function eigeneAnwenden(st,v,leerBoard){
+  st.vorlage='e:'+v.id;st.zonen=klon(v.zonen)||[];if(v.frage)st.frage=v.frage;
+  if(leerBoard){st.verdeckt=!!v.verdeckt;st.anonym=!!v.anonym;st.punkteJe=v.punkteJe||3;st.punkteVerdeckt=v.punkteVerdeckt!==false}
+}
+function vorlagenOptionen(){
+  const ei=eigene();
+  $('selVorlage').innerHTML=Object.entries(VORLAGEN).map(([id,v])=>`<option value="${id}">${esc(v.name)}</option>`).join('')+(ei.length?`<optgroup label="Eigene Vorlagen">${ei.map(v=>`<option value="e:${esc(v.id)}">${esc(v.name)}</option>`).join('')}</optgroup>`:'');
+  $('selVorlage').value=stand.vorlage||'frei';
+}
+$('btnEigeneVorlage').addEventListener('click',()=>eingabe('Als eigene Vorlage speichern',stand.titel||'','Vorlage speichern').then(n=>{
+  if(!n)return;
+  const v={id:Date.now().toString(36),name:n.slice(0,40),titel:stand.titel,frage:stand.frage,zonen:klon(stand.teams?stand.teams.vorher:stand.zonen)||[],verdeckt:!!stand.verdeckt,anonym:!!stand.anonym,punkteJe:stand.punkteJe,punkteVerdeckt:!!stand.punkteVerdeckt};
+  eigeneSichern([v,...eigene().filter(x=>x.name!==v.name)]);
+  hostTun(()=>{stand.vorlage='e:'+v.id});vorlagenOptionen();melde('Vorlage „'+v.name+'“ gespeichert');
+}));
+
 /* ---------- Klicks ---------- */
 function zettelAktion(a,id){
   const z=finde(id);if(!z)return;
@@ -1263,7 +1481,8 @@ $('flaeche').addEventListener('click',e=>{
   if(b.dataset.a){zettelAktion(b.dataset.a,b.closest('.zettel').dataset.id);return}
   if(b.dataset.za){
     const zo=stand.zonen.find(q=>q.id===b.closest('.zone').dataset.zid);if(!zo)return;
-    if(b.dataset.za==='umben')eingabe('Gruppe umbenennen',zo.name,'Speichern').then(n=>{if(n)hostTun(()=>{zo.name=n},['zonen'])});
+    if(b.dataset.za==='umben')eingabe('Bereich umbenennen',zo.name,'Speichern').then(n=>{if(n)hostTun(()=>{zo.name=n.slice(0,60)},['zonen'])});
+    else if(b.dataset.za==='zeigen')hostTun(()=>{stand.vorstellen=stand.vorstellen===zo.id?null:zo.id});
     else hostTun(()=>{stand.zonen=stand.zonen.filter(q=>q!==zo);for(const z of stand.zettel)z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2)},['zonen','zettel']);
   }
 });
@@ -1281,6 +1500,8 @@ $('leiste').addEventListener('click',e=>{
   if(b.dataset.reak)reagieren(b.dataset.reak);
   if(b.dataset.l==='erfassen')zettelDialog(null);
   if(b.dataset.l==='blitz'){blitzZu=false;anzeigen()}
+  if(b.dataset.l==='wolke'){wolkeZu=null;anzeigen()}
+  if(b.dataset.l==='bild')bildTeilen();
 });
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;ansicht=b.dataset.v;ls.set('wb-ansicht',ansicht);ersteZeichnung=true;anzeigen()});
 $('btnFokusZu').addEventListener('click',()=>{if(istHost)hostTun(()=>{stand.fokus=null});else{fokusZu=stand.fokus;anzeigen()}});
@@ -1313,7 +1534,7 @@ $('btnZufallKarte').addEventListener('click',()=>zufallStarten('karte'));
 let bearbeite=null;
 function farbenZeichnen(){$('farben').innerHTML=FARBEN.map((c,i)=>`<button type="button" class="farbe" data-i="${i}" style="background:${c}" aria-label="Farbe ${i+1}" aria-pressed="${i===farbe}"></button>`).join('')}
 function zonenZeichnen(){
-  const zs=stand.zonen;$('zZonenBox').hidden=!zs.length||!!bearbeite||!!zettelPos;
+  const zs=stand.zonen;$('zZonenBox').hidden=!zs.length||!!bearbeite||!!zettelPos||!!stand.teams;
   if(zoneWahl&&!zs.some(z=>z.id===zoneWahl))zoneWahl=null;
   if(!zoneWahl&&zs.length)zoneWahl=zs[0].id;
   $('zZonen').innerHTML=zs.map(z=>`<button type="button" data-zone="${z.id}" aria-pressed="${z.id===zoneWahl}">${esc(z.name)}</button>`).join('');
@@ -1352,6 +1573,11 @@ $('dEingabe').addEventListener('cancel',()=>{eingabeLoesen&&eingabeLoesen(null);
 
 /* ---------- Moderation ---------- */
 function vorlageAnwenden(id){
+  if(String(id).startsWith('e:')){
+    const ev=eigene().find(x=>'e:'+x.id===id);if(!ev)return;
+    hostTun(()=>{eigeneAnwenden(stand,ev,!stand.zettel.length&&stand.phase==='sammeln');for(const z of stand.zettel)z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2)},['vorlage','zonen','zettel','frage','verdeckt','anonym','punkteJe','punkteVerdeckt']);
+    melde('Vorlage: '+ev.name);return;
+  }
   const v=VORLAGEN[id];if(!v)return;
   hostTun(()=>{
     const cluster=stand.zonen.filter(z=>z.art==='cluster');
@@ -1429,12 +1655,15 @@ function protokoll(){
   if(r.length){m+='\n## Ergebnis der Punktabfrage\n\n';r.forEach(e=>{m+=`${e.r}. ${e.z.text.replace(/\n/g,' ')} – ${e.n} ${e.n===1?'Punkt':'Punkte'}\n`})}
   const gruppen=[...s.zonen.map(z=>({id:z.id,name:z.name})),{id:null,name:s.zonen.length?'Ohne Bereich':'Alle Zettel'}];
   for(const g of gruppen){const zs=s.zettel.filter(z=>z.zone===g.id);if(!zs.length)continue;m+=`\n## ${g.name}\n\n`;for(const z of zs){const n=summeVon(z.id),dn=Object.keys((s.daumen||{})[z.id]||{}).length;m+=`- ${z.text.replace(/\n/g,' ')}${!s.anonym&&z.name?' ('+z.name+')':''}${n?' – '+n+' P.':''}${dn?' – '+dn+'x Daumen':''}\n`}}
+  if((s.fragen||[]).length){m+='\n## Fragen der Gruppe\n\n';for(const f of fragenSortiert())m+=`- ${f.t.replace(/\n/g,' ')} – ${Object.keys(f.st||{}).length}x hochgestimmt${f.ok?' (beantwortet)':''}\n`}
+  {const wl=(s.wolkenAlt||[]).map(x=>({frage:x.frage,l:x.l.map(([t,n])=>({t,n}))}));if(s.wolke)wl.push({frage:s.wolke.frage,l:wolkeZaehlen(s.wolke)});
+   const voll=wl.filter(x=>x.l.length);if(voll.length){m+='\n## Wortwolke\n\n';for(const x of voll)m+=`${x.frage}: ${x.l.map(e=>e.t+(e.n>1?' ('+e.n+')':'')).join(', ')}\n\n`}}
   if(s.blitz){const st=Object.values(s.blitz.stimmen);if(st.length)m+=`\n## Blitzlicht\n\n${s.blitz.frage}: Ø ${(st.reduce((a,c)=>a+c,0)/st.length).toFixed(1).replace('.',',')} bei ${st.length} Stimmen\n`}
   return m;
 }
 $('btnMd').addEventListener('click',async()=>{const m=protokoll();datei(dateiname()+'.md',new Blob([m],{type:'text/markdown'}));try{await navigator.clipboard.writeText(m);melde('Protokoll gesichert und kopiert')}catch(e){melde('Protokoll gesichert')}});
 $('btnJson').addEventListener('click',()=>{datei(dateiname()+'.json',new Blob([JSON.stringify(stand,null,1)],{type:'application/json'}));melde('JSON gesichert')});
-$('btnPng').addEventListener('click',()=>{
+function bildBlob(fertig){
   const kopf=110,c=document.createElement('canvas'),f=2;c.width=BW*f;c.height=(BH+kopf)*f;
   const g=c.getContext('2d');g.scale(f,f);g.fillStyle='#fff';g.fillRect(0,0,BW,BH+kopf);
   g.fillStyle='#14233C';g.font='600 40px "Barlow Condensed",system-ui';g.fillText(stand.titel||'Pinnwand',24,52);
@@ -1462,15 +1691,32 @@ $('btnPng').addEventListener('click',()=>{
     if(unten){g.fillStyle='#5B6B7E';g.font='13px system-ui';g.fillText(unten,z.x+14,z.y+ZH-12)}
     const r=raenge.get(z.id);if(r&&r<=3){g.beginPath();g.arc(z.x+ZW-4,z.y+4,20,0,7);g.fillStyle='#14233C';g.fill();g.fillStyle='#fff';g.font='600 22px "Barlow Condensed",system-ui';g.textAlign='center';g.fillText(r,z.x+ZW-4,z.y+12);g.textAlign='left'}
   }
-  c.toBlob(b=>{datei(dateiname()+'.png',b);melde('Bild gesichert')});
-});
+  c.toBlob(fertig);
+}
+$('btnPng').addEventListener('click',()=>bildBlob(b=>{datei(dateiname()+'.png',b);melde('Bild gesichert')}));
+function bildTeilen(){
+  bildBlob(b=>{
+    if(!b)return;const name=dateiname()+'.png';
+    try{const f=new File([b],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:stand.titel||'Pinnwand'}).catch(()=>{});return}}catch(e){}
+    datei(name,b);melde('Bild gesichert');
+  });
+}
 
 /* ---------- Start ---------- */
 let startVorlage='frei';
 function startVorlagen(){
-  const miniz={frei:'1fr',kartenabfrage:'1fr',erwartungen:'1fr 1fr 1fr',einwand:'1fr 1fr 1fr',procontra:'1fr 1fr',swot:'1fr 1fr',feedback:'1fr 1fr 1fr',parkplatz:'3fr 1fr'};
-  $('sVorlagen').innerHTML=Object.entries(VORLAGEN).map(([id,v])=>{const sp=miniz[id].split(' ').length*(id==='swot'?2:1);return`<button type="button" data-v="${id}" aria-pressed="${id===startVorlage}"><span class="mini" style="grid-template-columns:${miniz[id]}">${'<span></span>'.repeat(sp)}</span>${esc(v.name)}<small>${esc(v.info)}</small></button>`}).join('');
+  const miniz={frei:'1fr',kartenabfrage:'1fr',erwartungen:'1fr 1fr 1fr',einwand:'1fr 1fr 1fr',procontra:'1fr 1fr',swot:'1fr 1fr',feedback:'1fr 1fr 1fr',matrix:'1fr 1fr',zeitstrahl:'1fr 1fr 1fr 1fr',parkplatz:'3fr 1fr'};
+  const ei=eigene();
+  $('kEigene').hidden=!ei.length;
+  $('eigeneListe').innerHTML=ei.map(v=>`<div class="reihe"><span><b>${esc(v.name)}</b><br><span class="hinweis" style="margin:0">${v.zonen.length} Bereiche${v.frage?' · '+esc(v.frage):''}</span></span><button class="klein rot" data-ew="${esc(v.id)}">Löschen</button></div>`).join('');
+  $('sVorlagen').innerHTML=Object.entries(VORLAGEN).map(([id,v])=>{const sp=miniz[id].split(' ').length*(id==='swot'||id==='matrix'?2:1);return`<button type="button" data-v="${id}" aria-pressed="${id===startVorlage}"><span class="mini" style="grid-template-columns:${miniz[id]}">${'<span></span>'.repeat(sp)}</span>${esc(v.name)}<small>${esc(v.info)}</small></button>`}).join('')
+    +ei.map(v=>{const n=Math.max(1,Math.min(4,v.zonen.length));return`<button type="button" data-v="e:${esc(v.id)}" aria-pressed="${'e:'+v.id===startVorlage}"><span class="mini" style="grid-template-columns:repeat(${n},1fr)">${'<span></span>'.repeat(n)}</span>★ ${esc(v.name)}<small>Eigene Vorlage</small></button>`}).join('');
 }
+$('eigeneListe').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-ew]');if(!b)return;
+  if(b.dataset.sicher!=='1'){b.dataset.sicher='1';b.textContent='Wirklich löschen?';setTimeout(()=>{if(b.isConnected){b.dataset.sicher='';b.textContent='Löschen'}},4000);return}
+  eigeneSichern(eigene().filter(v=>v.id!==b.dataset.ew));if(startVorlage==='e:'+b.dataset.ew)startVorlage='frei';startVorlagen();melde('Vorlage gelöscht');
+});
 $('sVorlagen').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;startVorlage=b.dataset.v;startVorlagen()});
 function boards(){try{return JSON.parse(ls.get('wb-boards','[]'))||[]}catch(e){return[]}}
 function boardMerken(){if(!istHost)return;const l=boards().filter(b=>b.c!==code);l.unshift({c:code,t:stand.titel,d:Date.now()});ls.set('wb-boards',JSON.stringify(l.slice(0,8)))}
@@ -1489,8 +1735,10 @@ $('zuletzt').addEventListener('click',e=>{
 });
 $('btnStartseite').addEventListener('click',()=>{verteilen(true);location.href=location.pathname});
 $('btnStart').addEventListener('click',()=>{
-  const c=neuerCode(),t=$('sTitel').value.trim()||'Pinnwand',v=VORLAGEN[startVorlage],s=leer(t);
-  s.vorlage=startVorlage;s.zonen=v.zonen.map((z,i)=>({...z,id:'v'+i+startVorlage,art:'vorlage'}));s.frage=v.frage||'';s.verdeckt=!!v.verdeckt;s.anonym=!!v.anonym;
+  const c=neuerCode(),t=$('sTitel').value.trim(),s=leer(t||'Pinnwand');
+  const ev=startVorlage.startsWith('e:')?eigene().find(x=>'e:'+x.id===startVorlage):null;
+  if(ev){eigeneAnwenden(s,ev,true);if(!t&&ev.titel)s.titel=ev.titel}
+  else{const v=VORLAGEN[startVorlage]||VORLAGEN.frei;s.vorlage=startVorlage;s.zonen=v.zonen.map((z,i)=>({...z,id:'v'+i+startVorlage,art:'vorlage'}));s.frage=v.frage||'';s.verdeckt=!!v.verdeckt;s.anonym=!!v.anonym}
   ls.set('wb-stand-'+c,JSON.stringify(s));ss.set('wb-host-'+c,'1');
   location.search='?r='+c;
 });
@@ -1511,7 +1759,7 @@ function board(){
   $('seite').hidden=!istHost;$('tabs').hidden=istHost||istBeamer;$('btnStartseite').hidden=!istHost;
   $('bCode').textContent=code;$('bCode2').textContent=code;$('bDomain').textContent=location.host;
   qr($('qr'));qr($('qr2'));
-  $('selVorlage').innerHTML=Object.entries(VORLAGEN).map(([id,v])=>`<option value="${id}">${esc(v.name)}</option>`).join('');
+  vorlagenOptionen();
   verbinden();anzeigen();
 }
 

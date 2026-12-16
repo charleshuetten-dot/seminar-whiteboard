@@ -4,17 +4,20 @@ Live-Pinnwand für Seminare nach der Moderationsmethode. Die Moderation startet 
 
 ## Funktionen
 
-- **Vorlagen:** Freie Fläche, Kartenabfrage, Erwartungen, Einwandbehandlung, Pro und Contra, SWOT, Feedback (Top, Tipp, Frage), Freie Fläche mit Themenspeicher. Jederzeit wechselbar.
+- **Vorlagen:** Freie Fläche, Kartenabfrage, Erwartungen, Einwandbehandlung, Pro und Contra, SWOT, Feedback (Top, Tipp, Frage), Nutzen und Aufwand (2×2-Matrix), Zeitstrahl, Freie Fläche mit Themenspeicher. Jederzeit wechselbar. Jedes Board lässt sich als **eigene Vorlage** speichern (bleibt im Browser der Moderation); eigene Vorlagen erscheinen auf der Startseite und in der Vorlagenauswahl. Alle Bereiche lassen sich umbenennen.
 - **Ablauf in vier Schritten:** Sammeln (auf Wunsch verdeckt, mit gemeinsamem Aufdecken), Ordnen (Gruppen erfassen, verschieben, Größe ändern, umbenennen, auflösen), Punkten (1–10 Punkte je Person, kumulierbar, auf Wunsch verdeckt), Ergebnis (Rangliste mit Platz 1–3 auf der Wand). Ein großer Knopf führt jeweils zum nächsten Schritt.
 - **Timer** für alle sichtbar, ±1 Minute, Pause, in der letzten Minute rot, Gong auf Moderation und Beamer, Vibration am Handy.
 - **Blitzlicht:** Skalenfrage 1–5 mit Live-Säulen und Durchschnitt.
 - **Fokus:** eine Karte groß auf allen Bildschirmen.
+- **Gruppenarbeit:** teilt die Anwesenden zufällig in 2–6 Teams; jedes Team bekommt einen eigenen Bereich, sieht am Handy nur ihn, und seine Karten landen automatisch dort. Nachzügler kommen ins kleinste Team. „Neu mischen“, „Vorstellen“ (Team mit seinen Karten groß) und „Gruppenarbeit beenden“ (die vorherigen Bereiche kehren zurück).
+- **Fragenspeicher:** Teilnehmer stellen am Handy unter „Fragen“ anonym Fragen und stimmen hoch; die Moderation zeigt sie sortiert nach Stimmen und hakt sie als beantwortet ab.
+- **Wortwolke:** jede Person gibt bis zu drei Wörter, die Wolke wächst live; das Ergebnis kommt ins Protokoll.
 - **Reaktionen:** 👍 👏 💡 ❓ ❤️ fliegen über die Wand.
 - **Whiteboard:** Zeichenebene auf der Wand mit Stift, Marker, Pfeil, Rechteck, Kreis, Text und Radierer, sechs Farben, „Zurück“ und „Zeichnung löschen“. Die Moderation zeichnet immer, Teilnehmer nach dem Schalter „Alle dürfen zeichnen“; die anderen sehen live mit. Zeichnungen kommen mit ins Bild-Export.
 - **Mitmachen mit Spaß:** eigenes Tier-Avatar beim Beitritt, Daumen auf fremde Karten, Konfetti beim Aufdecken und beim Ergebnis (Glückwunsch ans Handy bei Platz 1–3), Zufallsrad „Wer ist dran?“ und „Zufallskarte“, Live-Ticker auf dem Beamer, Fortschrittsbalken „9 von 12 haben schon erfasst“.
 - **Namen ausblenden** für heikle Themen, **Sperren**, **Rückgängig** (Strg+Z).
 - **Beamer:** Beamer-Modus im selben Fenster (Taste B) oder eigenes Beamer-Fenster (`?r=CODE&b=1`) mit QR-Code, Raumcode und großem Timer.
-- **Handy:** Listenansicht nach Bereichen mit großen Knöpfen, wahlweise Wandansicht.
+- **Handy:** Listenansicht nach Bereichen mit großen Knöpfen, wahlweise Wandansicht. Im Ergebnis kann jeder das Bild aufs Handy holen („Ergebnis als Bild sichern“, mit Teilen-Menü, wo das Handy es kann).
 - **Sichern:** Bild (PNG), Protokoll (Markdown, wird zusätzlich kopiert), JSON.
 - **Fortsetzen:** Die Startseite listet die zuletzt moderierten Boards dieses Browsers.
 

@@ -63,7 +63,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .marke i{width:44px;height:44px;border-radius:10px;background:var(--ink);display:grid;place-items:center;flex:none;transform:rotate(-4deg)}
 .marke i::before{content:"";width:22px;height:18px;background:#FFF1B8;border-radius:2px 2px 6px 2px;transform:rotate(6deg)}
 .zuletzt{display:flex;flex-direction:column;gap:var(--a2)}
-.zuletzt .reihe{justify-content:space-between;border-top:1px solid var(--line);padding-top:var(--a2)}
+.zuletzt>.reihe{justify-content:space-between;border-top:1px solid var(--line);padding-top:var(--a2)}
 .vorlagen{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--a2);margin:var(--a3) 0}
 .vorlagen button{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;min-height:92px;padding:var(--a3);border-radius:var(--radius);white-space:normal;text-align:left;font-size:17px;line-height:1.1}
 .vorlagen button small{font:400 12.5px/1.35 system-ui,sans-serif;opacity:.8}
@@ -88,6 +88,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .beamerqr .qr{width:104px;height:104px;border:0;padding:0}
 .beamerqr .code{font-size:34px}
 #btnBeamerAus{display:none}
+.beamer #btnStartseite{display:none}
 .tabs{display:flex;gap:4px;padding:4px;margin:var(--a3) max(2vw,16px) 0;background:var(--paper);border:1px solid var(--line);border-radius:999px;align-self:stretch}
 .tabs button{flex:1;border:0}
 .bmitte{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--a4);padding:var(--a3) max(2vw,16px) var(--a4);min-height:0}
@@ -368,6 +369,7 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
       <div id="uhr" class="uhr" role="timer" aria-live="off" hidden>0:00</div>
       <div class="beamerqr"><div class="qr" id="qr2" aria-hidden="true"></div><div><span class="lbl-klein">Raumcode</span><div class="code" id="bCode2">——</div><span class="lbl-klein" id="bDomain"></span></div></div>
       <button class="klein" id="btnBeamerAus">Beamer beenden</button>
+      <button class="klein" id="btnStartseite" hidden>Startseite</button>
     </div>
   </header>
 
@@ -562,7 +564,7 @@ const TIERE=[['🦊','#F28C38'],['🐼','#5B6B7E'],['🐯','#F2A33A'],['🦁','#
 const KONFETTI=['#F2A33A','#E86A4A','#D6478F','#8A5CD1','#2F86D6','#17A2B8','#3AA76D','#FFD23F'];
 const HOST_TIER='🎓';
 const STIFTE=['#14233C','#E8473A','#2F86D6','#3AA76D','#F2A33A','#8A5CD1'];
-const WERKZEUGE=[['stift','Stift'],['marker','Marker'],['pfeil','Pfeil'],['rechteck','Rechteck'],['kreis','Kreis'],['text','Text'],['radierer','Radierer']];
+const WERKZEUGE=[['zettel','Zettel'],['stift','Stift'],['marker','Marker'],['pfeil','Pfeil'],['rechteck','Rechteck'],['kreis','Kreis'],['text','Text'],['radierer','Radierer']];
 const REAKTIONEN=[['👍','Daumen hoch'],['👏','Applaus'],['💡','Idee'],['❓','Frage'],['❤️','Herz']];
 const PHASEN=[['sammeln','Sammeln'],['clustern','Ordnen'],['punkten','Punkten'],['ergebnis','Ergebnis']];
 const S=(name,x,y,w,h)=>({name,x,y,w,h});
@@ -680,7 +682,7 @@ function ausfuehren(w,von,name){
     if(!hostIch&&(s.gesperrt||s.phase!=='sammeln'))return false;
     if(!hostIch&&s.zettel.filter(z=>z.von===von).length>=40)return false;
     const t=txt(w.text);if(!t||s.zettel.some(z=>z.id===w.id))return false;
-    const zone=s.zonen.find(z=>z.id===w.zone)||null,pos=platz(zone);
+    const hatPos=w.x!=null&&w.y!=null,zone=hatPos?null:(s.zonen.find(z=>z.id===w.zone)||null),pos=hatPos?{x:clampX(w.x),y:clampY(w.y)}:platz(zone);
     s.zettel.push({id:String(w.id).slice(0,40),text:t,farbe:(w.farbe|0)%FARBEN.length,x:pos.x,y:pos.y,von,name:String(name||'').slice(0,20),tier:(TIERE.some(t=>t[0]===w.tier)||w.tier===HOST_TIER)?w.tier:'',zone:zone?zone.id:zoneBei(pos.x+ZW/2,pos.y+ZH/2)});
     return true;
   }
@@ -954,6 +956,7 @@ function phase(p){stand.phase=p;if(p!=='sammeln')stand.verdeckt=false;stand.rang
 
 /* ---------- Overlays ---------- */
 let qrLokal=false;
+let zettelPos=null;
 let malen=false,werkzeug='stift',stiftFarbe=0,entwurf=null,fremde={},letzteMalSendung=0;
 const meineStriche=[],radiertIds=new Set();
 function overlays(){
@@ -1127,7 +1130,7 @@ $('flaeche').addEventListener('pointerdown',e=>{
 /* ---------- Whiteboard: Zeichenebene ---------- */
 const r1=v=>Math.round(Math.max(-50,Math.min(BW+50,+v||0)));
 function strichPruefen(x){
-  if(!x||!WERKZEUGE.some(w=>w[0]===x.w)||x.w==='radierer')return null;
+  if(!x||!WERKZEUGE.some(w=>w[0]===x.w)||x.w==='radierer'||x.w==='zettel')return null;
   const st={id:String(x.id||'').slice(0,40),w:x.w,f:Math.abs(x.f|0)%STIFTE.length};
   if(!st.id)return null;
   if(x.w==='stift'||x.w==='marker'){if(!Array.isArray(x.pts)||!x.pts.length)return null;st.pts=x.pts.slice(0,500).map(q=>[r1(q&&q[0]),r1(q&&q[1])])}
@@ -1184,6 +1187,7 @@ $('malfang').addEventListener('pointerdown',e=>{
   if(e.button!==0||!darfMalen())return;e.preventDefault();
   const el=$('malfang'),p=lokal(e),pt=[Math.round(p.x),Math.round(p.y)];
   try{el.setPointerCapture(e.pointerId)}catch(x){}
+  if(werkzeug==='zettel'){zettelPos={x:pt[0]-ZW/2,y:pt[1]-24};zettelDialog(null);return}
   if(werkzeug==='text'){
     eingabe('Text auf dem Whiteboard','','Text setzen').then(t=>{if(!t)return;const st={id:ichId+'-'+Date.now().toString(36),w:'text',f:stiftFarbe,t:t.slice(0,80),a:pt};fremde[st.id]={s:st,t:Date.now()};meineStriche.push(st.id);wuensche({a:'strich',s:st});zeichnungZeichnen()});
     return;
@@ -1292,14 +1296,14 @@ $('btnZufallKarte').addEventListener('click',()=>zufallStarten('karte'));
 let bearbeite=null;
 function farbenZeichnen(){$('farben').innerHTML=FARBEN.map((c,i)=>`<button type="button" class="farbe" data-i="${i}" style="background:${c}" aria-label="Farbe ${i+1}" aria-pressed="${i===farbe}"></button>`).join('')}
 function zonenZeichnen(){
-  const zs=stand.zonen;$('zZonenBox').hidden=!zs.length||!!bearbeite;
+  const zs=stand.zonen;$('zZonenBox').hidden=!zs.length||!!bearbeite||!!zettelPos;
   if(zoneWahl&&!zs.some(z=>z.id===zoneWahl))zoneWahl=null;
   if(!zoneWahl&&zs.length)zoneWahl=zs[0].id;
   $('zZonen').innerHTML=zs.map(z=>`<button type="button" data-zone="${z.id}" aria-pressed="${z.id===zoneWahl}">${esc(z.name)}</button>`).join('');
 }
 function zettelDialog(z){
   bearbeite=z;
-  if(!z&&(!hostDa||(!istHost&&(stand.gesperrt||stand.phase!=='sammeln'))))return;
+  if(!z&&(!hostDa||(!istHost&&(stand.gesperrt||stand.phase!=='sammeln')))){if(zettelPos)melde('Zettel gehen nur in der Phase Sammeln');zettelPos=null;return}
   if(z)farbe=z.farbe;
   $('dzTitel').textContent=z?'Zettel ändern':'Zettel erfassen';$('btnZOk').textContent=z?'Speichern':'Zettel erfassen';
   $('zText').value=z?z.text:'';$('zZaehler').textContent=$('zText').value.length;
@@ -1311,11 +1315,12 @@ $('zText').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.pre
 $('farben').addEventListener('click',e=>{const b=e.target.closest('.farbe');if(!b)return;farbe=+b.dataset.i;ls.set('wb-farbe',farbe);farbenZeichnen()});
 $('zZonen').addEventListener('click',e=>{const b=e.target.closest('button[data-zone]');if(!b)return;zoneWahl=b.dataset.zone;zonenZeichnen()});
 $('btnZAbbr').addEventListener('click',()=>$('dZettel').close());
+$('dZettel').addEventListener('close',()=>{zettelPos=null});
 $('fZettel').addEventListener('submit',e=>{
   const t=txt($('zText').value);
   if(!t){e.preventDefault();$('zText').focus();return}
   if(bearbeite){wuensche({a:'text',id:bearbeite.id,text:t,farbe});melde('Zettel gespeichert')}
-  else{wuensche({a:'neu',id:ichId+'-'+Date.now().toString(36),text:t,farbe,zone:zoneWahl,tier:istHost?HOST_TIER:ichTier});melde(stand.verdeckt?'Zettel verdeckt erfasst':'Zettel erfasst');summ(25)}
+  else{const w={a:'neu',id:ichId+'-'+Date.now().toString(36),text:t,farbe,zone:zoneWahl,tier:istHost?HOST_TIER:ichTier};if(zettelPos){w.x=zettelPos.x;w.y=zettelPos.y;delete w.zone}wuensche(w);melde(stand.verdeckt?'Zettel verdeckt erfasst':'Zettel erfasst');summ(25)}
   bearbeite=null;
 });
 let eingabeLoesen=null;
@@ -1454,9 +1459,18 @@ function boards(){try{return JSON.parse(ls.get('wb-boards','[]'))||[]}catch(e){r
 function boardMerken(){if(!istHost)return;const l=boards().filter(b=>b.c!==code);l.unshift({c:code,t:stand.titel,d:Date.now()});ls.set('wb-boards',JSON.stringify(l.slice(0,8)))}
 function zuletztZeichnen(){
   const l=boards();$('kZuletzt').hidden=!l.length;
-  $('zuletzt').innerHTML=l.map(b=>`<div class="reihe"><span><b>${esc(b.t||'Pinnwand')}</b><br><span class="hinweis" style="margin:0">${esc(b.c)} · ${new Date(b.d).toLocaleDateString('de-DE')}</span></span><button class="klein" data-fort="${esc(b.c)}">Fortsetzen</button></div>`).join('');
+  $('zuletzt').innerHTML=l.map(b=>`<div class="reihe"><span><b>${esc(b.t||'Pinnwand')}</b><br><span class="hinweis" style="margin:0">${esc(b.c)} · ${new Date(b.d).toLocaleDateString('de-DE')}</span></span><span class="reihe"><button class="klein rot" data-weg="${esc(b.c)}" aria-label="Board ${esc(b.t||'Pinnwand')} löschen">Löschen</button><button class="klein" data-fort="${esc(b.c)}">Fortsetzen</button></span></div>`).join('');
 }
-$('zuletzt').addEventListener('click',e=>{const b=e.target.closest('button[data-fort]');if(!b)return;ss.set('wb-host-'+b.dataset.fort,'1');location.search='?r='+b.dataset.fort});
+$('zuletzt').addEventListener('click',e=>{
+  const w=e.target.closest('button[data-weg]');
+  if(w){
+    if(w.dataset.sicher!=='1'){w.dataset.sicher='1';w.textContent='Wirklich löschen?';setTimeout(()=>{if(w.isConnected){w.dataset.sicher='';w.textContent='Löschen'}},4000);return}
+    const c=w.dataset.weg;ls.set('wb-boards',JSON.stringify(boards().filter(x=>x.c!==c)));try{localStorage.removeItem('wb-stand-'+c)}catch(x){}
+    zuletztZeichnen();melde('Board gelöscht');return;
+  }
+  const b=e.target.closest('button[data-fort]');if(!b)return;ss.set('wb-host-'+b.dataset.fort,'1');location.search='?r='+b.dataset.fort;
+});
+$('btnStartseite').addEventListener('click',()=>{verteilen(true);location.href=location.pathname});
 $('btnStart').addEventListener('click',()=>{
   const c=neuerCode(),t=$('sTitel').value.trim()||'Pinnwand',v=VORLAGEN[startVorlage],s=leer(t);
   s.vorlage=startVorlage;s.zonen=v.zonen.map((z,i)=>({...z,id:'v'+i+startVorlage,art:'vorlage'}));s.frage=v.frage||'';s.verdeckt=!!v.verdeckt;s.anonym=!!v.anonym;
@@ -1477,7 +1491,7 @@ function board(){
   if(istBeamer)document.body.classList.add('beamer');
   if(istHost){try{const s=JSON.parse(ls.get('wb-stand-'+code,'null'));if(s&&Array.isArray(s.zettel))stand={...leer(s.titel),...s}}catch(e){}boardMerken()}
   zeige('vBoard');
-  $('seite').hidden=!istHost;$('tabs').hidden=istHost||istBeamer;
+  $('seite').hidden=!istHost;$('tabs').hidden=istHost||istBeamer;$('btnStartseite').hidden=!istHost;
   $('bCode').textContent=code;$('bCode2').textContent=code;$('bDomain').textContent=location.host;
   qr($('qr'));qr($('qr2'));
   $('selVorlage').innerHTML=Object.entries(VORLAGEN).map(([id,v])=>`<option value="${id}">${esc(v.name)}</option>`).join('');

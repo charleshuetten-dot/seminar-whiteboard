@@ -19,6 +19,9 @@ Live-Pinnwand für Seminare nach der Moderationsmethode. Die Moderation startet 
 - **Beamer:** Beamer-Modus im selben Fenster (Taste B) oder eigenes Beamer-Fenster (`?r=CODE&b=1`) mit QR-Code, Raumcode und großem Timer.
 - **Handy:** Listenansicht nach Bereichen mit großen Knöpfen, wahlweise Wandansicht. Im Ergebnis kann jeder das Bild aufs Handy holen („Ergebnis als Bild sichern“, mit Teilen-Menü, wo das Handy es kann).
 - **Sichern:** Bild (PNG), Protokoll (Markdown, wird zusätzlich kopiert), JSON.
+- **Mehr Platz:** Die Wand wächst mit, sobald Inhalt den Rand erreicht (bis 6400 × 3600), und lässt sich zoomen (−/+, Strg+Mausrad, zwei Finger) und verschieben (Leertaste halten und ziehen, mittlere Maustaste, am Handy wischen). „100 %“ zeigt wieder alles.
+- **Unterboards:** „Unterboard erfassen“ legt eine Kachel auf die Wand; antippen öffnet eine eigene leere Wand, die Pfadleiste führt zurück. Unterboards lassen sich verschachteln, umbenennen, verschieben und samt Inhalt löschen. „Alle folgen mir“ holt Handys und Beamer dorthin, wo die Moderation gerade ist; das Beamer-Fenster folgt immer.
+- **Zeichnen:** Verschieben (Linien, Formen, Texte; Bausteine als Ganzes), Zettel, Stift mit Druckstufen bei Eingabestiften und Handballen-Erkennung, Marker, Text in vier Größen (auf vorhandenen Text tippen ändert ihn), Pfeil, Linie, Rechteck, Kreis, Radierer. Bausteine: 3 und 4 Kästen, 2 × 2, Prozess, Tabelle, Trichter, Pyramide, Zeitachse.
 - **Kursräume:** Für Gruppen über mehrere Termine (Startseite → „Kursräume“): fester Link statt QR-Code, optional Gruppenpasswort. Der Stand bleibt gespeichert (Netlify Blobs); die Gruppe kann auch ohne Moderation alles nachlesen und eigene Notizen erfassen, die beim nächsten Termin auf der Wand landen. Der „Moderationslink“ macht ein weiteres Gerät zur Moderation.
 - **Fortsetzen:** Die Startseite listet die zuletzt moderierten Boards dieses Browsers.
 

@@ -113,7 +113,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .zone-griff{position:absolute;right:0;bottom:0;width:30px;height:30px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 52%,#93A1B2 52%);border-radius:0 0 12px 0}
 
 /* Zettel */
-.zettel{position:absolute;width:200px;min-height:128px;padding:14px 14px 12px;border-radius:3px 3px 12px 3px;box-shadow:0 1px 1px rgba(20,35,60,.08),0 8px 16px -8px rgba(20,35,60,.32);font-size:18px;line-height:1.3;color:var(--ink);transform:rotate(var(--dreh,0deg));transition:box-shadow .15s,transform .15s;display:flex;flex-direction:column;overflow-wrap:anywhere;user-select:none;-webkit-user-select:none}
+.zettel{position:absolute;width:200px;min-height:128px;padding:14px 14px 12px;border-radius:3px 3px 12px 3px;box-shadow:0 1px 1px rgba(20,35,60,.08),0 8px 16px -8px rgba(20,35,60,.32);font-size:18px;line-height:1.3;color:var(--ink);transform:rotate(var(--dreh,0deg)) scale(var(--sk,1));transform-origin:0 0;transition:box-shadow .15s,transform .15s;display:flex;flex-direction:column;overflow-wrap:anywhere;user-select:none;-webkit-user-select:none}
 .zettel::before{content:"";position:absolute;left:50%;top:-7px;width:56px;height:16px;transform:translateX(-50%) rotate(-2deg);background:rgba(255,255,255,.55);border:1px solid rgba(20,35,60,.06)}
 .zettel.ziehbar{cursor:grab;touch-action:none}
 .zettel.zieht{cursor:grabbing;transform:rotate(0) scale(1.06);box-shadow:0 24px 36px -14px rgba(20,35,60,.5);z-index:60;transition:none}
@@ -126,7 +126,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .zettel.rueck.meins::after{content:none}
 .zettel.pop{animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
 .zettel.flip{animation:flip .7s var(--verz,0ms) both cubic-bezier(.3,1.3,.5,1)}
-@keyframes pop{from{transform:rotate(var(--dreh)) scale(.5);opacity:0}}
+@keyframes pop{from{transform:rotate(var(--dreh)) scale(calc(var(--sk,1)*.5));opacity:0}}
 @keyframes flip{from{transform:rotate(var(--dreh)) perspective(600px) rotateY(100deg);filter:brightness(.4)}}
 .zk{position:absolute;top:-18px;right:-8px;display:none;gap:4px;z-index:2}
 .zettel:hover .zk,.zettel:focus-within .zk{display:flex}
@@ -320,6 +320,8 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
 .malleiste button[data-m="an"]{padding:0 16px}
 .malleiste{position:relative}
 .malzeile{position:absolute;left:8px;top:calc(100% + 6px);z-index:60;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:calc(100% - 16px);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 10px 24px -14px rgba(20,35,60,.45)}
+.malzeile.nurhinweis{pointer-events:none;animation:hinweisWeg 7s forwards}
+@keyframes hinweisWeg{0%,80%{opacity:1}100%{opacity:0;visibility:hidden}}
 .malhinweis{font-size:14px;color:var(--grau);padding:0 6px}
 .malleiste .trenner{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
 .stiftfarbe{width:32px;min-height:32px;height:32px;padding:0!important;border-radius:50%;border:2px solid var(--paper);box-shadow:0 0 0 1.5px var(--line)}
@@ -333,6 +335,11 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
 .malfang.nwse{cursor:nwse-resize}
 .malfang.nesw{cursor:nesw-resize}
 .auswahlleiste{position:absolute;z-index:45;display:flex;gap:6px;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 24px -14px rgba(20,35,60,.45)}
+.aw-farben{display:flex;gap:4px;align-items:center;padding:0 4px;border-right:1px solid var(--line)}
+.farbpunkt{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.farbpunkt.fuell{background:color-mix(in srgb,var(--c) 22%,#fff);border:3px solid var(--c)}
+.farbpunkt.leer{background:linear-gradient(135deg,#fff 45%,var(--rot) 46%,var(--rot) 54%,#fff 55%)}
+.inlinetext{position:absolute;z-index:46;min-width:120px;padding:2px 4px;border:2px dashed #2F86D6;border-radius:6px;background:rgba(255,255,255,.92);font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:700;line-height:1.15;resize:none;overflow:hidden;outline:none}
 .bs-bild{width:46px;height:30px;flex:none;color:var(--ink)}
 [data-bs]{gap:8px}
 [data-bs][aria-pressed="true"] .bs-bild{color:#fff}
@@ -458,6 +465,7 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
     <div class="malleiste" id="malleiste" role="toolbar" aria-label="Zeichnen" hidden></div>
     <div class="rahmen" id="rahmen">
       <div class="huelle" id="huelle">
+ <textarea id="inlineText" class="inlinetext" rows="1" hidden aria-label="Text auf der Wand" placeholder="Text …"></textarea>
         <div id="auswahlLeiste" class="auswahlleiste" role="toolbar" aria-label="Auswahl" hidden><button class="klein" data-aw="doppeln" title="Strg+D">Duplizieren</button><button class="klein rot" data-aw="weg" title="Entf oder Rücktaste">Löschen</button></div>
         <div class="flaeche" id="flaeche">
           <div id="zonen"></div>
@@ -702,6 +710,7 @@ const HOST_TIER='🎓';
 const STIFTE=['#14233C','#E8473A','#2F86D6','#3AA76D','#F2A33A','#8A5CD1'];
 const WERKZEUGE=[['auswahl','✋ Auswählen'],['zettel','Zettel'],['stift','Stift'],['marker','Marker'],['text','Text'],['pfeil','Pfeil'],['linie','Linie'],['rechteck','Rechteck'],['kreis','Kreis'],['bausteine','Bausteine'],['radierer','Radierer']];
 const INTERN=['form'];
+const RASTER=28;
 const TEXTGROESSEN=[['S',22],['M',30],['L',44],['XL',64]];
 /* Formbausteine: Gruppen aus Rechtecken, Linien, Pfeilen und Flaechen, relativ zum Einfuegepunkt. */
 const BAUSTEINE=[
@@ -888,6 +897,28 @@ function ausfuehren(w,von,name){
     for(const x of l){if(x.pts)x.pts.forEach(v);if(x.a)v(x.a);if(x.b)v(x.b);if(x.w==='text')x.g=Math.max(12,Math.min(200,Math.round((x.g||30)*Math.sqrt(sx*sy))))}
     return true;
   }
+  if(w.a==='strich-stil'){
+    const ids=new Set((w.ids||[]).slice(0,80).map(String));let n=0;
+    for(const x of s.striche||[])if(ids.has(x.id)&&(hostIch||(x.von===von&&s.zeichnenAlle&&!s.gesperrt))){if(w.f!=null)x.f=Math.abs(w.f|0)%STIFTE.length;if(w.fl!=null&&['rechteck','kreis','form'].includes(x.w)){const v=Math.max(0,Math.min(STIFTE.length,w.fl|0));if(v)x.fl=v;else delete x.fl}n++}
+    return n>0;
+  }
+  if(w.a==='zettel-tf'){
+    let n=0;
+    for(const e of (Array.isArray(w.l)?w.l:[]).slice(0,80)){
+      const z=s.zettel.find(q=>q.id===e.id);if(!z)continue;
+      if(!hostIch&&(z.von!==von||s.phase!=='sammeln'||s.gesperrt))continue;
+      mitWand(bOf(z),()=>{if(e.x!=null)z.x=clampX(+e.x);if(e.y!=null)z.y=clampY(+e.y)});
+      if(e.sk!=null){const v=Math.max(.5,Math.min(3,+e.sk||1));if(Math.abs(v-1)<.02)delete z.sk;else z.sk=+v.toFixed(2)}
+      z.zone=zoneBei(z.x+ZW/2,z.y+ZH/2,bOf(z));n++;
+    }
+    return n>0;
+  }
+  if(w.a==='zettel-weg'){
+    const ids=new Set((w.ids||[]).slice(0,80).map(String)),vor=s.zettel.length;
+    s.zettel=s.zettel.filter(z=>!(ids.has(z.id)&&(hostIch||(z.von===von&&s.phase==='sammeln'&&!s.gesperrt))));
+    for(const id of ids)if(!s.zettel.some(z=>z.id===id)){delete s.punkte[id];if(s.daumen)delete s.daumen[id];if(s.fokus===id)s.fokus=null}
+    return s.zettel.length!==vor;
+  }
   if(w.a==='striche-weg'){
     const ids=new Set((w.ids||[]).slice(0,60).map(String)),vor=(s.striche||[]).length;
     s.striche=(s.striche||[]).filter(x=>!(ids.has(x.id)&&(hostIch||(x.von===von&&s.zeichnenAlle&&!s.gesperrt))));
@@ -895,7 +926,7 @@ function ausfuehren(w,von,name){
   }
   if(w.a==='strich-text'){
     const x=(s.striche||[]).find(q=>q.id===w.id&&q.w==='text');if(!x||!(hostIch||(x.von===von&&s.zeichnenAlle&&!s.gesperrt)))return false;
-    const t=String(w.t||'').trim().slice(0,120);if(!t)return false;x.t=t;if(TEXTGROESSEN.some(q=>q[1]===w.g))x.g=w.g;return true;
+    const t=String(w.t||'').replace(/\r/g,'').trim().slice(0,300);if(!t)return false;x.t=t;if(w.g)x.g=Math.max(12,Math.min(200,Math.round(+w.g)));return true;
   }
   if(w.a==='strich-weg'){
     const l=s.striche||[],i=l.findIndex(x=>x.id===w.id);if(i<0)return false;
@@ -942,7 +973,8 @@ function wuensche(w){
   let rueck=null;
   if(w.a==='neu')rueck=()=>{stand.zettel=stand.zettel.filter(z=>z.id!==w.id)};
   else if(w.a==='strich')rueck=()=>{stand.striche=(stand.striche||[]).filter(x=>x.id!==w.s.id)};
-  else if(['striche','strich-zieh','strich-text','strich-skal','striche-weg'].includes(w.a)){const kopie=klon(stand.striche||[]);rueck=()=>{stand.striche=kopie}}
+  else if(['zettel-tf','zettel-weg'].includes(w.a)){const kopie=klon(stand.zettel),pk=klon(stand.punkte);rueck=()=>{stand.zettel=kopie;stand.punkte=pk}}
+  else if(['striche','strich-zieh','strich-text','strich-skal','striche-weg','strich-stil'].includes(w.a)){const kopie=klon(stand.striche||[]);rueck=()=>{stand.striche=kopie}}
   else if(w.a==='strich-weg'){const l=stand.striche||[],i=l.findIndex(x=>x.id===w.id);if(i>=0){const kopie=klon(l[i]);rueck=()=>{stand.striche=stand.striche||[];if(!stand.striche.some(x=>x.id===kopie.id))stand.striche.splice(Math.min(i,stand.striche.length),0,kopie)}}}
   else if(['zieh','text','weg'].includes(w.a)){
     const i=stand.zettel.findIndex(z=>z.id===w.id);
@@ -1070,7 +1102,7 @@ function wandZeichnen(){
     if(el._sig!==sig){
       el._sig=sig;
       el.className='zettel'+(sicht?'':' rueck')+(meins(z)?' meins':'')+(darfZiehen(z)?' ziehbar':'')+(stand.fokus===z.id?' fokus':'');
-      el.style.background=FARBEN[z.farbe]||FARBEN[0];
+      el.style.background=FARBEN[z.farbe]||FARBEN[0];el.style.setProperty('--sk',z.sk||1);
       el.style.setProperty('--dreh',dreh(z.id)+'deg');
       el.setAttribute('aria-label',sicht?'Zettel: '+z.text:'Verdeckter Zettel');
       el.innerHTML=zettelHtml(z,rang);
@@ -1198,7 +1230,7 @@ function phase(p){stand.phase=p;if(p!=='sammeln')stand.verdeckt=false;stand.rang
 /* ---------- Overlays ---------- */
 let qrLokal=false;
 let zettelPos=null;
-let malen=false,werkzeug='stift',stiftFarbe=0,entwurf=null,fremde={},letzteMalSendung=0,ziehStriche=null,textGroesse=30,baustein='k3',stiftZeit=0,auswahl=null,geist=null;
+let malen=false,werkzeug='stift',stiftFarbe=0,entwurf=null,fremde={},letzteMalSendung=0,ziehStriche=null,textGroesse=30,baustein='k3',stiftZeit=0,auswahl=null,geist=null,lasso=null,hilfslinien=null,einrasten=ls.get('wb-einrasten','1')!=='0';
 const meineStriche=[],radiertIds=new Set();
 function overlays(){
   const s=stand;
@@ -1377,8 +1409,8 @@ $('flaeche').addEventListener('pointerdown',e=>{
     const z=finde(zel.dataset.id);if(!z||!darfZiehen(z))return;
     const x0=z.x,y0=z.y;
     ziehen(e,zel,{
-      bewege(d){zugId=z.id;zel.classList.add('zieht');zel.style.left=clampX(x0+d.x)+'px';zel.style.top=clampY(y0+d.y)+'px'},
-      fertig(bewegt,d){zel.classList.remove('zieht');zugId=null;if(bewegt)wuensche({a:'zieh',id:z.id,x:x0+d.x,y:y0+d.y});if(spaeter){spaeter=false;anzeigen()}}
+      bewege(d){zugId=z.id;zel.classList.add('zieht');const q=zRaster(x0+d.x,y0+d.y,e);zel.style.left=clampX(q.x)+'px';zel.style.top=clampY(q.y)+'px'},
+      fertig(bewegt,d){zel.classList.remove('zieht');zugId=null;if(bewegt){const q=zRaster(x0+d.x,y0+d.y,e);wuensche({a:'zieh',id:z.id,x:q.x,y:q.y})}if(spaeter){spaeter=false;anzeigen()}}
     });
     return;
   }
@@ -1405,17 +1437,19 @@ function strichPruefen(x){
   if(!x||!(WERKZEUGE.some(w=>w[0]===x.w)||INTERN.includes(x.w))||['radierer','zettel','auswahl','bausteine'].includes(x.w))return null;
   const st={id:String(x.id||'').slice(0,40),w:x.w,f:Math.abs(x.f|0)%STIFTE.length};
   if(x.gr)st.gr=String(x.gr).slice(0,40);
+  if(x.fl&&['rechteck','kreis','form'].includes(x.w))st.fl=Math.max(0,Math.min(STIFTE.length,x.fl|0));
   if(!st.id)return null;
   st.wb=String(x.wb||'h').slice(0,20);
   if(x.w==='stift'||x.w==='marker'||x.w==='form'){if(!Array.isArray(x.pts)||!x.pts.length)return null;st.pts=x.pts.slice(0,x.w==='form'?12:800).map(q=>{const p=[r1(q&&q[0]),r1(q&&q[1])];if(q&&q[2])p.push(Math.max(1,Math.min(9,q[2]|0)));return p})}
-  else if(x.w==='text'){const t=String(x.t||'').trim().slice(0,120);if(!t||!x.a)return null;st.t=t;st.a=[r1(x.a[0]),r1(x.a[1])];st.g=Math.max(12,Math.min(200,Math.round(+x.g||30)))}
+  else if(x.w==='text'){const t=String(x.t||'').replace(/\r/g,'').trim().slice(0,300);if(!t||!x.a)return null;st.t=t;st.a=[r1(x.a[0]),r1(x.a[1])];st.g=Math.max(12,Math.min(200,Math.round(+x.g||30)));if(x.m)st.m=1}
   else{if(!x.a||!x.b)return null;st.a=[r1(x.a[0]),r1(x.a[1])];st.b=[r1(x.b[0]),r1(x.b[1])]}
   return st;
 }
 function darfMalen(){return!istBeamer&&hostDa&&(istHost||(!!stand.zeichnenAlle&&!stand.gesperrt))}
 function strichSvg(st){
   const c=STIFTE[st.f]||STIFTE[0];
-  if(st.w==='form')return`<polygon points="${st.pts.map(q=>q[0]+','+q[1]).join(' ')}" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>`;
+  const fl=st.fl?`fill="${STIFTE[st.fl-1]}" fill-opacity=".2"`:'fill="none"';
+  if(st.w==='form')return`<polygon points="${st.pts.map(q=>q[0]+','+q[1]).join(' ')}" ${fl} stroke="${c}" stroke-width="4" stroke-linejoin="round"/>`;
   if(st.w==='linie'){const [x1,y1]=st.a,[x2,y2]=st.b;return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`}
   if(st.pts&&st.w==='stift'&&st.pts.some(q=>q[2])){
     // Druckstufen: jeder Abschnitt bekommt seine eigene Breite
@@ -1425,10 +1459,11 @@ function strichSvg(st){
     return h+'</g>';
   }
   if(st.pts){const d=st.pts.map((q,i)=>(i?'L':'M')+q[0]+' '+q[1]).join('')+(st.pts.length===1?'l0.1 0':'');return`<path d="${d}" fill="none" stroke="${c}" stroke-width="${st.w==='marker'?22:4}" stroke-linecap="round" stroke-linejoin="round"${st.w==='marker'?' opacity=".35"':''}/>`}
+  if(st.w==='text'){const g=st.g||30,z=st.t.split('\n');return`<text x="${st.a[0]}" y="${st.a[1]}" fill="${c}" font-size="${g}" font-weight="700" font-family="Barlow Condensed,system-ui,sans-serif"${st.m?' text-anchor="middle"':''}>${z.map((t,i)=>`<tspan x="${st.a[0]}" dy="${i?g*1.15:0}">${esc(t)||' '}</tspan>`).join('')}</text>`}
   if(st.w==='text')return`<text x="${st.a[0]}" y="${st.a[1]}" fill="${c}" font-size="${st.g||30}" font-weight="700" font-family="Barlow Condensed,system-ui,sans-serif">${esc(st.t)}</text>`;
   const [x1,y1]=st.a,[x2,y2]=st.b;
-  if(st.w==='rechteck')return`<rect x="${Math.min(x1,x2)}" y="${Math.min(y1,y2)}" width="${Math.abs(x2-x1)}" height="${Math.abs(y2-y1)}" rx="8" fill="none" stroke="${c}" stroke-width="4"/>`;
-  if(st.w==='kreis')return`<ellipse cx="${(x1+x2)/2}" cy="${(y1+y2)/2}" rx="${Math.abs(x2-x1)/2}" ry="${Math.abs(y2-y1)/2}" fill="none" stroke="${c}" stroke-width="4"/>`;
+  if(st.w==='rechteck')return`<rect x="${Math.min(x1,x2)}" y="${Math.min(y1,y2)}" width="${Math.abs(x2-x1)}" height="${Math.abs(y2-y1)}" rx="8" ${fl} stroke="${c}" stroke-width="4"/>`;
+  if(st.w==='kreis')return`<ellipse cx="${(x1+x2)/2}" cy="${(y1+y2)/2}" rx="${Math.abs(x2-x1)/2}" ry="${Math.abs(y2-y1)/2}" ${fl} stroke="${c}" stroke-width="4"/>`;
   const a=Math.atan2(y2-y1,x2-x1),L=22,sp=.45,q1=[x2-L*Math.cos(a-sp),y2-L*Math.sin(a-sp)],q2=[x2-L*Math.cos(a+sp),y2-L*Math.sin(a+sp)];
   return`<g stroke="${c}" fill="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><polygon points="${x2},${y2} ${q1[0].toFixed(1)},${q1[1].toFixed(1)} ${q2[0].toFixed(1)},${q2[1].toFixed(1)}"/></g>`;
 }
@@ -1437,10 +1472,12 @@ function zeichnungZeichnen(){
   for(const k in fremde)if(ids.has(k)||j-fremde[k].t>4000)delete fremde[k];
   const zs=ziehStriche,tf=zs?(zs.sx?`translate(${zs.ax} ${zs.ay}) scale(${zs.sx} ${zs.sy}) translate(${-zs.ax} ${-zs.ay})`:`translate(${zs.dx} ${zs.dy})`):'';
   const sv=st=>zs&&zs.ids.has(st.id)?`<g transform="${tf}" opacity=".75">${strichSvg(st)}</g>`:strichSvg(st);
-  if(auswahl){for(const id of [...auswahl.ids])if(!l.some(x=>x.id===id&&hier(x)))auswahl.ids.delete(id);if(!auswahl.ids.size)auswahl=null}
+  if(auswahl){for(const id of [...auswahl.ids])if(!l.some(x=>x.id===id&&hier(x)))auswahl.ids.delete(id);for(const id of [...auswahl.zt])if(!stand.zettel.some(z=>z.id===id&&hier(z)))auswahl.zt.delete(id);if(auswahlLeer())auswahl=null}
   let h=l.filter(hier).map(sv).join('')+Object.values(fremde).filter(f=>hier(f.s)).map(f=>strichSvg(f.s)).join('');
   if(entwurf)h+=strichSvg(entwurf);
   if(geist&&werkzeug==='bausteine'&&malen)h+=`<g opacity=".45" stroke-dasharray="14 10">${bausteinTeile(geist.id,geist.x,geist.y).map(t=>strichSvg({...t,f:stiftFarbe})).join('')}</g>`;
+  if(lasso)h+=`<rect x="${Math.min(lasso.x0,lasso.x1)}" y="${Math.min(lasso.y0,lasso.y1)}" width="${Math.abs(lasso.x1-lasso.x0)}" height="${Math.abs(lasso.y1-lasso.y0)}" fill="#2F86D6" fill-opacity=".08" stroke="#2F86D6" stroke-width="${1.5/k}" stroke-dasharray="${6/k} ${4/k}"/>`;
+  if(hilfslinien)for(const g of hilfslinien)h+=g.x!=null?`<line x1="${g.x}" y1="0" x2="${g.x}" y2="${BH}" stroke="#D6478F" stroke-width="${1.5/k}"/>`:`<line x1="0" y1="${g.y}" x2="${BW}" y2="${g.y}" stroke="#D6478F" stroke-width="${1.5/k}"/>`;
   if(auswahl&&malen&&werkzeug==='auswahl'){let b=umrissVon(auswahl.ids);if(b){
     if(zs){const t=zs.sx?(x,y)=>[zs.ax+(x-zs.ax)*zs.sx,zs.ay+(y-zs.ay)*zs.sy]:(x,y)=>[x+zs.dx,y+zs.dy];const a=t(b.x0,b.y0),c=t(b.x1,b.y1);b={x0:Math.min(a[0],c[0]),y0:Math.min(a[1],c[1]),x1:Math.max(a[0],c[0]),y1:Math.max(a[1],c[1])}}
     const p=10/k,r=9/k;
@@ -1458,25 +1495,32 @@ function malleisteZeichnen(){
   $('wandleer').classList.toggle('aus',!!malen);
   $('malfang').hidden=!malen;$('malfang').classList.toggle('radierer',werkzeug==='radierer');$('malfang').classList.toggle('auswahl',werkzeug==='auswahl');
   if(werkzeug!=='auswahl'&&auswahl){auswahl=null;zeichnungZeichnen()}if(werkzeug!=='bausteine'&&geist){geist=null;zeichnungZeichnen()}
-  const sig=[malen,werkzeug,stiftFarbe,istHost,textGroesse,baustein].join('|');
+  const sig=[malen,werkzeug,stiftFarbe,istHost,textGroesse,baustein,einrasten].join('|');
   if(l._sig===sig)return;l._sig=sig;
   let h='';
   if(malen)h+=WERKZEUGE.map(([w,n])=>`<button data-w="${w}" aria-pressed="${w===werkzeug}">${n}</button>`).join('')
     +'<span class="trenner"></span>'+STIFTE.map((c,i)=>`<button class="stiftfarbe" data-f="${i}" style="background:${c}" aria-label="Stiftfarbe ${i+1}" aria-pressed="${i===stiftFarbe}"></button>`).join('')
     +(werkzeug==='text'?'<span class="trenner"></span>'+TEXTGROESSEN.map(([n,g])=>`<button data-tg="${g}" aria-pressed="${g===textGroesse}" aria-label="Textgröße ${n}">${n}</button>`).join(''):'')
     +(werkzeug==='bausteine'?'<span class="malzeile">'+BAUSTEINE.map(([id,n])=>`<button data-bs="${id}" aria-pressed="${id===baustein}">${bausteinBild(id)}${n}</button>`).join('')+'<span class="malhinweis">dann auf die Wand tippen – die Vorschau zeigt, wo er landet</span></span>':'')
-    +(werkzeug==='auswahl'?'<span class="malzeile"><span class="malhinweis">Antippen wählt aus · ziehen verschiebt · Ecken ändern die Größe (Umschalt: frei) · Entf löscht · Esc hebt auf</span></span>':'')
-    +(werkzeug==='text'?'<span class="malzeile"><span class="malhinweis">Auf die Wand tippen für neuen Text, auf vorhandenen Text tippen zum Ändern</span></span>':'')
+    +(werkzeug==='auswahl'?'<span class="malzeile nurhinweis"><span class="malhinweis">Antippen wählt aus · Rahmen aufziehen oder Umschalt+Klick für mehrere · Ecken ändern die Größe · Doppelklick in eine Form schreibt hinein · Entf löscht · Esc hebt auf</span></span>':'')
+    +(werkzeug==='text'?'<span class="malzeile nurhinweis"><span class="malhinweis">Tippen und direkt schreiben · Enter fertig, Umschalt+Enter neue Zeile, Esc verwirft · vorhandenen Text antippen zum Ändern</span></span>':'')
+    +`<span class="trenner"></span><button data-m="rasten" aria-pressed="${einrasten}" title="Ausrichten an Raster und Hilfslinien; Alt beim Ziehen schaltet kurz aus">Einrasten</button>`
     +'<span class="trenner"></span><button data-m="zurueck">Zurück</button>'+(istHost?'<button data-m="leeren" class="rot">Zeichnung löschen</button>':'');
   l.innerHTML=h;
 }
 function umriss(st){
   let xs=[],ys=[];
-  if(st.w==='text'){const g=st.g||30;return{x0:st.a[0],y0:st.a[1]-g,x1:st.a[0]+st.t.length*g*.5,y1:st.a[1]+g*.3}}
+  if(st.w==='text'){const g=st.g||30,z=st.t.split('\n'),w=Math.max(...z.map(t=>t.length))*g*.5,x0=st.m?st.a[0]-w/2:st.a[0];return{x0,y0:st.a[1]-g,x1:x0+w,y1:st.a[1]+g*.3+(z.length-1)*g*1.15}}
   for(const q of st.pts||[st.a,st.b])if(q){xs.push(q[0]);ys.push(q[1])}
   return{x0:Math.min(...xs),y0:Math.min(...ys),x1:Math.max(...xs),y1:Math.max(...ys)};
 }
-function umrissVon(ids){let b=null;for(const st of stand.striche||[])if(ids.has(st.id)){const u=umriss(st);b=b?{x0:Math.min(b.x0,u.x0),y0:Math.min(b.y0,u.y0),x1:Math.max(b.x1,u.x1),y1:Math.max(b.y1,u.y1)}:u}return b}
+const zRect=z=>{const sk=z.sk||1;return{x0:z.x,y0:z.y,x1:z.x+ZW*sk,y1:z.y+ZH*sk}};
+const vereinen=(b,u)=>b?{x0:Math.min(b.x0,u.x0),y0:Math.min(b.y0,u.y0),x1:Math.max(b.x1,u.x1),y1:Math.max(b.y1,u.y1)}:u;
+function umrissVon(ids,zt){let b=null;for(const st of stand.striche||[])if(ids.has(st.id))b=vereinen(b,umriss(st));
+  for(const z of stand.zettel)if((zt||(auswahl&&auswahl.zt)||new Set()).has(z.id))b=vereinen(b,zRect(z));return b}
+function zettelUnter(x,y){const l=stand.zettel.filter(z=>hier(z)&&darfZiehen(z));for(let i=l.length-1;i>=0;i--){const r=zRect(l[i]);if(x>=r.x0&&x<=r.x1&&y>=r.y0&&y<=r.y1)return l[i]}return null}
+function auswahlLeer(){return!auswahl||(!auswahl.ids.size&&!auswahl.zt.size)}
+function neueAuswahl(ids,zt){auswahl={ids:ids||new Set(),zt:zt||new Set()};if(auswahlLeer())auswahl=null}
 function darfStrich(st){return hier(st)&&(istHost||st.von===ichId)}
 function bausteinBild(id){
   const d=BAUSTEINE.find(q=>q[0]===id);if(!d)return'';const t=d[2]();let mx=1,my=1;
@@ -1487,36 +1531,82 @@ function bausteinBild(id){
 function bausteinTeile(id,cx,cy){
   const def=BAUSTEINE.find(q=>q[0]===id)||BAUSTEINE[0],teile=def[2]();let mx=0,my=0;
   for(const t of teile)for(const q of t.pts||[t.a,t.b]){mx=Math.max(mx,q[0]);my=Math.max(my,q[1])}
-  const ox=Math.round(cx-mx/2),oy=Math.round(cy-my/2),v=q=>[q[0]+ox,q[1]+oy];
+  let ox=Math.round(cx-mx/2),oy=Math.round(cy-my/2);if(einrasten){ox=Math.round(ox/RASTER)*RASTER;oy=Math.round(oy/RASTER)*RASTER}const v=q=>[q[0]+ox,q[1]+oy];
   return teile.map(t=>({w:t.w,...(t.pts?{pts:t.pts.map(v)}:{a:v(t.a),b:v(t.b)})}));
 }
 function auswahlLeiste(){
   const el=$('auswahlLeiste');const b=auswahl&&malen&&werkzeug==='auswahl'&&!ziehStriche?umrissVon(auswahl.ids):null;
+  if(b){const nurZ=!auswahl.ids.size,mitFl=[...auswahl.ids].some(id=>{const x=(stand.striche||[]).find(q=>q.id===id);return x&&['rechteck','kreis','form'].includes(x.w)});
+    const sig=nurZ+'|'+mitFl;if(el._sig!==sig){el._sig=sig;el.innerHTML=(nurZ?'':`<span class="aw-farben" aria-label="Linienfarbe">${STIFTE.map((c,i)=>`<button class="farbpunkt" data-awf="${i}" style="--c:${c}" aria-label="Linienfarbe ${i+1}"></button>`).join('')}</span>`)+(mitFl?`<span class="aw-farben" aria-label="Füllung"><button class="farbpunkt leer" data-awfl="0" aria-label="Ohne Füllung"></button>${STIFTE.map((c,i)=>`<button class="farbpunkt fuell" data-awfl="${i+1}" style="--c:${c}" aria-label="Füllung ${i+1}"></button>`).join('')}</span>`:'')+'<button class="klein" data-aw="doppeln" title="Strg+D">Duplizieren</button><button class="klein rot" data-aw="weg" title="Entf oder Rücktaste">Löschen</button>'}}
   el.hidden=!b;if(!b)return;
-  const x=Math.max(0,(b.x0-10/k)*k),y=(b.y0-10/k)*k-52;
-  el.style.left=x+'px';el.style.top=Math.max(4,y)+'px';
+  const x=Math.max(0,(b.x0-10/k)*k);let y=(b.y0-10/k)*k-56;
+  if(y<4)y=(b.y1+10/k)*k+10;
+  el.style.left=x+'px';el.style.top=y+'px';
 }
 function griffBei(x,y){
-  if(!auswahl)return null;const b=umrissVon(auswahl.ids);if(!b)return null;const p=10/k,t=16/k;
+  if(auswahlLeer())return null;const b=umrissVon(auswahl.ids);if(!b)return null;const p=10/k,t=16/k;
   const ecken=[['nw',b.x0-p,b.y0-p,b.x1,b.y1],['ne',b.x1+p,b.y0-p,b.x0,b.y1],['se',b.x1+p,b.y1+p,b.x0,b.y0],['sw',b.x0-p,b.y1+p,b.x1,b.y0]];
   for(const [n,cx,cy,ax,ay] of ecken)if(Math.abs(x-cx)<t&&Math.abs(y-cy)<t)return{n,ax,ay,w:b.x1-b.x0||1,h:b.y1-b.y0||1};
   return null;
 }
-function imRahmen(x,y){if(!auswahl)return false;const b=umrissVon(auswahl.ids),p=10/k;return!!b&&x>=b.x0-p&&x<=b.x1+p&&y>=b.y0-p&&y<=b.y1+p}
+function imRahmen(x,y){if(auswahlLeer())return false;const b=umrissVon(auswahl.ids),p=10/k;return!!b&&x>=b.x0-p&&x<=b.x1+p&&y>=b.y0-p&&y<=b.y1+p}
 function strichUnter(x,y){const l=(stand.striche||[]).filter(darfStrich);for(let i=l.length-1;i>=0;i--)if(trifft(l[i],x,y))return l[i];return null}
 function gruppeVon(st){const l=(stand.striche||[]).filter(darfStrich);return new Set(st.gr?l.filter(x=>x.gr===st.gr).map(x=>x.id):[st.id])}
-function auswahlSetzen(ids){auswahl=ids&&ids.size?{ids}:null;zeichnungZeichnen()}
-function auswahlLoeschen(){if(!auswahl)return;const ids=[...auswahl.ids];auswahl=null;wuensche({a:'striche-weg',ids});zeichnungZeichnen();melde(ids.length===1?'Gelöscht – Strg+Z holt es zurück':ids.length+' Teile gelöscht – Strg+Z holt sie zurück')}
+function zRaster(x,y,e){if(!einrasten||(e&&e.altKey))return{x,y};return{x:Math.round(x/(RASTER/2))*(RASTER/2),y:Math.round(y/(RASTER/2))*(RASTER/2)}}
+function zettelVorschau(dx,dy,sk){
+  if(!auswahl)return;for(const id of auswahl.zt){const el=knoten.get(id),z=finde(id);if(!el||!z)continue;
+    if(sk&&sk.sx){const f=Math.sqrt(sk.sx*sk.sy);el.style.left=(sk.ax+(z.x-sk.ax)*sk.sx)+'px';el.style.top=(sk.ay+(z.y-sk.ay)*sk.sy)+'px';el.style.setProperty('--sk',(z.sk||1)*f)}
+    else{el.style.left=(z.x+dx)+'px';el.style.top=(z.y+dy)+'px';el.style.setProperty('--sk',z.sk||1)}}
+}
+function rasten(b,dx,dy){
+  // Hilfslinien an Kanten und Mitten anderer Objekte, sonst Raster
+  const T=8/k,ziele={x:[],y:[]};
+  const nimm=u=>{ziele.x.push(u.x0,(u.x0+u.x1)/2,u.x1);ziele.y.push(u.y0,(u.y0+u.y1)/2,u.y1)};
+  for(const st of stand.striche||[])if(hier(st)&&!(auswahl&&auswahl.ids.has(st.id)))nimm(umriss(st));
+  for(const z of stand.zettel)if(hier(z)&&!(auswahl&&auswahl.zt.has(z.id)))nimm(zRect(z));
+  for(const z of stand.zonen)if(hier(z))nimm({x0:z.x,y0:z.y,x1:z.x+z.w,y1:z.y+z.h});
+  const linien=[];
+  const achse=(a0,a1,d,liste,key)=>{const kand=[a0+d,(a0+a1)/2+d,a1+d];let best=null;
+    for(const c of kand)for(const t of liste){const diff=t-c;if(Math.abs(diff)<=T&&(!best||Math.abs(diff)<Math.abs(best.diff)))best={diff,t}}
+    if(best){linien.push({[key]:best.t});return d+best.diff}
+    return Math.round((a0+d)/RASTER)*RASTER-a0};
+  return{dx:Math.round(achse(b.x0,b.x1,dx,ziele.x,'x')),dy:Math.round(achse(b.y0,b.y1,dy,ziele.y,'y')),linien};
+}
+let inlineZiel=null;
+function inlineOeffnen(x,y,g,mitte,start,ziel){
+  const ta=$('inlineText');inlineZiel=ziel;ta.hidden=false;ta.value=start||'';
+  ta.style.fontSize=(g*k)+'px';ta.style.color=STIFTE[ziel.f!=null?ziel.f:stiftFarbe];
+  const breite=Math.max(160,(Math.max(6,...(start||'').split('\n').map(t=>t.length))*g*.55)*k);
+  ta.style.width=breite+'px';ta.style.left=((mitte?x*k-breite/2:x*k)-6)+'px';ta.style.top=((y-g)*k-6)+'px';ta.style.textAlign=mitte?'center':'left';
+  const hoch=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'};hoch();ta.oninput=hoch;
+  setTimeout(()=>{ta.focus();ta.select()},0);
+}
+function inlineFertig(ok){
+  const ta=$('inlineText');if(ta.hidden)return;const t=ta.value.replace(/\s+$/,'');ta.hidden=true;const z=inlineZiel;inlineZiel=null;if(!ok||!z)return;
+  if(z.id){if(t)wuensche({a:'strich-text',id:z.id,t,g:z.g});else wuensche({a:'striche-weg',ids:[z.id]});return}
+  if(!t)return;const st={id:ichId+'-'+Date.now().toString(36),w:'text',f:stiftFarbe,t:t.slice(0,300),a:[Math.round(z.x),Math.round(z.y)],g:z.g,wb:aktB,...(z.m?{m:1}:{}),...(z.gr?{gr:z.gr}:{})};
+  fremde[st.id]={s:st,t:Date.now()};meineStriche.push(st.id);wuensche({a:'strich',s:st});zeichnungZeichnen();
+}
+function textNeu(x,y,mitte,gr){inlineOeffnen(x,y,textGroesse,mitte,'',{x,y,g:textGroesse,m:mitte,gr})}
+function textBearbeiten(st){const u=umriss(st);inlineOeffnen(st.m?(u.x0+u.x1)/2:u.x0,st.a[1],st.g||30,!!st.m,st.t,{id:st.id,g:st.g||30,f:st.f})}
+function textInForm(form){const u=umriss(form),gr=form.gr||null;const g=Math.min(textGroesse,Math.max(16,Math.round((u.y1-u.y0)/5)));inlineOeffnen((u.x0+u.x1)/2,(u.y0+u.y1)/2+g*.35,g,true,'',{x:(u.x0+u.x1)/2,y:(u.y0+u.y1)/2+g*.35,g,m:true,gr})}
+$('inlineText').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();inlineFertig(true)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();inlineFertig(false)}});
+$('inlineText').addEventListener('blur',()=>inlineFertig(true));
+$('inlineText').addEventListener('pointerdown',e=>e.stopPropagation());
+function auswahlSetzen(ids){neueAuswahl(ids);zeichnungZeichnen()}
+function auswahlLoeschen(){if(!auswahl)return;const ids=[...auswahl.ids],zt=[...auswahl.zt];auswahl=null;if(ids.length)wuensche({a:'striche-weg',ids});if(zt.length)wuensche({a:'zettel-weg',ids:zt});zeichnungZeichnen();const n=ids.length+zt.length;melde(n===1?'Gelöscht – Strg+Z holt es zurück':n+' Teile gelöscht – Strg+Z holt sie zurück')}
 function auswahlDoppeln(){
-  if(!auswahl)return;const gr=ichId+'-'+Date.now().toString(36),alt=(stand.striche||[]).filter(x=>auswahl.ids.has(x.id));
+  if(auswahlLeer())return;const gr=ichId+'-'+Date.now().toString(36),alt=(stand.striche||[]).filter(x=>auswahl.ids.has(x.id));
   const l=alt.map((x,i)=>{const c=klon(x);c.id=gr+'-'+i;if(alt.length>1||x.gr)c.gr=gr;else delete c.gr;delete c.von;const v=q=>{q[0]+=40;q[1]+=40};if(c.pts)c.pts.forEach(v);if(c.a)v(c.a);if(c.b&&Array.isArray(c.b))v(c.b);return c});
-  wuensche({a:'striche',l});auswahl={ids:new Set(l.map(x=>x.id))};zeichnungZeichnen();
+  if(l.length)wuensche({a:'striche',l});
+  const nz=new Set();for(const z of stand.zettel.filter(z=>auswahl.zt.has(z.id))){const id=ichId+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);nz.add(id);wuensche({a:'neu',id,text:z.text,farbe:z.farbe,x:z.x+40,y:z.y+40,wb:aktB,tier:istHost?HOST_TIER:ichTier})}
+  neueAuswahl(new Set(l.map(x=>x.id)),nz);zeichnungZeichnen();
 }
 function trifft(st,x,y){
   const R=14,seg=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((x-a[0])*dx+(y-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(x-(a[0]+t*dx),y-(a[1]+t*dy))};
   if(st.pts){const r=st.w==='marker'?18:R;for(let i=0;i<st.pts.length;i++)if(seg(st.pts[i],st.pts[i+1]||st.pts[i])<r)return true;return false}
   if(st.w==='form'){const p=st.pts;for(let i=0;i<p.length;i++)if(seg(p[i],p[(i+1)%p.length])<R)return true;return false}
-  if(st.w==='text'){const g=st.g||30;return x>=st.a[0]-8&&x<=st.a[0]+st.t.length*g*.5+8&&y>=st.a[1]-g-2&&y<=st.a[1]+g*.35}
+  if(st.w==='text'){const u=umriss(st);return x>=u.x0-8&&x<=u.x1+8&&y>=u.y0-2&&y<=u.y1+4}
   const [x1,y1]=st.a,[x2,y2]=st.b;
   if(st.w==='pfeil')return seg(st.a,st.b)<R;
   if(st.w==='rechteck'){const e=[[x1,y1],[x2,y1],[x2,y2],[x1,y2]];for(let i=0;i<4;i++)if(seg(e[i],e[(i+1)%4])<R)return true;return false}
@@ -1534,19 +1624,29 @@ function radiere(x,y){
     if(werkzeug==='bausteine'&&e.pointerType!=='touch'){geist={id:baustein,x:Math.round(p.x),y:Math.round(p.y)};zeichnungZeichnen();return}
     if(werkzeug!=='auswahl'){el.classList.remove('greifbar','nwse','nesw');return}
     const g=griffBei(p.x,p.y);el.classList.toggle('nwse',!!g&&(g.n==='nw'||g.n==='se'));el.classList.toggle('nesw',!!g&&(g.n==='ne'||g.n==='sw'));
-    el.classList.toggle('greifbar',!g&&(!!strichUnter(p.x,p.y)||imRahmen(p.x,p.y)));
+    el.classList.toggle('greifbar',!g&&(!!zettelUnter(p.x,p.y)||!!strichUnter(p.x,p.y)||imRahmen(p.x,p.y)));
   });
  });
  $('malfang').addEventListener('pointerleave',()=>{if(geist){geist=null;zeichnungZeichnen()}});}
 $('auswahlLeiste').addEventListener('pointerdown',e=>e.stopPropagation());
-$('auswahlLeiste').addEventListener('click',e=>{const b=e.target.closest('[data-aw]');if(!b)return;if(b.dataset.aw==='weg')auswahlLoeschen();if(b.dataset.aw==='doppeln')auswahlDoppeln()});
+$('malfang').addEventListener('dblclick',e=>{
+  if(werkzeug!=='auswahl')return;const p=lokal(e);
+  const t=[...(stand.striche||[])].reverse().find(st=>st.w==='text'&&darfStrich(st)&&trifft(st,p.x,p.y));if(t){textBearbeiten(t);return}
+  const f=[...(stand.striche||[])].reverse().find(st=>['rechteck','form','kreis'].includes(st.w)&&darfStrich(st)&&(u=>p.x>=u.x0&&p.x<=u.x1&&p.y>=u.y0&&p.y<=u.y1)(umriss(st)));if(f)textInForm(f);
+});
+$('auswahlLeiste').addEventListener('click',e=>{
+  const f=e.target.closest('[data-awf]'),fl=e.target.closest('[data-awfl]');
+  if(f&&auswahl){wuensche({a:'strich-stil',ids:[...auswahl.ids],f:+f.dataset.awf});return}
+  if(fl&&auswahl){wuensche({a:'strich-stil',ids:[...auswahl.ids],fl:+fl.dataset.awfl});return}
+  const b=e.target.closest('[data-aw]');if(!b)return;if(b.dataset.aw==='weg')auswahlLoeschen();if(b.dataset.aw==='doppeln')auswahlDoppeln()});
 document.addEventListener('keydown',e=>{
-  if(!auswahl||!malen||werkzeug!=='auswahl'||e.target.closest('input,textarea,select,dialog'))return;
+  if(auswahlLeer()||!malen||werkzeug!=='auswahl'||e.target.closest('input,textarea,select,dialog'))return;
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();auswahlLoeschen();return}
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();auswahl=null;zeichnungZeichnen();return}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'){e.preventDefault();auswahlDoppeln();return}
   const pf={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
-  if(pf){e.preventDefault();const d=e.shiftKey?50:10;wuensche({a:'strich-zieh',ids:[...auswahl.ids],dx:pf[0]*d,dy:pf[1]*d})}
+  if(pf){e.preventDefault();const d=e.shiftKey?50:10;if(auswahl.ids.size)wuensche({a:'strich-zieh',ids:[...auswahl.ids],dx:pf[0]*d,dy:pf[1]*d});const l=stand.zettel.filter(q=>auswahl.zt.has(q.id)).map(q=>({id:q.id,x:q.x+pf[0]*d,y:q.y+pf[1]*d}));if(l.length)wuensche({a:'zettel-tf',l})}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){e.preventDefault();neueAuswahl(new Set((stand.striche||[]).filter(darfStrich).map(x=>x.id)),new Set(stand.zettel.filter(z=>hier(z)&&darfZiehen(z)).map(z=>z.id)));zeichnungZeichnen()}
 },true);
 $('malfang').addEventListener('pointerdown',e=>{
   if(e.button!==0||!darfMalen())return;e.preventDefault();
@@ -1561,35 +1661,68 @@ $('malfang').addEventListener('pointerdown',e=>{
     for(const st of l){fremde[st.id]={s:st,t:Date.now()};meineStriche.push(st.id)}
     wuensche({a:'striche',l});geist=null;
     // Wie in Miro: nach dem Einfuegen ist der Baustein ausgewaehlt und laesst sich sofort ziehen oder skalieren
-    werkzeug='auswahl';auswahl={ids:new Set(l.map(x=>x.id))};$('malleiste')._sig=null;malleisteZeichnen();zeichnungZeichnen();
+    werkzeug='auswahl';neueAuswahl(new Set(l.map(x=>x.id)));$('malleiste')._sig=null;malleisteZeichnen();zeichnungZeichnen();
     melde(def[1]+' eingefügt – an den Ecken größer ziehen, mit „Text“ beschriften');
     return;
   }
   if(werkzeug==='auswahl'){
     const griff=griffBei(pt[0],pt[1]);
     if(griff){
-      const ids=auswahl.ids;ziehStriche={ids,ax:griff.ax,ay:griff.ay,sx:1,sy:1};el.classList.add(griff.n==='nw'||griff.n==='se'?'nwse':'nesw');
+      const ids=auswahl.ids;ziehStriche={ids,ax:griff.ax,ay:griff.ay,sx:1,sy:1};
+      if(auswahl.zt.size&&!ids.size){/* nur Zettel: immer proportional */}el.classList.add(griff.n==='nw'||griff.n==='se'?'nwse':'nesw');
       const mv=m=>{const q=lokal(m);let sx=(q.x-griff.ax)/((griff.n==='nw'||griff.n==='sw')?-griff.w:griff.w),sy=(q.y-griff.ay)/((griff.n==='nw'||griff.n==='ne')?-griff.h:griff.h);
         sx=Math.max(.15,Math.min(8,sx));sy=Math.max(.15,Math.min(8,sy));if(!m.shiftKey){const f=Math.max(sx,sy);sx=sy=f}
-        ziehStriche.sx=+sx.toFixed(3);ziehStriche.sy=+sy.toFixed(3);zeichnungZeichnen()};
+        ziehStriche.sx=+sx.toFixed(3);ziehStriche.sy=+sy.toFixed(3);zettelVorschau(0,0,ziehStriche);zeichnungZeichnen()};
       const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.classList.remove('nwse','nesw');
-        const z=ziehStriche;ziehStriche=null;if(z&&(Math.abs(z.sx-1)>.02||Math.abs(z.sy-1)>.02))wuensche({a:'strich-skal',ids:[...z.ids],ax:Math.round(z.ax),ay:Math.round(z.ay),sx:z.sx,sy:z.sy});zeichnungZeichnen()};
+        const z=ziehStriche;ziehStriche=null;
+        if(z&&(Math.abs(z.sx-1)>.02||Math.abs(z.sy-1)>.02)){if(z.ids.size)wuensche({a:'strich-skal',ids:[...z.ids],ax:Math.round(z.ax),ay:Math.round(z.ay),sx:z.sx,sy:z.sy});
+          const f=Math.sqrt(z.sx*z.sy),l=stand.zettel.filter(q=>auswahl&&auswahl.zt.has(q.id)).map(q=>({id:q.id,x:Math.round(z.ax+(q.x-z.ax)*z.sx),y:Math.round(z.ay+(q.y-z.ay)*z.sy),sk:(q.sk||1)*f}));if(l.length)wuensche({a:'zettel-tf',l})}
+        zettelVorschau(0,0);zeichnungZeichnen()};
       el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
       return;
     }
-    const tr=strichUnter(pt[0],pt[1]);
-    if(tr&&!(auswahl&&auswahl.ids.has(tr.id)))auswahl={ids:gruppeVon(tr)};
-    else if(!tr&&!imRahmen(pt[0],pt[1])){auswahl=null;zeichnungZeichnen();try{el.releasePointerCapture(e.pointerId)}catch(x){}return}
+    const zt=zettelUnter(pt[0],pt[1]),tr=zt?null:strichUnter(pt[0],pt[1]);
+    const istDrin=(zt&&auswahl&&auswahl.zt.has(zt.id))||(tr&&auswahl&&auswahl.ids.has(tr.id));
+    if(e.shiftKey&&(zt||tr)){
+      // Umschalt+Klick: zur Auswahl hinzufuegen oder herausnehmen
+      const a=auswahl||{ids:new Set(),zt:new Set()};
+      if(zt){a.zt.has(zt.id)?a.zt.delete(zt.id):a.zt.add(zt.id)}else{const g=gruppeVon(tr),weg=a.ids.has(tr.id);for(const id of g)weg?a.ids.delete(id):a.ids.add(id)}
+      neueAuswahl(a.ids,a.zt);zeichnungZeichnen();try{el.releasePointerCapture(e.pointerId)}catch(x){}return;
+    }
+    if(zt&&!istDrin)neueAuswahl(new Set(),new Set([zt.id]));
+    else if(tr&&!istDrin)neueAuswahl(gruppeVon(tr));
+    else if(!zt&&!tr&&!imRahmen(pt[0],pt[1])){
+      // Rahmen aufziehen: alles, was er beruehrt, wird ausgewaehlt
+      auswahl=null;lasso={x0:pt[0],y0:pt[1],x1:pt[0],y1:pt[1]};zeichnungZeichnen();
+      const mv=m=>{const q=lokal(m);lasso.x1=Math.round(q.x);lasso.y1=Math.round(q.y);zeichnungZeichnen()};
+      const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);
+        const r={x0:Math.min(lasso.x0,lasso.x1),y0:Math.min(lasso.y0,lasso.y1),x1:Math.max(lasso.x0,lasso.x1),y1:Math.max(lasso.y0,lasso.y1)};lasso=null;
+        const schneidet=u=>u.x0<=r.x1&&u.x1>=r.x0&&u.y0<=r.y1&&u.y1>=r.y0;
+        if(r.x1-r.x0>4||r.y1-r.y0>4){const ids=new Set();for(const st of (stand.striche||[]).filter(darfStrich))if(schneidet(umriss(st)))for(const id of gruppeVon(st))ids.add(id);
+          neueAuswahl(ids,new Set(stand.zettel.filter(z=>hier(z)&&darfZiehen(z)&&schneidet(zRect(z))).map(z=>z.id)))}
+        zeichnungZeichnen()};
+      el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+      return;
+    }
+    const b0=umrissVon(auswahl.ids);
     ziehStriche={ids:auswahl.ids,dx:0,dy:0};el.classList.add('greift');zeichnungZeichnen();
-    const mv=m=>{const q=lokal(m);ziehStriche.dx=Math.round(q.x-pt[0]);ziehStriche.dy=Math.round(q.y-pt[1]);zeichnungZeichnen()};
+    const mv=m=>{const q=lokal(m);let dx=Math.round(q.x-pt[0]),dy=Math.round(q.y-pt[1]);
+      hilfslinien=null;if(einrasten&&!m.altKey&&b0){const r=rasten(b0,dx,dy);dx=r.dx;dy=r.dy;hilfslinien=r.linien}
+      ziehStriche.dx=dx;ziehStriche.dy=dy;zettelVorschau(dx,dy);zeichnungZeichnen()};
     const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.classList.remove('greift');
-      const z=ziehStriche;ziehStriche=null;if(z&&(Math.abs(z.dx)>2||Math.abs(z.dy)>2))wuensche({a:'strich-zieh',ids:[...z.ids],dx:z.dx,dy:z.dy});zeichnungZeichnen()};
+      const z=ziehStriche;ziehStriche=null;hilfslinien=null;
+      if(z&&(Math.abs(z.dx)>2||Math.abs(z.dy)>2)){if(z.ids.size)wuensche({a:'strich-zieh',ids:[...z.ids],dx:z.dx,dy:z.dy});
+        const l=stand.zettel.filter(q=>auswahl&&auswahl.zt.has(q.id)).map(q=>({id:q.id,x:q.x+z.dx,y:q.y+z.dy}));if(l.length)wuensche({a:'zettel-tf',l})}
+      zettelVorschau(0,0);zeichnungZeichnen()};
     el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
     return;
   }
   if(werkzeug==='text'){
     const vorh=[...(stand.striche||[])].reverse().find(st=>st.w==='text'&&hier(st)&&(istHost||st.von===ichId)&&trifft(st,pt[0],pt[1]));
-    if(vorh){eingabe('Text ändern',vorh.t,'Speichern').then(t=>{if(t)wuensche({a:'strich-text',id:vorh.id,t:t.slice(0,120),g:textGroesse})});return}
+    if(vorh){textBearbeiten(vorh);return}
+    const form=[...(stand.striche||[])].reverse().find(st=>['rechteck','form','kreis'].includes(st.w)&&darfStrich(st)&&(u=>pt[0]>=u.x0&&pt[0]<=u.x1&&pt[1]>=u.y0&&pt[1]<=u.y1)(umriss(st)));
+    // In einem Baustein gehoert der Text zur Gruppe und wandert mit
+    textNeu(pt[0],pt[1]+Math.round(textGroesse*.35),false,form?form.gr||null:null);return;
     eingabe('Text auf dem Whiteboard','','Text setzen').then(t=>{if(!t)return;const st={id:ichId+'-'+Date.now().toString(36),w:'text',f:stiftFarbe,t:t.slice(0,120),a:[pt[0],pt[1]+Math.round(textGroesse*.35)],g:textGroesse,wb:aktB};fremde[st.id]={s:st,t:Date.now()};meineStriche.push(st.id);wuensche({a:'strich',s:st});zeichnungZeichnen()});
     return;
   }
@@ -1629,6 +1762,7 @@ $('malleiste').addEventListener('click',e=>{
   if(b.dataset.w)werkzeug=b.dataset.w;
   if(b.dataset.f!=null)stiftFarbe=+b.dataset.f;
   if(b.dataset.tg)textGroesse=+b.dataset.tg;
+  if(b.dataset.m==='rasten'){einrasten=!einrasten;ls.set('wb-einrasten',einrasten?'1':'0');melde(einrasten?'Einrasten an':'Einrasten aus')}
   if(b.dataset.bs)baustein=b.dataset.bs;
   if(b.dataset.m==='zurueck'){
     const eigene=(stand.striche||[]).filter(x=>x.von===ichId),ids=new Set(eigene.map(x=>x.id));
@@ -2160,6 +2294,7 @@ function bildBlob(fertig){
   }
   const raenge=new Map(ranking().map(e=>[e.z.id,e.r]));
   for(const z of stand.zettel.filter(hier)){
+    const sk=z.sk||1;g.save();g.translate(z.x*(1-sk),z.y*(1-sk));g.scale(sk,sk);
     g.save();g.shadowColor='rgba(20,35,60,.22)';g.shadowBlur=10;g.shadowOffsetY=4;rr(z.x,z.y,ZW,ZH,6);g.fillStyle=FARBEN[z.farbe]||FARBEN[0];g.fill();g.restore();
     g.fillStyle='#14233C';g.font=(z.text.length>80?'15px':'17px')+' system-ui';const lh=z.text.length>80?19:22;let y=z.y+30,zeile='';
     for(const wort of z.text.split(/\s+/)){const t=zeile?zeile+' '+wort:wort;if(g.measureText(t).width>ZW-28&&zeile){g.fillText(zeile,z.x+14,y);y+=lh;zeile=wort}else zeile=t;if(y>z.y+ZH-28)break}
@@ -2167,6 +2302,7 @@ function bildBlob(fertig){
     const n=summeVon(z.id),unten=[!stand.anonym&&z.name?z.name:'',n?n+' P.':''].filter(Boolean).join(' · ');
     if(unten){g.fillStyle='#5B6B7E';g.font='13px system-ui';g.fillText(unten,z.x+14,z.y+ZH-12)}
     const r=raenge.get(z.id);if(r&&r<=3){g.beginPath();g.arc(z.x+ZW-4,z.y+4,20,0,7);g.fillStyle='#14233C';g.fill();g.fillStyle='#fff';g.font='600 22px "Barlow Condensed",system-ui';g.textAlign='center';g.fillText(r,z.x+ZW-4,z.y+12);g.textAlign='left'}
+    g.restore();
   }
   c.toBlob(fertig);
 }

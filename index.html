@@ -942,7 +942,7 @@ function demoTakt(){
   if(s.wolke&&s.wolke.offen&&((s.wolke.w||{})[id]||[]).length<2)w={a:'wort',t:wahl(DEMO_WOERTER)};
   else if(s.blitz&&s.blitz.offen&&!s.blitz.stimmen[id])w={a:'stimme',n:2+Math.floor(Math.random()*4)};
   else if(s.phase==='punkten'){if(fremd.length&&punkteVon(id)<s.punkteJe)w={a:'punkt',id:wahl(fremd).id,d:1}}
-  else if(s.fragenAn&&Math.random()<.3){const f=(s.fragen||[]).filter(f=>f.von!==id&&!(f.st||{})[id]);w=f.length&&Math.random()<.6?{a:'frage-hoch',id:wahl(f).id}:{a:'frage-neu',id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:wahl(DEMO_FRAGEN)}}
+  else if(s.fragenAn&&Math.random()<.3){const f=(s.fragen||[]).filter(f=>f.von!==id&&!(f.st||{})[id]);const neu=DEMO_FRAGEN.filter(t=>!(s.fragen||[]).some(x=>x.t===t));w=f.length&&(Math.random()<.6||!neu.length)?{a:'frage-hoch',id:wahl(f).id}:neu.length?{a:'frage-neu',id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:wahl(neu)}:null}
   else if(s.phase==='sammeln'&&!s.gesperrt&&demo.n<demo.texte.length&&Math.random()<.75){
     const zs=s.zonen.filter(z=>hier(z)&&z.art!=='cluster');
     w={a:'neu',id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),text:demo.texte[demo.n++],farbe:Math.floor(Math.random()*FARBEN.length),tier:p.tier,wb:aktB,zone:zs.length?wahl(zs).id:null};

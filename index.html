@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14233C">
 <title>Seminar-Pinnwand</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<link rel="preload" href="vendor/barlow-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Schrift liegt im Repo (vendor/), damit keine Daten an Google gehen. */
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(vendor/barlow-condensed-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(vendor/barlow-condensed-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 /* cockpit-ui 2.0: Werte aus dem Dozenten-Cockpit. Farbe gehoert dem Status;
    Zettelfarben sind Inhalt der Teilnehmer und tragen keinen Status. */
 :root{--bg:#F2F4F6;--paper:#FFFFFF;--ink:#14233C;--ink-hover:#0D1829;--grau:#5B6B7E;--line:#D9DFE7;
@@ -251,6 +253,22 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
 .zonenwahl{display:flex;gap:6px;flex-wrap:wrap}
 .zonenwahl button{min-height:var(--h-klein);font-size:16px}
 .zaehler{font-size:var(--s-klein);color:var(--grau);text-align:right}
+dialog.recht{width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 48px);overflow:auto}
+.recht .tabs{margin:0 0 var(--a3)}
+.recht .tabs button{background:transparent;color:var(--ink);opacity:1}
+.recht .tabs button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.recht h3{font:600 var(--s-karte)/1.25 var(--knopf);margin:var(--a4) 0 var(--a2)}
+.recht p,.recht li{font-size:var(--s-text);line-height:1.5;margin:0 0 var(--a2)}
+.recht ul{padding-left:1.2em;margin:0 0 var(--a2)}
+.rechtfuss{display:flex;gap:var(--a2);justify-content:center;flex-wrap:wrap;margin:var(--a5) 0 var(--a3)}
+.rechtfuss button{background:none;border:0;box-shadow:none;color:var(--grau);min-height:44px;padding:0 var(--a2);font:500 var(--s-klein) var(--knopf);text-decoration:underline;cursor:pointer}
+.rechtfuss button:hover{color:var(--ink)}
+.beamer .rechtfuss{display:none}
+.traeger{display:flex;align-items:center;gap:var(--a2);font:600 var(--s-klein)/1.2 var(--knopf);color:var(--grau);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+.traeger img{max-height:40px;max-width:180px;object-fit:contain}
+.beamer .traeger img{max-height:56px;max-width:240px}
+#btnVorfuehren[aria-pressed="true"]{background:var(--ink);color:#fff}
+.vorlagen .ablauf small b{font-weight:600}
 .dlg-fuss{display:flex;gap:var(--a2);justify-content:flex-end;flex-wrap:wrap;margin-top:var(--a4)}
 
 .ava{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:15px;line-height:1;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
@@ -299,6 +317,14 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
 .pfad button{min-height:var(--h-klein);padding:0 10px;border:0;background:none;font:inherit;color:var(--blau);cursor:pointer;border-radius:8px}
 .pfad button:hover{background:var(--blau-dim)}
 .pfad b{color:var(--ink);padding:0 10px}
+.pfad{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:thin}
+.pfad button{white-space:nowrap;flex:none;border:1px solid transparent}
+.pfad button[aria-current]{background:var(--ink);color:#fff}
+.pfad .bl-n{display:inline-block;min-width:22px;padding:0 6px;border-radius:99px;background:var(--blau-dim);color:var(--ink);font-size:14px;text-align:center}
+.pfad button[aria-current] .bl-n{background:rgba(255,255,255,.22);color:#fff}
+.wl-links{min-width:0;flex:1 1 300px}
+.wl-links:has(.pfad button){flex-basis:100%}
+.beamer .rahmen{scrollbar-width:none}.beamer .rahmen::-webkit-scrollbar{display:none}
 .zoomknoepfe{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #zoomWert{min-width:78px}
 .rolle-tn .nurhost,.beamer .wandleiste .nurhost{display:none}
@@ -401,9 +427,21 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
     <div class="zuletzt" id="zuletzt"></div>
   </div>
   <div class="karte">
+    <div class="karte-kopf"><h2>Bildungsträger</h2><span class="hilfe" tabindex="0" data-tip="Name und Logo erscheinen oben auf neuen Boards, im Beamer und im Fotoprotokoll. Das Logo bleibt nur in diesem Browser; den Namen sehen alle im Raum.">?</span></div>
+    <label class="lbl-klein" for="tName">Name</label>
+    <input id="tName" placeholder="z. B. Akademie Musterstadt" maxlength="60">
+    <div class="reihe" style="margin-top:var(--a3)">
+      <img id="tLogoVorschau" alt="Logo" hidden style="max-height:48px;max-width:160px">
+      <button type="button" id="btnLogo">Logo wählen</button>
+      <button type="button" class="klein rot" id="btnLogoWeg" hidden>Logo entfernen</button>
+      <input type="file" id="tLogo" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
+    </div>
+  </div>
+  <div class="karte">
     <h2 style="margin-bottom:var(--a3)">Beitreten</h2>
     <div class="reihe"><input id="sCode" placeholder="Raumcode, z. B. K7M2QX" maxlength="6" aria-label="Raumcode" autocapitalize="characters" style="text-transform:uppercase"><button id="btnBeitritt">Beitreten</button></div>
   </div>
+<div class="rechtfuss"><button type="button" data-recht="impressum">Impressum</button><button type="button" data-recht="datenschutz">Datenschutz</button></div>
 </section>
 
 <!-- Name -->
@@ -418,12 +456,14 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
     <button class="haupt" id="btnName">Mitmachen</button>
     <p class="hinweis">Keine Nachnamen, keine Kunden- oder Personendaten eintragen.</p>
   </div>
+<div class="rechtfuss"><button type="button" data-recht="impressum">Impressum</button><button type="button" data-recht="datenschutz">Datenschutz</button></div>
 </section>
 
 <!-- Board -->
 <div id="vBoard" hidden>
   <header class="bkopf" id="bKopf">
     <div style="flex:1 1 300px">
+      <div class="traeger" id="bMarke" hidden><img id="bLogo" alt="" hidden><span id="bTraeger"></span></div>
       <h1 id="bTitel">Pinnwand</h1>
       <p id="bFrage" class="frage"></p>
       <div class="reihe">
@@ -432,6 +472,7 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
         <span id="bAnzahl" class="chip neutral">0 dabei</span>
         <span id="bSperre" class="chip offen" hidden>gesperrt</span>
         <span id="bTeam" class="chip neutral" hidden></span>
+        <span id="bDemo" class="chip neutral" hidden>Vorführung · simulierte Gruppe</span>
       </div>
       <div class="fortschritt" id="fortschritt" hidden><span id="fsText"></span><div class="balkenspur"><i id="fsBalken"></i></div></div>
     </div>
@@ -506,6 +547,10 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
         <div style="margin-top:6px">
           <button id="btnQrGross" style="width:100%">QR-Code groß zeigen</button>
         </div>
+        <div class="reihe" style="margin-top:6px;flex-wrap:nowrap" id="vorfuehrBox">
+          <button id="btnVorfuehren" aria-pressed="false" style="flex:1">Vorführen</button>
+          <span class="hilfe" tabindex="0" data-tip="Für Präsentationen vor Bildungsträgern: Sieben simulierte Teilnehmende erfassen Zettel, vergeben Punkte, stellen Fragen und füllen die Wortwolke – je nachdem, welchen Schritt du gerade zeigst. Nur auf deinem Gerät; beenden nimmt sie wieder heraus.">?</span>
+        </div>
         <p class="hinweis" id="testHinweis" hidden>Testmodus: verbindet nur Fenster dieses Browsers. Für echte Teilnehmer die Supabase-Angaben in config.js eintragen.</p>
       </div>
 
@@ -553,6 +598,7 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
           <button id="btnZufallKarte">Zufallskarte</button>
         </div>
         <span class="lbl-klein" style="margin-top:var(--a3)">Ergebnis sichern</span>
+        <button id="btnFoto" style="width:100%;margin-bottom:6px">Fotoprotokoll (PDF)</button>
         <div class="raster2">
           <button id="btnPng">Als Bild</button>
           <button id="btnMd">Als Protokoll</button>
@@ -584,6 +630,7 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
       </div>
     </aside>
   </main>
+  <div class="rechtfuss"><button type="button" data-recht="impressum">Impressum</button><button type="button" data-recht="datenschutz">Datenschutz</button></div>
 
   <footer class="leiste" id="leiste" hidden></footer>
 </div>
@@ -608,6 +655,52 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
   <div class="rangliste" id="rangInhalt"></div>
   <div class="ov-fuss" id="rangFuss"></div>
 </div></div>
+
+<!-- Impressum und Datenschutz -->
+<dialog id="dRecht" class="recht" aria-labelledby="rechtTitel">
+  <nav class="tabs" aria-label="Rechtliches" style="margin-bottom:var(--a3)"><button type="button" data-rt="impressum" aria-pressed="true">Impressum</button><button type="button" data-rt="datenschutz" aria-pressed="false">Datenschutz</button></nav>
+  <div id="rtImpressum">
+    <h2 id="rechtTitel">Impressum</h2>
+    <h3>Angaben gemäß § 5 Digitale-Dienste-Gesetz</h3>
+    <p>SCC Service Center GmbH<br>Gierather Str. 121<br>51069 Köln</p>
+    <p>Vertreten durch den Geschäftsführer Charles Christopher Hütten</p>
+    <h3>Registereintrag</h3>
+    <p>Amtsgericht Köln, HRB 126596</p>
+    <h3>Kontakt</h3>
+    <p>Telefon: 0177 9693268<br>E-Mail: <a href="mailto:info@scc-office.com">info@scc-office.com</a></p>
+  </div>
+  <div id="rtDatenschutz" hidden>
+    <h2>Datenschutzhinweis zur Seminar-Pinnwand</h2>
+    <h3>Verantwortlich</h3>
+    <p>SCC Service Center GmbH, Gierather Str. 121, 51069 Köln, Geschäftsführer Charles Christopher Hütten, E-Mail <a href="mailto:info@scc-office.com">info@scc-office.com</a></p>
+    <h3>Wofür es die Pinnwand gibt</h3>
+    <p>Die Pinnwand begleitet Seminare: Die Seminarleitung zeigt die Wand, die Teilnehmenden erfassen Ideen, vergeben Punkte und stellen Fragen am eigenen Gerät. Sie brauchen kein Benutzerkonto, keine E-Mail-Adresse und keinen Nachnamen.</p>
+    <h3>Welche Daten wir verarbeiten</h3>
+    <ul>
+      <li><b>Vorname oder Spitzname und Tier-Bildzeichen</b>, damit Sie im Raum erkennbar sind. Alle im Raum sehen diese Angaben.</li>
+      <li><b>Zettel, Punkte, Daumen, Wörter der Wortwolke und Zeichnungen</b> für die Arbeit im Seminar. Zettel können mit Ihrem Vornamen erscheinen.</li>
+      <li><b>Fragen an die Seminarleitung</b> werden ohne Ihren Namen angezeigt.</li>
+      <li><b>Angaben im Speicher Ihres Browsers</b> (localStorage): eine zufällige Kennung, Vorname, Bildzeichen, Ansicht und, falls gesetzt, das Gruppenpasswort eines Kursraums. Damit kommen Sie nach einem gesperrten Handy wieder hinein. Bleibt, bis Sie den Browserspeicher löschen.</li>
+      <li><b>Technische Zugriffsdaten</b> (zum Beispiel IP-Adresse, Zeitpunkt, Browser) in den Protokollen unserer Dienstleister, für den sicheren Betrieb. Gelöscht nach den Fristen der Dienstleister.</li>
+    </ul>
+    <p>Bitte tragen Sie keine Nachnamen, keine Kunden- oder sonstigen Personendaten ein.</p>
+    <h3>Wo und wie lange gespeichert wird</h3>
+    <p><b>Raum mit Raumcode:</b> Die Beiträge werden live zwischen den Geräten übertragen und nicht auf einem Server gespeichert. Den Stand hält nur der Browser der Seminarleitung, bis sie das Board löscht.</p>
+    <p><b>Kursraum mit festem Link:</b> Der Stand der Pinnwand wird gespeichert, damit die Gruppe über mehrere Termine daran weiterarbeiten kann. Speicherort ist Frankfurt am Main (EU). Er bleibt gespeichert, bis die Seminarleitung den Kursraum löscht.</p>
+    <h3>Rechtsgrundlage</h3>
+    <p>Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist die Durchführung des Seminars mit gemeinsamer Pinnwand und der sichere technische Betrieb.</p>
+    <h3>Dienstleister</h3>
+    <ul>
+      <li><b>Supabase Inc.</b> (USA) für die Echtzeit-Übertragung; Server in Paris (EU).</li>
+      <li><b>Netlify Inc.</b> (USA) für die Auslieferung der Seite und die Speicherung der Kursräume; Speicherort Frankfurt am Main (EU). Anfragen zum Kursraum können auf Servern in den USA verarbeitet werden.</li>
+    </ul>
+    <p>Mit beiden bestehen Verträge zur Auftragsverarbeitung mit EU-Standardvertragsklauseln. Weil beide ihren Sitz in den USA haben, lässt sich ein Zugriff von US-Behörden nicht vollständig ausschließen; wir halten die Daten deshalb so gering wie möglich. Schriften und Programmbibliotheken liefern wir selbst aus; es werden keine Inhalte von Google oder anderen Fremdservern nachgeladen. Es gibt keine Werbung, keine Analyse- oder Tracking-Werkzeuge und keine Weitergabe an Dritte.</p>
+    <h3>Ihre Rechte</h3>
+    <p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO) sowie auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde (Art. 77 DSGVO). Die Seminarleitung kann einzelne Zettel jederzeit löschen. Wenden Sie sich bei Fragen gern an die oben genannte Adresse.</p>
+    <p class="hinweis">Stand: 22. Dezember 2026</p>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="haupt" id="btnRechtZu">Schließen</button></div>
+</dialog>
 
 <!-- Zettel erfassen / aendern -->
 <dialog id="dZettel">
@@ -680,8 +773,8 @@ dialog h2{font:600 var(--s-teil)/1.1 var(--knopf);margin-bottom:var(--a3)}
 <div id="melde" class="melde" role="status" aria-live="polite"></div>
 <div id="tip" class="tip" role="tooltip" hidden></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.8/dist/umd/supabase.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="vendor/supabase-2.110.8.js"></script>
+<script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="config.js"></script>
 <script>
 {
@@ -739,6 +832,26 @@ const VORLAGEN={
   zeitstrahl:{name:'Zeitstrahl',info:'Früher, heute, morgen',zonen:[S('Früher',16,16,380,868),S('Heute',412,16,380,868),S('In 6 Monaten',808,16,380,868),S('In 2 Jahren',1204,16,380,868)],frage:'Wie hat sich das Thema entwickelt – und wohin geht es?'},
   parkplatz:{name:'Mit Themenspeicher',info:'Freie Fläche plus Parkplatz',zonen:[S('Themenspeicher',1184,16,400,868)]}
 };
+/* Seminarablaeufe: ganze Termine als Hauptwand mit Unterboards, je Schritt eine Vorlage. */
+const ABLAEUFE={
+  online90:{name:'Online-Seminar 90 Min',info:'Check-in bis Feedback',schritte:[['Check-in','kartenabfrage'],['Erwartungen','erwartungen'],['Thema 1','frei'],['Thema 2','frei'],['Parkplatz','frei'],['Feedback','feedback']]},
+  praesenz:{name:'Präsenz-Seminartag',info:'Einstieg, Arbeit, Abschluss',schritte:[['Erwartungen','erwartungen'],['Thema Vormittag','frei'],['Gruppenarbeit','swot'],['Thema Nachmittag','frei'],['Maßnahmen','matrix'],['Feedback','feedback']]},
+  reihe:{name:'Kursreihe 4 Termine',info:'Ein Unterboard je Termin',haupt:'parkplatz',schritte:[['Termin 1','frei'],['Termin 2','frei'],['Termin 3','frei'],['Termin 4','frei']]}
+};
+// Fuellt einen leeren Stand mit Vorlage oder Ablauf (fuer neue Boards und Kursraeume).
+function aufbauen(s,id){
+  const ab=String(id).startsWith('a:')?ABLAEUFE[id.slice(2)]:null;
+  if(!ab){const v=VORLAGEN[id]||VORLAGEN.frei,vid=VORLAGEN[id]?id:'frei';s.vorlage=vid;s.zonen=v.zonen.map((z,i)=>({...z,id:'v'+i+vid,art:'vorlage'}));s.frage=v.frage||'';s.verdeckt=!!v.verdeckt;s.anonym=!!v.anonym;return s}
+  const h=VORLAGEN[ab.haupt||'frei'];s.vorlage=ab.haupt||'frei';s.zonen=h.zonen.map((z,i)=>({...z,id:'v'+i+s.vorlage,art:'vorlage'}));s.unter=[];
+  const breit=ab.haupt?1100:1600,proZeile=ab.haupt?2:3,W=360,H=220,gx=(breit-proZeile*W)/(proZeile+1);
+  ab.schritte.forEach(([name,vid],i)=>{
+    const uid='u'+(i+1)+Date.now().toString(36),v=VORLAGEN[vid]||VORLAGEN.frei,zl=Math.floor(i/proZeile),sp=i%proZeile;
+    s.unter.push({id:uid,name:(i+1)+'. '+name,parent:'h',x:Math.round(gx+sp*(W+gx)),y:Math.round(90+zl*(H+60)),w:W,h:H,bw:1600,bh:900,vorlage:vid});
+    v.zonen.forEach((z,j)=>s.zonen.push({...z,id:'v'+j+vid+'-'+uid,art:'vorlage',wb:uid}));
+  });
+  s.frage='Ablauf: '+ab.schritte.map(x=>x[0]).join(' · ');
+  return s;
+}
 const CFG=window.WB_CONFIG||{};
 const P=new URLSearchParams(location.search);
 /* Kursraum: fester Link ?k=SLUG fuer eine Gruppe ueber mehrere Termine. Der Live-Kanal
@@ -815,9 +928,42 @@ function verbinden(){
     verbunden(true);if(istHost)verteilen();else senden({t:'hallo'});
   }
 }
+/* Vorfuehrmodus: simulierte Teilnehmende nur auf dem Geraet der Moderation. Ihre Wuensche
+   laufen durch dieselbe Pruefung wie echte (empfang -> ausfuehren). */
+let demo=null;
+const DEMO_LEUTE=[['Anna','🦊'],['Ben','🐼'],['Cem','🐯'],['Dora','🦉'],['Emil','🐧'],['Fiona','🐬'],['Gül','🐝']];
+const DEMO_TEXTE=['Mehr Praxisbeispiele','Kunden vergleichen nur den Preis','Zeit für Rückfragen einplanen','Checkliste fürs Erstgespräch','Einwände früh aufgreifen','Bedarf vor Produkt','Fachbegriffe übersetzen','Nachfassen nach drei Tagen','Beratung sauber dokumentieren','Erwartungen am Anfang klären','Mehr Rollenspiele','Empfehlungen aktiv erfragen','Unterlagen vorab schicken','Ein Thema pro Termin','Videoberatung ausprobieren','Feedback nach jedem Termin','Kundensprache statt Fachsprache','Kurze Wege im Team','Termine bündeln','Vertrauen vor Abschluss'];
+const DEMO_FRAGEN=['Gibt es dafür eine Vorlage?','Wie gehe ich mit reinen Preisfragen um?','Was ist bei Videoberatung zu beachten?','Wie oft sollte man nachfassen?','Wie dokumentiere ich das am besten?'];
+const DEMO_WOERTER=['Praxis','Neugier','Klarheit','Austausch','Motivation','Struktur','Energie','Teamgeist','Vertrauen','Fragen'];
+const wahl=l=>l[Math.floor(Math.random()*l.length)];
+function demoTakt(){
+  if(!demo)return;const s=stand,[id,p]=wahl(Object.entries(demo.leute));let w=null;
+  const meine=z=>z.von===id,fremd=s.zettel.filter(z=>hier(z)&&!meine(z));
+  if(s.wolke&&s.wolke.offen&&((s.wolke.w||{})[id]||[]).length<2)w={a:'wort',t:wahl(DEMO_WOERTER)};
+  else if(s.blitz&&s.blitz.offen&&!s.blitz.stimmen[id])w={a:'stimme',n:2+Math.floor(Math.random()*4)};
+  else if(s.phase==='punkten'){if(fremd.length&&punkteVon(id)<s.punkteJe)w={a:'punkt',id:wahl(fremd).id,d:1}}
+  else if(s.fragenAn&&Math.random()<.3){const f=(s.fragen||[]).filter(f=>f.von!==id&&!(f.st||{})[id]);w=f.length&&Math.random()<.6?{a:'frage-hoch',id:wahl(f).id}:{a:'frage-neu',id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:wahl(DEMO_FRAGEN)}}
+  else if(s.phase==='sammeln'&&!s.gesperrt&&demo.n<demo.texte.length&&Math.random()<.75){
+    const zs=s.zonen.filter(z=>hier(z)&&z.art!=='cluster');
+    w={a:'neu',id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),text:demo.texte[demo.n++],farbe:Math.floor(Math.random()*FARBEN.length),tier:p.tier,wb:aktB,zone:zs.length?wahl(zs).id:null};
+  }
+  else if(s.phase==='sammeln'&&!s.verdeckt&&fremd.length){const z=wahl(fremd);if(!((s.daumen||{})[z.id]||{})[id])w={a:'daumen',id:z.id}}
+  if(w)empfang({t:'wunsch',w,von:id,name:p.name});
+  demo.t=setTimeout(demoTakt,700+Math.random()*1300);
+}
+function vorfuehren(an){
+  if(an&&!demo){
+    demo={leute:Object.fromEntries(DEMO_LEUTE.map(([name,tier],i)=>['demo'+i,{name,tier,demo:true}])),n:0,texte:[...DEMO_TEXTE].sort(()=>Math.random()-.5).slice(0,14)};
+    praesenz();demo.t=setTimeout(demoTakt,400);melde('Vorführung läuft – sieben simulierte Teilnehmende');
+  }else if(!an&&demo){clearTimeout(demo.t);for(const id in demo.leute)delete leute[id];demo=null;praesenz();melde('Vorführung beendet')}
+  $('btnVorfuehren').setAttribute('aria-pressed',String(!!demo));$('btnVorfuehren').textContent=demo?'Vorführung beenden':'Vorführen';$('bDemo').hidden=!demo;
+}
+$('btnVorfuehren').addEventListener('click',()=>vorfuehren(!demo));
+if(kurs)$('vorfuehrBox').hidden=true;
 function senden(p){p.von=ichId;p.name=ichName;try{kanal&&kanal.send(p)}catch(e){}}
 function verbunden(ok){chip($('bStatus'),ok?'abgerechnet':'offen',ok?'verbunden':'keine Verbindung');$('testHinweis').hidden=!(kanal&&kanal.test)}
 function praesenz(){
+  if(demo)for(const [id,p] of Object.entries(demo.leute))leute[id]={...p,zeit:Date.now()};
   const vorher=hostDa;
   hostDa=istHost||Object.values(leute).some(p=>p.host);
   const tn=Object.entries(leute).filter(([,p])=>!p.beamer&&!p.host);
@@ -961,7 +1107,8 @@ function platz(zone,b){
   b=b||(zone?bOf(zone):aktB);
   const r=zone?{x:zone.x+14,y:zone.y+54,w:zone.w-28,h:zone.h-66}:{x:24,y:24,w:BW-48,h:BH-48};
   const sx=ZW+16,sy=ZH+18,maxX=r.x+r.w-ZW,maxY=r.y+r.h-ZH;
-  const belegt=(x,y)=>stand.zettel.some(z=>bOf(z)===b&&Math.abs(z.x-x)<ZW-24&&Math.abs(z.y-y)<ZH-24);
+  const kacheln=zone?[]:(stand.unter||[]).filter(u=>u.parent===b);
+  const belegt=(x,y)=>stand.zettel.some(z=>bOf(z)===b&&Math.abs(z.x-x)<ZW-24&&Math.abs(z.y-y)<ZH-24)||kacheln.some(u=>x<u.x+u.w+8&&x+ZW+8>u.x&&y<u.y+u.h+8&&y+ZH+8>u.y);
   for(let y=r.y;y<=maxY;y+=sy)for(let x=r.x;x<=maxX;x+=sx)if(!belegt(x,y))return{x:clampX(x+rnd(5)),y:clampY(y+rnd(5))};
   return{x:clampX(r.x+Math.random()*Math.max(0,r.w-ZW)),y:clampY(r.y+Math.random()*Math.max(0,r.h-ZH))};
 }
@@ -1025,10 +1172,10 @@ function nachStand(alt,ruhig){
 /* ---------- Zeichnen ---------- */
 function anzeigen(){
   masse();if(eingepasst&&eingepasst!==BW+'x'+BH)einpassen();
-  {const l=pfad(aktB),kinder=(stand.unter||[]).some(u=>u.parent===aktB);$('pfad').innerHTML=(aktB==='h'&&!kinder&&!(stand.unter||[]).length)?'':l.map((w,i)=>i<l.length-1?`<button data-gehe="${w.id}">${esc(w.name)}</button><span aria-hidden="true">›</span>`:`<b>${esc(w.name)}</b>`).join('');
+  {$('pfad').innerHTML=boardLeiste();
    $('btnFolgen').setAttribute('aria-pressed',!!stand.folgen);$('btnFolgen').textContent=stand.folgen?'Alle folgen dir':'Alle folgen mir'}
   document.title=(stand.titel||'Pinnwand')+' · Seminar-Pinnwand';
-  $('bTitel').textContent=stand.titel||'Pinnwand';
+  $('bTitel').textContent=stand.titel||'Pinnwand';markeZeigen();
   $('bFrage').textContent=stand.frage||'';
   const ph=(PHASEN.find(p=>p[0]===stand.phase)||PHASEN[0])[1];
   chip($('bPhase'),'neutral',ph+(stand.phase==='sammeln'&&stand.verdeckt?' · verdeckt':''));
@@ -1117,6 +1264,23 @@ function wandZeichnen(){
   if(stand.zettel.some(hier)||(stand.striche||[]).some(hier)||(stand.unter||[]).some(u=>u.parent===aktB)){leer.hidden=true}
   else{leer.hidden=false;leer.innerHTML=stand.zonen.some(hier)?'':aktB!=='h'?'<div><b>Neues Unterboard</b>Hier ist Platz für das nächste Thema.</div>':(istHost||istBeamer)?`<div><b>Scannen und mitmachen</b>Raumcode ${esc(code)}</div>`:'<div><b>Noch kein Zettel</b>Erfasse die erste Idee.</div>'}
 }
+// Umriss des Inhalts einer Wand (Zettel, Striche, Unterboards, belegte Bereiche), mit Rand.
+function inhaltsRahmen(b){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const add=(a,c,d,e)=>{x0=Math.min(x0,a);y0=Math.min(y0,c);x1=Math.max(x1,d);y1=Math.max(y1,e)};
+  const zs=stand.zettel.filter(z=>bOf(z)===b);
+  for(const z of zs){const r=zRect(z);add(r.x0,r.y0,r.x1,r.y1)}
+  for(const st of stand.striche||[])if(bOf(st)===b){
+    if(st.w==='text'){const g=st.g||30,z=String(st.t||'').split('\n'),bw=Math.max(...z.map(t=>t.length))*g*.5;const ax=st.m?st.a[0]-bw/2:st.a[0];add(ax,st.a[1]-g,ax+bw,st.a[1]+g*1.15*(z.length-1)+g*.3);continue}
+    for(const q of st.pts||[st.a,st.b].filter(Boolean))add(q[0],q[1],q[0],q[1]);
+  }
+  for(const u of stand.unter||[])if(u.parent===b)add(u.x,u.y,u.x+u.w,u.y+u.h);
+  for(const z of stand.zonen)if(bOf(z)===b&&(z.art==='cluster'||z.art==='team'||zs.some(q=>q.zone===z.id)))add(z.x,z.y,z.x+z.w,z.y+z.h);
+  if(x1<x0)return null;
+  const R=40;x0=Math.max(0,x0-R);y0=Math.max(0,y0-R);x1=Math.min(BW,x1+R);y1=Math.min(BH,y1+R);
+  // Nicht enger als 640 x 360: ein einzelner Zettel soll nicht bildfuellend werden.
+  const w=Math.max(640,x1-x0),h=Math.max(360,y1-y0),cx=(x0+x1)/2,cy=(y0+y1)/2;
+  return{x:cx-w/2,y:cy-h/2,w,h};
+}
 function einpassen(){
   const r=$('rahmen');if($('wandbox').hidden)return;
   const W=r.clientWidth-16,H=r.clientHeight-16;
@@ -1125,9 +1289,15 @@ function einpassen(){
   if(!istHost&&!istBeamer&&innerWidth<700)fit=Math.max(fit,Math.min(.42,W/Math.min(BW,1600)));
   passend=Math.max(.05,fit);
   k=Math.max(.05,Math.min(3,passend*zoom));
+  // Beamer (auch im geteilten Bildschirm): auf den Inhalt zoomen statt auf die ganze Wand.
+  const bb=document.body.classList.contains('beamer')&&zoom===1?inhaltsRahmen(aktB):null;
+  if(bb)k=Math.max(passend,Math.min(2,W/bb.w,H/bb.h));
   $('flaeche').style.transform=`scale(${k})`;$('flaeche').style.width=BW+'px';$('flaeche').style.height=BH+'px';
   const sv=$('zeichnung');if(+sv.getAttribute('width')!==BW||+sv.getAttribute('height')!==BH){sv.setAttribute('width',BW);sv.setAttribute('height',BH);sv.setAttribute('viewBox','0 0 '+BW+' '+BH)}
   $('huelle').style.width=BW*k+'px';$('huelle').style.height=BH*k+'px';eingepasst=BW+'x'+BH;
+  const bbKey=bb?[bb.x,bb.y,bb.w,bb.h,W,H].map(Math.round).join(','):'';
+  if(bb&&bbKey!==einpassen.bb){const rr=r.getBoundingClientRect(),hr=$('huelle').getBoundingClientRect();r.scrollLeft+=hr.left+(bb.x+bb.w/2)*k-(rr.left+rr.width/2);r.scrollTop+=hr.top+(bb.y+bb.h/2)*k-(rr.top+rr.height/2)}
+  einpassen.bb=bbKey;
   const zp=$('zoomWert');if(zp)zp.textContent=Math.round(zoom*100)+' %';
 }
 new ResizeObserver(()=>einpassen()).observe($('rahmen'));
@@ -1862,16 +2032,29 @@ function kurse(){try{const l=JSON.parse(ls.get('wb-kurse','[]'));return Array.is
 function kursMerken(t){if(!istHost)return;const l=kurse().filter(x=>x.k!==kurs);l.unshift({k:kurs,t:t||stand.titel,d:Date.now()});ls.set('wb-kurse',JSON.stringify(l.slice(0,20)))}
 function kurseZeichnen(){
   const l=kurse().filter(x=>ls.get('wb-kmod-'+x.k,''));
-  $('kurseListe').innerHTML=l.length?l.map(x=>`<div class="reihe"><span><b>${esc(x.t||'Kursraum')}</b><br><span class="hinweis" style="margin:0">zuletzt ${new Date(x.d).toLocaleDateString('de-DE')}</span></span><span class="reihe"><button class="klein" data-klink="${esc(x.k)}">Link kopieren</button><button class="klein" data-koffen="${esc(x.k)}">Öffnen</button></span></div>`).join(''):'<p class="hinweis" style="margin:0">Noch kein Kursraum. Ein Kursraum behält seinen Stand über alle Termine; die Gruppe kommt mit einem festen Link hinein, auch ohne dich.</p>';
+  $('kurseListe').innerHTML=l.length?l.map(x=>`<div class="reihe"><span><b>${esc(x.t||'Kursraum')}</b><br><span class="hinweis" style="margin:0">zuletzt ${new Date(x.d).toLocaleDateString('de-DE')}</span></span><span class="reihe"><button class="klein rot" data-kweg="${esc(x.k)}" aria-label="Kursraum ${esc(x.t||'Kursraum')} löschen">Löschen</button><button class="klein" data-klink="${esc(x.k)}">Link kopieren</button><button class="klein" data-koffen="${esc(x.k)}">Öffnen</button></span></div>`).join(''):'<p class="hinweis" style="margin:0">Noch kein Kursraum. Ein Kursraum behält seinen Stand über alle Termine; die Gruppe kommt mit einem festen Link hinein, auch ohne dich.</p>';
 }
 $('kurseListe').addEventListener('click',async e=>{
+  const w=e.target.closest('button[data-kweg]');
+  if(w){
+    if(w.dataset.sicher!=='1'){w.dataset.sicher='1';w.textContent='Endgültig löschen?';setTimeout(()=>{if(w.isConnected){w.dataset.sicher='';w.textContent='Löschen'}},4000);return}
+    const k=w.dataset.kweg;w.disabled=true;
+    try{
+      const r=await fetch('/api/kurs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({a:'loeschen',k,mkey:ls.get('wb-kmod-'+k,'')})});
+      const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.fehler||'Kursraum nicht gelöscht');
+      ls.set('wb-kurse',JSON.stringify(kurse().filter(x=>x.k!==k)));try{localStorage.removeItem('wb-kmod-'+k);localStorage.removeItem('wb-kpw-'+k)}catch(x){}
+      kurseZeichnen();melde('Kursraum gelöscht – auch auf dem Server');
+    }catch(x){w.disabled=false;melde(x.message==='Failed to fetch'?'Kursraum gerade nicht erreichbar':x.message)}
+    return;
+  }
   const o=e.target.closest('button[data-koffen]');if(o){location.href=location.pathname+'?k='+o.dataset.koffen;return}
   const l=e.target.closest('button[data-klink]');if(l){const u=location.origin+location.pathname+'?k='+l.dataset.klink;try{await navigator.clipboard.writeText(u);melde('Link für die Gruppe kopiert')}catch(x){melde(u)}}
 });
 $('btnKursNeu').addEventListener('click',async()=>{
   const t=$('kTitel').value.trim();if(!t){$('kTitel').focus();melde('Bitte einen Namen für den Kursraum eingeben');return}
   const pw=$('kPw').value.trim(),s=leer(t);
-  const v=VORLAGEN[startVorlage]||VORLAGEN.frei;s.vorlage=VORLAGEN[startVorlage]?startVorlage:'frei';s.zonen=v.zonen.map((z,i)=>({...z,id:'v'+i+s.vorlage,art:'vorlage'}));s.frage=v.frage||'';
+  if(startVorlage.startsWith('e:')){const ev=eigene().find(x=>'e:'+x.id===startVorlage);if(ev)eigeneAnwenden(s,ev,true)}else aufbauen(s,startVorlage);
+  {const tr=traeger();if(tr.name)s.traeger=tr.name}
   $('btnKursNeu').disabled=true;
   try{
     const r=await fetch('/api/kurs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({a:'anlegen',titel:t,pw,stand:s})});
@@ -1886,6 +2069,12 @@ $('btnKursLink').addEventListener('click',async()=>{try{await navigator.clipboar
 $('btnKursMod').addEventListener('click',async()=>{const u=link()+'#m='+kursMod;try{await navigator.clipboard.writeText(u);melde('Moderationslink kopiert – nur für dich, nicht weitergeben')}catch(e){melde(u)}});
 
 /* ---------- Unterboards, wachsende Wand, Zoom ---------- */
+// Leiste aller Boards: Hauptwand und Unterboards in Baumreihenfolge, das aktuelle hervorgehoben.
+function boardLeiste(){
+  const un=stand.unter||[];if(!un.length)return'';
+  const l=[{id:'h',name:'Hauptwand',t:0}],rein=(p,t)=>{for(const u of un)if(u.parent===p){l.push({id:u.id,name:u.name,t});rein(u.id,t+1)}};rein('h',1);
+  return l.map(w=>`<button data-gehe="${w.id}"${w.id===aktB?' aria-current="page"':''}>${w.t>1?'<span aria-hidden="true">'+'›'.repeat(w.t-1)+' </span>':''}${esc(w.name)}${w.id!=='h'?' <span class="bl-n">'+inhaltZahl(w.id)+'</span>':''}</button>`).join('');
+}
 function pfad(b){const l=[];let w=wand(b),n=0;while(w&&n++<20){l.unshift(w);w=w.parent?wand(w.parent):null}return l}
 function pfadHtml(liste){
   const kinder=(stand.unter||[]).filter(u=>u.parent===aktB);
@@ -1955,9 +2144,10 @@ $('btnPlatz').addEventListener('click',()=>{hostTun(()=>{const w=wand(aktB),bw=M
 $('btnFolgen').addEventListener('click',()=>{hostTun(()=>{stand.folgen=!stand.folgen;stand.hostB=aktB});melde(stand.folgen?'Alle folgen dir jetzt':'Jeder bewegt sich wieder frei')});
 $('btnUnterNeu').addEventListener('click',()=>eingabe('Unterboard erfassen','','Unterboard erfassen').then(n=>{
   if(!n)return;let p=clusterPlatz(360,220,true);
-  // Ist die Wand voll, kommt die Kachel rechts daneben; die Wand waechst dann mit.
-  if(p.voll){const da=(stand.unter||[]).filter(u=>u.parent===aktB&&u.x>=BW-400);p={x:Math.min(BW+40,MAXW-360),y:24+da.length*250}}
-  hostTun(()=>{stand.unter=stand.unter||[];stand.unter.push({id:'u'+Date.now().toString(36),name:n.slice(0,50),parent:aktB,x:Math.round(p.x),y:Math.round(p.y),w:360,h:220,bw:1600,bh:900})},['unter']);
+  // Ist die Wand voll, wird die Kachel kleiner und bleibt auf der Wand; erreichbar ist das Unterboard ohnehin ueber die Leiste.
+  if(p.voll)p=clusterPlatz(240,140,true);
+  if(p.voll){const da=(stand.unter||[]).filter(u=>u.parent===aktB&&u.w===240).length;p={x:Math.max(24,BW-310-(Math.floor(da/4)*260)%Math.max(260,BW-340)),y:24+(da%4)*160,w:240,h:140}}
+  hostTun(()=>{stand.unter=stand.unter||[];stand.unter.push({id:'u'+Date.now().toString(36),name:n.slice(0,50),parent:aktB,x:Math.round(p.x),y:Math.round(p.y),w:p.w||360,h:p.h||220,bw:1600,bh:900})},['unter']);
   melde('Unterboard „'+n.slice(0,50)+'“ erfasst – antippen zum Öffnen');
 }));
 $('zonen').addEventListener('click',e=>{
@@ -2198,8 +2388,9 @@ function vorlageAnwenden(id){
 }
 function clusterPlatz(W=420,H=320,oben=false){
   const frei=(x,y,mitZetteln)=>![...stand.zonen.filter(hier),...(stand.unter||[]).filter(u=>u.parent===aktB)].some(z=>x<z.x+z.w+12&&x+W+12>z.x&&y<z.y+z.h+12&&y+H+12>z.y)&&(!mitZetteln||!stand.zettel.some(z=>hier(z)&&x<z.x+ZW&&x+W>z.x&&y<z.y+ZH&&y+H>z.y));
-  const ys=[];for(let y=BH-H-24;y>=24;y-=40)ys.push(y);if(oben)ys.reverse();
-  for(const mit of [true,false])for(const y of ys)for(let x=24;x+W<=BW;x+=40)if(frei(x,y,mit))return{x,y,w:W,h:H};
+  // 48 px Abstand zum Rand: so loest eine neue Kachel kein Wachsen der Wand aus.
+  const ys=[];for(let y=BH-H-48;y>=24;y-=40)ys.push(y);if(oben)ys.reverse();
+  for(const mit of [true,false])for(const y of ys)for(let x=24;x+W<=BW-48;x+=40)if(frei(x,y,mit))return{x,y,w:W,h:H};
   return{x:BW/2-W/2,y:BH/2-H/2,w:W,h:H,voll:true};
 }
 $('btnWeiter').addEventListener('click',()=>{const [,fn]=weiterInfo();hostTun(fn,['phase','verdeckt','punkte','rangliste','fokus'])});
@@ -2306,6 +2497,38 @@ function bildBlob(fertig){
   }
   c.toBlob(fertig);
 }
+// Fotoprotokoll: je Wand ein Bild plus das Textprotokoll, als Druckansicht (Drucken -> PDF).
+function mdHtml(m){
+  const zl=m.split('\n');let h='',liste=false;
+  for(const z of zl){
+    if(/^- /.test(z)||/^\d+\. /.test(z)){if(!liste){h+='<ul>';liste=true}h+='<li>'+esc(z.replace(/^- /,''))+'</li>';continue}
+    if(liste){h+='</ul>';liste=false}
+    if(z.startsWith('## '))h+='<h2>'+esc(z.slice(3))+'</h2>';else if(z.startsWith('# '))continue;else if(z.trim())h+='<p>'+esc(z)+'</p>';
+  }
+  return h+(liste?'</ul>':'');
+}
+function fotoprotokoll(){
+  const fenster=window.open('','_blank');if(!fenster){melde('Bitte Pop-ups für diese Seite erlauben');return}
+  fenster.document.write('<p style="font:16px system-ui;padding:24px">Fotoprotokoll wird erstellt …</p>');
+  const wb=[{id:'h',name:'Hauptwand'}];{const rein=p=>{for(const u of stand.unter||[])if(u.parent===p){wb.push(u);rein(u.id)}};rein('h')}
+  const bilder=[],alt=aktB;let offen=wb.length;
+  wb.forEach((w,i)=>{aktB=w.id;masse();bildBlob(b=>{bilder[i]=b?URL.createObjectURL(b):'';if(--offen===0)fertig()})});
+  aktB=alt;masse();
+  function fertig(){
+    const t=traeger(),d=new Date().toLocaleDateString('de-DE');
+    const css='body{font:15px/1.5 system-ui,sans-serif;color:#14233C;margin:0;padding:24px 32px}h1{font:600 32px/1.1 system-ui;margin:0 0 4px}h2{font:600 20px/1.2 system-ui;margin:24px 0 8px;break-after:avoid}.kopf{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:2px solid #14233C;padding-bottom:12px;margin-bottom:16px}.kopf img{max-height:56px;max-width:220px}.klein{color:#5B6B7E;font-size:13px}figure{margin:0 0 20px;break-inside:avoid}figure img{width:100%;border:1px solid #DCE2EA;border-radius:8px}figcaption{font-weight:600;margin-bottom:6px}ul{padding-left:20px}@media print{body{padding:0}.nicht{display:none}}@page{size:A4 landscape;margin:12mm}';
+    const html=`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Fotoprotokoll ${esc(stand.titel||'Pinnwand')}</title><style>${css}</style></head><body>
+<div class="kopf"><div><h1>${esc(stand.titel||'Pinnwand')}</h1><div class="klein">Fotoprotokoll · ${d}${stand.traeger?' · '+esc(stand.traeger):''}</div></div>${t.logo?`<img src="${t.logo}" alt="">`:''}</div>
+<p class="nicht klein">Zum Speichern als PDF: Drucken und als Ziel „Als PDF speichern“ wählen.</p>
+${wb.map((w,i)=>bilder[i]?`<figure><figcaption>${esc(w.name)}</figcaption><img src="${bilder[i]}" alt="${esc(w.name)}"></figure>`:'').join('')}
+<div style="break-before:page">${mdHtml(protokoll())}</div>
+<p class="klein">Erstellt mit der Seminar-Pinnwand.</p></body></html>`;
+    fenster.document.open();fenster.document.write(html);fenster.document.close();
+    const imgs=[...fenster.document.images];let n=imgs.filter(x=>!x.complete).length;const druck=()=>{try{fenster.focus();fenster.print()}catch(e){}};
+    if(!n)setTimeout(druck,200);else imgs.forEach(x=>{if(!x.complete)x.onload=x.onerror=()=>{if(--n===0)setTimeout(druck,200)}});
+  }
+}
+$('btnFoto').addEventListener('click',fotoprotokoll);
 $('btnPng').addEventListener('click',()=>bildBlob(b=>{datei(dateiname()+'.png',b);melde('Bild gesichert')}));
 function bildTeilen(){
   bildBlob(b=>{
@@ -2324,6 +2547,7 @@ function startVorlagen(){
   $('eigeneListe').innerHTML=ei.map(v=>`<div class="reihe"><span><b>${esc(v.name)}</b><br><span class="hinweis" style="margin:0">${v.zonen.length} Bereiche${v.frage?' · '+esc(v.frage):''}</span></span><button class="klein rot" data-ew="${esc(v.id)}">Löschen</button></div>`).join('');
   $('sVorlagen').innerHTML=Object.entries(VORLAGEN).map(([id,v])=>{const sp=miniz[id].split(' ').length*(id==='swot'||id==='matrix'?2:1);return`<button type="button" data-v="${id}" aria-pressed="${id===startVorlage}"><span class="mini" style="grid-template-columns:${miniz[id]}">${'<span></span>'.repeat(sp)}</span>${esc(v.name)}<small>${esc(v.info)}</small></button>`}).join('')
     +ei.map(v=>{const n=Math.max(1,Math.min(4,v.zonen.length));return`<button type="button" data-v="e:${esc(v.id)}" aria-pressed="${'e:'+v.id===startVorlage}"><span class="mini" style="grid-template-columns:repeat(${n},1fr)">${'<span></span>'.repeat(n)}</span>★ ${esc(v.name)}<small>Eigene Vorlage</small></button>`}).join('');
+  ablaeufeZeichnen();
 }
 $('eigeneListe').addEventListener('click',e=>{
   const b=e.target.closest('button[data-ew]');if(!b)return;
@@ -2331,6 +2555,32 @@ $('eigeneListe').addEventListener('click',e=>{
   eigeneSichern(eigene().filter(v=>v.id!==b.dataset.ew));if(startVorlage==='e:'+b.dataset.ew)startVorlage='frei';startVorlagen();melde('Vorlage gelöscht');
 });
 $('sVorlagen').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;startVorlage=b.dataset.v;startVorlagen()});
+function ablaeufeZeichnen(){
+  $('sVorlagen').insertAdjacentHTML('beforeend',Object.entries(ABLAEUFE).map(([id,a])=>`<button type="button" class="ablauf" data-v="a:${id}" aria-pressed="${'a:'+id===startVorlage}"><span class="mini" style="grid-template-columns:repeat(${Math.min(3,a.schritte.length)},1fr)">${'<span></span>'.repeat(Math.min(6,a.schritte.length))}</span>${esc(a.name)}<small><b>Ablauf</b> · ${a.schritte.length} Unterboards</small></button>`).join(''));
+}
+function traeger(){try{const t=JSON.parse(ls.get('wb-traeger','{}'));return t&&typeof t==='object'?t:{}}catch(e){return{}}}
+function traegerSichern(t){ls.set('wb-traeger',JSON.stringify(t))}
+function traegerStart(){const t=traeger();$('tName').value=t.name||'';$('tLogoVorschau').hidden=!t.logo;if(t.logo)$('tLogoVorschau').src=t.logo;$('btnLogoWeg').hidden=!t.logo}
+$('tName').addEventListener('change',()=>{const t=traeger();t.name=$('tName').value.trim().slice(0,60);traegerSichern(t);melde(t.name?'Bildungsträger gespeichert':'Bildungsträger entfernt')});
+$('btnLogo').addEventListener('click',()=>$('tLogo').click());
+$('btnLogoWeg').addEventListener('click',()=>{const t=traeger();delete t.logo;traegerSichern(t);traegerStart();melde('Logo entfernt')});
+$('tLogo').addEventListener('change',()=>{
+  const f=$('tLogo').files[0];$('tLogo').value='';if(!f)return;
+  const img=new Image(),u=URL.createObjectURL(f);
+  img.onload=()=>{
+    // Auf hoechstens 480 x 160 verkleinern, damit es klein im Browser bleibt.
+    const sc=Math.min(1,480/(img.naturalWidth||480),160/(img.naturalHeight||160)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round((img.naturalWidth||480)*sc));c.height=Math.max(1,Math.round((img.naturalHeight||160)*sc));
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    const t=traeger();t.logo=c.toDataURL('image/png');traegerSichern(t);traegerStart();melde('Logo gespeichert');
+  };
+  img.onerror=()=>{URL.revokeObjectURL(u);melde('Dieses Bild lässt sich nicht lesen – bitte PNG oder JPG wählen')};
+  img.src=u;
+});
+function markeZeigen(){
+  const t=traeger(),logo=(istHost||istBeamer)?t.logo:'',name=stand.traeger||'';
+  $('bMarke').hidden=!(logo||name);$('bLogo').hidden=!logo;if(logo&&$('bLogo').src!==logo)$('bLogo').src=logo;$('bLogo').alt=name?'Logo '+name:'Logo';$('bTraeger').textContent=name;
+}
 function boards(){try{return JSON.parse(ls.get('wb-boards','[]'))||[]}catch(e){return[]}}
 function boardMerken(){if(!istHost)return;const l=boards().filter(b=>b.c!==code);l.unshift({c:code,t:stand.titel,d:Date.now()});ls.set('wb-boards',JSON.stringify(l.slice(0,8)))}
 function zuletztZeichnen(){
@@ -2351,7 +2601,8 @@ $('btnStart').addEventListener('click',()=>{
   const c=neuerCode(),t=$('sTitel').value.trim(),s=leer(t||'Pinnwand');
   const ev=startVorlage.startsWith('e:')?eigene().find(x=>'e:'+x.id===startVorlage):null;
   if(ev){eigeneAnwenden(s,ev,true);if(!t&&ev.titel)s.titel=ev.titel}
-  else{const v=VORLAGEN[startVorlage]||VORLAGEN.frei;s.vorlage=startVorlage;s.zonen=v.zonen.map((z,i)=>({...z,id:'v'+i+startVorlage,art:'vorlage'}));s.frage=v.frage||'';s.verdeckt=!!v.verdeckt;s.anonym=!!v.anonym}
+  else aufbauen(s,startVorlage);
+  {const tr=traeger();if(tr.name)s.traeger=tr.name}
   ls.set('wb-stand-'+c,JSON.stringify(s));ss.set('wb-host-'+c,'1');
   location.search='?r='+c;
 });
@@ -2381,11 +2632,22 @@ function board(){
   if(kurs)kursLaden();
 }
 
-if(!code){zeige('vStart');startVorlagen();zuletztZeichnen();kurseZeichnen()}
+if(!code){zeige('vStart');startVorlagen();zuletztZeichnen();kurseZeichnen();traegerStart()}
 else if(istHost||istBeamer)board();
 else if(ichName&&(ss.get('wb-drin-'+code,'')==='1'||(kurs&&ls.get('wb-kdrin-'+kurs,'')==='1')))board();
 else{$('nTitel').textContent=kurs?'Kursraum':'Pinnwand '+code;$('nName').value=ichName;tiereZeichnen();zeige('vName');setTimeout(()=>$('nName').focus(),50)}
+// Impressum und Datenschutz
+function rechtZeigen(was){
+  const ds=was==='datenschutz';$('rtImpressum').hidden=ds;$('rtDatenschutz').hidden=!ds;
+  document.querySelectorAll('#dRecht [data-rt]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rt===(ds?'datenschutz':'impressum'))));
+  const d=$('dRecht');if(!d.open)d.showModal();d.scrollTop=0;
 }
+document.addEventListener('click',e=>{const b=e.target.closest('[data-recht]');if(b)rechtZeigen(b.dataset.recht)});
+$('dRecht').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(b)rechtZeigen(b.dataset.rt)});
+$('btnRechtZu').addEventListener('click',()=>$('dRecht').close());
+if(/^#(impressum|datenschutz)$/.test(location.hash))setTimeout(()=>rechtZeigen(location.hash.slice(1)),0);
+}
+
 </script>
 </body>
 </html>

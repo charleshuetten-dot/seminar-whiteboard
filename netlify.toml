@@ -2,7 +2,7 @@
 # So gehen weder interne Dokumente noch node_modules oder der Funktionsquelltext online.
 # Die Funktion fuer Kursraeume liegt in netlify/functions (Speicher: Netlify Blobs).
 [build]
-  command = "mkdir -p dist && cp index.html config.js dist/"
+  command = "mkdir -p dist && cp -r index.html config.js vendor dist/"
   publish = "dist"
 
 [[redirects]]

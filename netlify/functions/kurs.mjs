@@ -1,5 +1,7 @@
 // Kursraeume: dauerhafter Stand einer Pinnwand fuer eine Seminargruppe.
-// Speicher: Netlify Blobs (Store "kursraeume"). Keine Tabellen in Supabase.
+// Speicher: Netlify Blobs (Store "kursraeume", Region Frankfurt eu-central-1).
+// Keine Tabellen in Supabase. Aeltere Raeume lagen in der Standardregion (USA);
+// sie ziehen beim ersten Zugriff nach Frankfurt um (umziehen()).
 // Rechte: Moderation mit Moderationsschluessel schreibt den ganzen Stand;
 // Teilnehmer lesen und erfassen eigene Notizen (optional mit Gruppenpasswort).
 import { getStore } from '@netlify/blobs'
@@ -27,6 +29,21 @@ function slugVon(titel) {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30)
   return (s || 'kurs') + '-' + zufall(6)
 }
+const REGION = 'eu-central-1'
+const storeEU = () => getStore({ name: 'kursraeume', consistency: 'strong', region: REGION })
+const storeAlt = () => getStore({ name: 'kursraeume', consistency: 'strong' })
+
+// Holt einen Raum aus der alten Standardregion nach Frankfurt und loescht die alte Kopie.
+async function umziehen(store, key) {
+  if (await store.getMetadata(key)) return
+  let alt
+  try { alt = storeAlt() } catch (e) { return }
+  const daten = await alt.get(key, { type: 'json' })
+  if (!daten) return
+  const w = await store.setJSON(key, daten, { onlyIfNew: true })
+  if (w.modified || (await store.getMetadata(key))) await alt.delete(key)
+}
+
 const gueltigerSlug = k => typeof k === 'string' && /^[a-z0-9-]{3,60}$/.test(k)
 
 async function darfLesen(eintrag, k, pw, mkey) {
@@ -66,12 +83,13 @@ function notizPruefen(n) {
 }
 
 export default async req => {
-  const store = getStore({ name: 'kursraeume', consistency: 'strong' })
+  const store = storeEU()
 
   if (req.method === 'GET') {
     const u = new URL(req.url)
     const k = u.searchParams.get('k')
     if (!gueltigerSlug(k)) return antwort(400, { fehler: 'Kursraum unbekannt' })
+    await umziehen(store, 'kurs/' + k)
     const eintrag = await store.get('kurs/' + k, { type: 'json' })
     if (!eintrag) return antwort(404, { fehler: 'Diesen Kursraum gibt es nicht (mehr).' })
     if (!(await darfLesen(eintrag, k, req.headers.get('x-pw'), req.headers.get('x-mod'))))
@@ -102,6 +120,7 @@ export default async req => {
 
   if (!gueltigerSlug(b.k)) return antwort(400, { fehler: 'Kursraum unbekannt' })
   const key = 'kurs/' + b.k
+  await umziehen(store, key)
 
   if (b.a === 'speichern') {
     if (!b.stand || typeof b.stand !== 'object' || !Array.isArray(b.stand.zettel)) return antwort(400, { fehler: 'Stand fehlt' })
@@ -135,6 +154,14 @@ export default async req => {
     if (r.fehlt) return antwort(404, { fehler: 'Diesen Kursraum gibt es nicht (mehr).' })
     if (r.status) return antwort(r.status, { fehler: r.fehler })
     return antwort(200, { ok: true, notiz: n })
+  }
+
+  if (b.a === 'loeschen') {
+    const e = await store.get(key, { type: 'json' })
+    if (!e) return antwort(200, { ok: true })
+    if (!b.mkey || (await hash(b.mkey)) !== e.mod) return antwort(403, { fehler: 'Nur die Moderation darf den Kursraum löschen.' })
+    await store.delete(key)
+    return antwort(200, { ok: true })
   }
 
   return antwort(400, { fehler: 'Unbekannte Aktion' })

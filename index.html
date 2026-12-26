@@ -80,7 +80,8 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .frage{margin:2px 0 6px;font-size:var(--s-karte);font-weight:650;line-height:1.3}
 .frage:empty{display:none}
 .bkopf-r{display:flex;align-items:center;gap:var(--a3);flex:none}
-.uhr{font:600 32px/1 var(--knopf);padding:8px 18px;border-radius:999px;border:2px solid var(--ink);font-variant-numeric:tabular-nums;min-width:112px;text-align:center;background:var(--paper)}
+.uhr{position:relative;font:600 32px/1 var(--knopf);padding:8px 18px;border-radius:999px;border:2px solid var(--ink);font-variant-numeric:tabular-nums;min-width:112px;text-align:center;background:var(--paper)}
+.uhr::after{content:"";position:absolute;left:18px;right:18px;bottom:3px;height:3px;border-radius:3px;background:currentColor;opacity:.5;transform:scaleX(var(--rest,0));transform-origin:0 50%;transition:transform .25s linear}
 .uhr.pause{border-style:dashed;color:var(--grau)}
 .uhr.knapp{border-color:var(--rot);color:var(--rot-text);background:var(--rot-dim);animation:puls 1s infinite}
 .uhr.aus{background:var(--rot);color:var(--paper);border-color:var(--rot);animation:wackel .5s 3}
@@ -1229,6 +1230,34 @@ function zettelHtml(z,rang){
   if(akt.length)h+=`<div class="zk">${akt.map(([a,t])=>`<button class="klein" data-a="${a}">${t}</button>`).join('')}</div>`;
   return h;
 }
+/* Bewegungen: Zettel und Fragen wechseln sichtbar den Platz, statt zu springen. */
+const wenigBewegung=matchMedia('(prefers-reduced-motion: reduce)');
+function gleiten(el,dx,dy){
+  if(wenigBewegung.matches||!el.animate||!(dx||dy))return;
+  // Laeuft schon eine Bewegung, geht es von der sichtbaren Stelle aus weiter
+  if(el._gleit&&el._gleit.playState==='running'){const [x,y]=getComputedStyle(el).translate.split(' ').map(parseFloat);dx+=x||0;dy+=y||0}
+  if(el._gleit)el._gleit.cancel();
+  el._gleit=el.animate([{translate:`${dx}px ${dy}px`},{translate:'0px 0px'}],{duration:Math.min(700,320+Math.hypot(dx,dy)*.25),easing:'cubic-bezier(.3,.9,.3,1)'});
+}
+/* Liste nur neu schreiben, wenn sich etwas geaendert hat; Zeilen mit data-fid tauschen dabei sichtbar die Plaetze. */
+function listeTauschen(box,html){
+  if(box._html===html)return;
+  const lage=()=>{const o=box.getBoundingClientRect().top;return new Map([...box.querySelectorAll('[data-fid]')].map(el=>[el.dataset.fid,{el,y:el.getBoundingClientRect().top-o}]))};
+  const vorher=box.offsetParent?lage():new Map();
+  box._html=html;box.innerHTML=html;
+  if(!vorher.size)return;
+  for(const [id,{el,y}] of lage()){const v=vorher.get(id);if(v)gleiten(el,0,v.y-y);else if(!wenigBewegung.matches&&el.animate)el.animate([{opacity:0},{opacity:1}],{duration:300})}
+}
+/* Wortwolke: Woerter wachsen und ruecken an ihren neuen Platz, neue tauchen auf. */
+function wolkeSetzen(box,html){
+  const alt=new Map([...box.querySelectorAll('span')].map(el=>[el.textContent.toLowerCase(),{r:el.getBoundingClientRect(),f:parseFloat(el.style.fontSize)}]));
+  const war=box.innerHTML!=='';box.innerHTML=html;
+  if(!war||wenigBewegung.matches||!box.animate)return;
+  for(const el of box.querySelectorAll('span')){
+    const v=alt.get(el.textContent.toLowerCase()),r=el.getBoundingClientRect();
+    el.animate(v?[{transformOrigin:'0 0',transform:`translate(${v.r.left-r.left}px,${v.r.top-r.top}px) scale(${v.f/parseFloat(el.style.fontSize)})`},{transformOrigin:'0 0',transform:'none'}]:[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'none'}],{duration:450,easing:'cubic-bezier(.3,.9,.3,1)'});
+  }
+}
 function wandZeichnen(){
   const f=$('flaeche');
   $('zonen').innerHTML=stand.zonen.filter(hier).map(z=>{
@@ -1256,7 +1285,11 @@ function wandZeichnen(){
       if(aufdeckenJetzt&&sicht&&!meins(z)){el.style.setProperty('--verz',Math.min(i*45,1600)+'ms');el.classList.add('flip');el.addEventListener('animationend',()=>el.classList.remove('flip'),{once:true});i++}
     }
     if(neu){el.classList.add('pop');el.addEventListener('animationend',()=>el.classList.remove('pop'),{once:true})}
-    if(zugId!==z.id){el.style.left=z.x+'px';el.style.top=z.y+'px'}
+    if(zugId!==z.id){
+      const vx=parseFloat(el.style.left),vy=parseFloat(el.style.top);
+      el.style.left=z.x+'px';el.style.top=z.y+'px';
+      if(!neu&&!ersteZeichnung&&(vx!==z.x||vy!==z.y))gleiten(el,vx-z.x,vy-z.y);
+    }
     da.add(z.id);
   }
   for(const [id,el] of knoten)if(!da.has(id)){el.remove();knoten.delete(id)}
@@ -1458,7 +1491,7 @@ function overlays(){
     $('wolkeZahl').innerHTML=`<b>${anz}</b> ${anz===1?'Wort':'Wörter'} · <b>${pers}</b> ${pers===1?'Person':'Personen'}`;
     $('wolkeEingabe').hidden=!(tnw&&wo.offen&&meine<3);
     $('wolkeWort').placeholder=meine?`Noch ${3-meine} ${3-meine===1?'Wort':'Wörter'}`:'Ein Wort';
-    const sig=JSON.stringify(wo.w);if($('wolkeBild')._sig!==sig){$('wolkeBild')._sig=sig;$('wolkeBild').innerHTML=wolkeHtml(wo)}
+    const sig=JSON.stringify(wo.w);if($('wolkeBild')._sig!==sig){$('wolkeBild')._sig=sig;wolkeSetzen($('wolkeBild'),wolkeHtml(wo))}
     $('wolkeFuss').innerHTML=istHost?`<button class="klein" data-wo="${wo.offen?'stopp':'auf'}">${wo.offen?'Abgabe schließen':'Abgabe öffnen'}</button><button class="haupt" data-wo="ende">Wortwolke beenden</button>`:tnw?'<button class="klein" data-wo="zu">Später</button>':'';
   }
   // Fragenspeicher auf Moderation und Beamer
@@ -1467,7 +1500,7 @@ function overlays(){
   if(fragenOvAn){
     const l=fragenSortiert();
     $('fragenZahl').innerHTML=`<b>${l.filter(f=>!f.ok).length}</b> offen`;
-    $('fragenOv').innerHTML=l.length?l.map(f=>{const n=Object.keys(f.st||{}).length;return`<div class="fz${f.ok?' ok':''}" data-fid="${esc(f.id)}"><span class="fz-zahl">▲ ${n}</span><span class="rz-text">${esc(f.t)}</span><span class="reihe">${istHost?`<button class="klein" data-fa="ok">${f.ok?'Wieder offen':'Beantwortet'}</button><button class="klein rot" data-fa="weg">Löschen</button>`:''}</span></div>`}).join(''):'<p class="hinweis">Noch keine Fragen. Die Teilnehmer stellen sie am Handy unter „Fragen“.</p>';
+    listeTauschen($('fragenOv'),l.length?l.map(f=>{const n=Object.keys(f.st||{}).length;return`<div class="fz${f.ok?' ok':''}" data-fid="${esc(f.id)}"><span class="fz-zahl">▲ ${n}</span><span class="rz-text">${esc(f.t)}</span><span class="reihe">${istHost?`<button class="klein" data-fa="ok">${f.ok?'Wieder offen':'Beantwortet'}</button><button class="klein rot" data-fa="weg">Löschen</button>`:''}</span></div>`}).join(''):'<p class="hinweis">Noch keine Fragen. Die Teilnehmer stellen sie am Handy unter „Fragen“.</p>');
     $('fragenFuss').innerHTML=istHost?'<button class="haupt" data-fz="zu">Schließen</button>':'';
   }
   const rangAn=s.phase==='ergebnis'&&s.rangliste&&(istHost||istBeamer)&&!rangZu&&!fokusAn&&!blitzAn&&!zufallAn&&!teamAn&&!wolkeAn&&!fragenOvAn;
@@ -1490,6 +1523,7 @@ function tick(){
   const pause=!!stand.timer.pause;
   u.className='uhr'+(pause?' pause':r<=0?' aus':r<=60000?' knapp':'');
   uh.className='uhrhost'+(r<=60000?' knapp':'');
+  const d=stand.timer.dauer;u.style.setProperty('--rest',d&&r>0?Math.min(1,r/d).toFixed(4):0);
   u.setAttribute('aria-label','Timer '+(r<=0?'abgelaufen':t));
   if(r<=0&&!pause&&gongFuer!==stand.timer.ende){gongFuer=stand.timer.ende;ton('ende');summ([220,90,220]);melde('Die Zeit ist um')}
 }
@@ -2209,10 +2243,10 @@ function fragenSortiert(){return[...(stand.fragen||[])].sort((a,b)=>(a.ok-b.ok)|
 function fragenZeichnen(){
   const l=fragenSortiert();
   $('btnFrage').disabled=!stand.fragenAn||!hostDa;
-  $('fragenListe').innerHTML=l.length?`<h2>Gestellte Fragen <span class="chip neutral">${l.length}</span></h2>`+l.map(f=>{
+  listeTauschen($('fragenListe'),l.length?`<h2>Gestellte Fragen <span class="chip neutral">${l.length}</span></h2>`+l.map(f=>{
     const n=Object.keys(f.st||{}).length;
     return`<article class="li frage${f.ok?' ok':''}" data-fid="${esc(f.id)}"><div class="li-text">${esc(f.t)}</div><div class="li-fuss">${f.ok?'<span class="chip abgerechnet">beantwortet</span>':''}${f.von===ichId?`<span class="chip neutral">deine Frage · ▲ ${n}</span><button class="klein" data-fa="weg" style="margin-left:auto">Löschen</button>`:`<button class="daumen" data-fa="hoch" aria-pressed="${!!(f.st||{})[ichId]}" aria-label="Frage hochstimmen, bisher ${n}">▲ ${n}</button>`}</div></article>`;
-  }).join(''):'<div class="infokarte"><b>Noch keine Frage</b>Stell die erste – anonym.</div>';
+  }).join(''):'<div class="infokarte"><b>Noch keine Frage</b>Stell die erste – anonym.</div>');
 }
 $('btnFrage').addEventListener('click',()=>{const t=$('frageText').value.trim();if(!t){$('frageText').focus();return}wuensche({a:'frage-neu',id:ichId+'-'+Date.now().toString(36),t});$('frageText').value='';melde('Frage gestellt – anonym');summ(25)});
 $('fragenListe').addEventListener('click',e=>{const b=e.target.closest('button[data-fa]');if(!b)return;const id=b.closest('[data-fid]').dataset.fid;if(b.dataset.fa==='hoch'){wuensche({a:'frage-hoch',id});summ(15)}if(b.dataset.fa==='weg')wuensche({a:'frage-weg',id})});
@@ -2404,7 +2438,7 @@ document.querySelectorAll('[data-min]').forEach(b=>b.addEventListener('click',()
 document.querySelectorAll('[data-plus]').forEach(b=>b.addEventListener('click',()=>{
   const d=+b.dataset.plus,t=stand.timer;
   if(!t){if(d>0){hostTun(()=>{stand.timer={ende:Date.now()+d*1000,dauer:d*1000}});gongFuer=null}return}
-  hostTun(()=>{if(t.pause)t.rest=Math.max(5000,t.rest+d*1000);else t.ende=Math.max(Date.now()+5000,t.ende+d*1000)});gongFuer=null;
+  hostTun(()=>{if(t.pause)t.rest=Math.max(5000,t.rest+d*1000);else t.ende=Math.max(Date.now()+5000,t.ende+d*1000);t.dauer=Math.max(t.dauer||0,t.pause?t.rest:t.ende-Date.now())});gongFuer=null;
 }));
 $('btnUhrPause').addEventListener('click',()=>{const t=stand.timer;if(!t)return;hostTun(()=>{stand.timer=t.pause?{ende:Date.now()+t.rest,dauer:t.dauer}:{rest:Math.max(0,t.ende-Date.now()),dauer:t.dauer,pause:true}})});
 $('btnUhrStopp').addEventListener('click',()=>hostTun(()=>{stand.timer=null}));
